@@ -120,7 +120,7 @@ function researcherDirectory(d,from){
  host.append(groups);
 }
 
-function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{};host.append(E('h1',p.name),E('p',`${p.institution} · ${p.department} · ${p.position}`));const actions=E('div',null,'route-actions');actions.append(link('官方主页 ↗',p.officialUrl),follow(p.id),feedback('mentor:'+p.id));host.append(actions);
+function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{};host.append(E('h1',p.name),E('p',[p.institution,p.department,p.position].filter(Boolean).join(' · ')));const actions=E('div',null,'route-actions');actions.append(link('官方主页 ↗',p.officialUrl),follow(p.id),feedback('mentor:'+p.id));host.append(actions);
  if(Number.isInteger(p.qsGeographyRank)&&p.qsGeographyRank>0&&Number.isInteger(p.qsYear)
    &&/^https:\/\/www\.topuniversities\.com\//.test(p.qsEvidenceUrl||'')){
   const label=text(`QS 地理学科排名 · ${p.qsYear} 年 · 第 ${p.qsGeographyRank} 位 ↗`,
@@ -138,6 +138,7 @@ function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{
    row.subject,dates].filter(Boolean).join(' · ');
  });
  if(education.length)host.append(section(text('教育背景','Education'),...education.map(row=>E('p',row))));
+ if(p.positionConflict)host.append(E('p',p.positionConflict,'notice'));
  const career=p.careerEvidence||{};
  const doctorateYears=(p.education||[])
   .filter(row=>/^(博士|phd|dphil|doctorate)$/i.test(row.level||''))
