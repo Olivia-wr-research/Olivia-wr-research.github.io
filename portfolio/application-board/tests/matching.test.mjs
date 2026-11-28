@@ -16,3 +16,13 @@ test('bounded token normalization handles Chinese separators',()=>assert.deepEqu
 test('English country preference matches Chinese country data',()=>assert.equal(match({...j,country:'荷兰'},{countries:['Netherlands']},day).checks.find(c=>c.label==='地区偏好').state,'preference'));
 test('Chinese profile recognizes an English research method',()=>assert.ok(match({...j,methods:['network analysis']},{methods:'网络分析'},day).overlap.includes('网络分析')));
 test('each real source snapshot has an official origin and no person contact fields',()=>{for(const x of positions){assert.ok(['careers.tudelft.nl','jobs.univie.ac.at','werkenbij.uva.nl','careers.universiteitleiden.nl','jobportal.ku.dk','jobs.ethz.ch','www.jobs.ethz.ch','www.jobbnorge.no'].includes(new URL(x.url).hostname));assert.equal(x.email,undefined);}});
+test('official doctoral requirement stays separate from AI topic match',()=>{
+ const result=match({...j,degree:'phd',country:'美国',analysisKeywords:['decarbonization']},
+  {degree:'master',topics:'decarbonization',countries:['United States']},day);
+ assert.equal(result.score,100);
+ assert.equal(result.checks.find(c=>c.label==='学历要求').state,'gap');
+ assert.equal(result.checks.find(c=>c.label==='地区偏好').state,'preference');
+});
+test('equivalent bilingual terms do not reduce match coverage',()=>{
+ assert.equal(match({...j,analysisKeywords:['machine learning']},{topics:'机器学习, machine learning'},day).score,100);
+});
