@@ -9,6 +9,7 @@ PUBLIC_FIELDS.update({'sourceReview','officialJobReference','applicationInstruct
 PUBLIC_FIELDS.update({'statusLabel','statusLabelEn'})
 PUBLIC_ANALYSIS_TEXT={'researchTasks':1600,'researchTasksEn':1600,'experienceYearsText':150,'experienceYearsTextEn':150}
 PUBLIC_FIELDS.update(PUBLIC_ANALYSIS_TEXT)
+PUBLIC_FIELDS.add("analysisKeywords")
 def read(p):return json.loads(Path(p).read_text())
 def dump(v):return json.dumps(v,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()
 def sha(v):return hashlib.sha256(v).hexdigest()
@@ -52,6 +53,11 @@ def public_row(row):
   value=result[field]
   if not isinstance(value,str) or not value.strip() or len(value)>limit:
    del result[field]
+ if 'analysisKeywords' in result:
+  keywords=result['analysisKeywords']
+  if (not isinstance(keywords,list) or not 1<=len(keywords)<=20
+      or any(not isinstance(k,str) or not k.strip() or len(k)>90 for k in keywords)):
+   del result['analysisKeywords']
  if result.get('type')=='research' and result.get('contentReviewStatus')=='verified':
   title=result.get('titleEn') or result.get('title','')
   if re.search(r'postdoc|post-doctoral|博士后',title,re.I):result['type']='postdoc'

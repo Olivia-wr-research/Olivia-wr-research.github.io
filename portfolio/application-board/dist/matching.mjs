@@ -8,7 +8,7 @@ const equivalents=new Map(equivalentGroups.flatMap(g=>g.map(t=>[t,g[0]])));
 export function canonicalTerm(value){const s=String(value).trim().toLowerCase();return equivalents.get(s)||s;}
 function hits(tokens,vocabulary){const all=vocabulary.map(canonicalTerm);return [...new Set(tokens.map(canonicalTerm))].filter(token=>all.some(tag=>tag===token||(token.length>=3&&tag.includes(token))));}
 export function match(job,input,today){
- const p=profile(input),t=terms(p.topics),m=terms(p.methods),th=hits(t,job.topics),mh=hits(m,job.methods);
+ const p=profile(input),t=terms(p.topics),m=terms(p.methods),th=hits(t,[...(job.topics||[]),...(job.analysisKeywords||[])]),mh=hits(m,job.methods||[]);
  const components=[];if(t.length)components.push({label:'研究兴趣',points:Math.round(70*th.length/t.length),max:70,hits:th});if(m.length)components.push({label:'方法与技能',points:Math.round(30*mh.length/m.length),max:30,hits:mh});
  const total=components.reduce((n,c)=>n+c.max,0),score=total?Math.round(100*components.reduce((n,c)=>n+c.points,0)/total):null;
  const checks=[];
