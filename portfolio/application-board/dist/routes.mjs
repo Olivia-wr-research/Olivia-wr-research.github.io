@@ -121,6 +121,12 @@ function researcherDirectory(d,from){
 }
 
 function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{};host.append(E('h1',p.name),E('p',`${p.institution} · ${p.department} · ${p.position}`));const actions=E('div',null,'route-actions');actions.append(link('官方主页 ↗',p.officialUrl),follow(p.id),feedback('mentor:'+p.id));host.append(actions);
+ if(Number.isInteger(p.qsGeographyRank)&&p.qsGeographyRank>0&&Number.isInteger(p.qsYear)
+   &&/^https:\/\/www\.topuniversities\.com\//.test(p.qsEvidenceUrl||'')){
+  const label=text(`QS 地理学科排名 · ${p.qsYear} 年 · 第 ${p.qsGeographyRank} 位 ↗`,
+   `QS Geography · ${p.qsYear} · #${p.qsGeographyRank} ↗`);
+  const ranking=E('p');ranking.append(link(label,p.qsEvidenceUrl));host.append(ranking);
+ }
  host.append(section('研究方向与时间',E('p',p.summary),E('p',text('官方介绍的方向：','Official research topics: ')+p.topics.join(' · ')),facts([['过去研究',detail.past||'尚未完成按年代核对的主题梳理'],['近期研究',detail.recent||'尚未完成近期论文主题核验'],['研究相关性',detail.relevance||'可将你的问题与上述主题比较；不据关键词推断招生名额或录取概率']])));
  const education=(p.education||[]).filter(row=>row.institution||row.subject||row.country).map(row=>{
   const year=row.award_or_end_year??row.year;
