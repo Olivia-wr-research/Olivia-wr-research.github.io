@@ -65,3 +65,15 @@ html[lang=en] #list .job h3{font-size:21px;line-height:1.4;letter-spacing:-.35px
 @media(max-width:900px){#list .job{grid-template-columns:minmax(0,1fr);gap:20px;padding:23px}#list .job .job-side{border-top:1px solid #d4e0e9;padding-top:18px}#list .job .card-finance{padding-left:14px}#list .job .side-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}#list .job .side-actions .official-card-link{grid-column:auto}#list .job .compare-choice{justify-content:flex-end}}
 @media(max-width:480px){#list .job{padding:20px;border-radius:15px}#list .job h3,html[lang=en] #list .job h3{font-size:19px}#list .job .side-actions{grid-template-columns:minmax(0,1fr) auto}#list .job .side-actions .official-card-link{grid-column:1/-1}.geo-card-essentials p{display:block}.geo-card-essentials strong{display:block}}
 @media(prefers-reduced-motion:reduce){#list .job,#list .job a,#list .job button{transition:none}}
+
+.opportunity-facts-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:.7rem 0}
+.opportunity-facts-row>span{background:#e7effc;color:#214877;padding:.3rem .6rem;border-radius:.5rem;overflow-wrap:anywhere}
+.opportunity-facts-row>span:last-child{background:#fff1d8;color:#72520d}
+
+.researcher-filters,.researcher-tags{display:flex;flex-wrap:wrap;gap:.55rem}
+.researcher-filters label{display:grid;gap:.3rem}
+.researcher-tags span{padding:.25rem .5rem;border-radius:.45rem}
+.researcher-tags .country{background:#edf0f4;color:#17212e}
+.researcher-tags .school{background:#def7ea;color:#185a39}
+.researcher-tags .discipline{background:#ffe8e8;color:#972530}
+.researcher-tags .direction{background:#fff2ce;color:#694c00}
