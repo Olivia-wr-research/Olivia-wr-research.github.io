@@ -34,7 +34,8 @@ if(root){
      body:JSON.stringify({email:email.value.trim(),rules}),credentials:'omit',redirect:'error'});
     if(response.status!==202||(await response.json()).status!=='confirmation_requested')throw Error('registration');
     email.value='';
-    say('请到邮箱确认订阅。','Check your inbox to confirm your subscription.');
+    say('请到邮箱确认。新规则确认后会追加到该邮箱已有订阅。',
+        'Check your inbox. Confirmed new rules will be added to this email’s existing subscriptions.');
    }catch{
     say('暂时无法登记，请稍后再试。','Registration is unavailable. Try again later.');
    }finally{submit.disabled=false;}
@@ -47,7 +48,7 @@ if(root){
    const line=document.createElement('li');
    line.textContent=Object.values(rule).map(options=>options.join(' / ')).join(' · ')+' ';
    const remove=document.createElement('button');
-   remove.type='button';remove.textContent='移除';
+   remove.type='button';remove.textContent=document.documentElement.lang==='en'?'Remove':'移除';
    remove.addEventListener('click',()=>{rules.splice(index,1);render();});
    line.append(remove);list.append(line);
   });
@@ -70,7 +71,7 @@ if(root){
    if(!response.ok)throw Error('dataset');
    const data=await response.json();
    if(data.format!=='terrafar-public-dataset-v1')throw Error('format');
-   const keys={institution:['institution','institutionEn'],country:['country','countryEn'],direction:['field','fieldEn','topics']};
+   const keys={institution:['institution','institutionEn'],country:['country','countryEn'],direction:['field','fieldEn','topics','analysisKeywords']};
    const matched=new Set();
    for(const record of data.records){
     if(record.releaseStatus!=='verified_open'||!opportunityState(record).eligibleForOpenRecommendation)continue;
