@@ -167,6 +167,8 @@ function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{
    [text('统计范围和日期','Coverage and observation date'),career.scope]
   ]),link(text('官方依据 ↗','Official evidence ↗'),careerUrl)));
  }
+ if(p.publicationStatement)host.append(section(text('官网披露的发表情况','University publication statement'),
+  E('p',p.publicationStatement),link(text('官方依据 ↗','Official evidence ↗'),p.officialUrl)));
  const honors=(Array.isArray(p.honors)?p.honors:[]).filter(item=>item?.labelZh&&item.labelEn&&/^https:\/\//.test(item.url||''));
  if(honors.length)host.append(section(text('学术荣誉','Academic honors'),...honors.map(item=>{
   const label=text(item.labelZh,item.labelEn);
