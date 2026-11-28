@@ -156,8 +156,12 @@ function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{
    [text('官网职务','Official appointment'),p.position],
    [text('最早已核实博士授予年份','Earliest verified doctoral award year'),doctorateYear],
    [text('获博士后学术年资','Years since doctorate'),doctoralYears],
-   [text('官网公布的成果总数','Official publication total'),career.publicationsTotal],
-   [text('官网公布的近三年成果数','Official publications in the last three years'),career.publicationsLastThreeYears],
+   [career.publicationScope==='listed_dated_journal_articles'
+    ?text('官网档案所列期刊论文','Journal articles listed in the university profile')
+    :text('官网公布的成果总数','Official publication total'),career.publicationsTotal],
+   [career.publicationScope==='listed_dated_journal_articles'
+    ?text(`官网所列期刊论文 · ${career.publicationPeriod}`,`Listed journal articles · ${career.publicationPeriod}`)
+    :text('官网公布的近三年成果数','Official publications in the last three years'),career.publicationsLastThreeYears],
    [text('统计范围和日期','Coverage and observation date'),career.scope]
   ]),link(text('官方依据 ↗','Official evidence ↗'),careerUrl)));
  }
