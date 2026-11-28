@@ -152,9 +152,22 @@ function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{
    [text('统计范围和日期','Coverage and observation date'),career.scope]
   ]),link(text('官方依据 ↗','Official evidence ↗'),careerUrl)));
  }
+ const honors=(Array.isArray(p.honors)?p.honors:[]).filter(item=>item?.labelZh&&item.labelEn&&/^https:\/\//.test(item.url||''));
+ if(honors.length)host.append(section(text('学术荣誉','Academic honors'),...honors.map(item=>{
+  const label=text(item.labelZh,item.labelEn);
+  return link(item.year?`${label} · ${item.year}`:label,item.url);
+ })));
  host.append(section('代表成果 · 已核对选集',E('p','这是有来源的选集，不是完整发文统计；共同署名只表示合作。'),papers(detail.works||[])));
  const stats=profileStats(p,2026),years=E('div',null,'year-grid');for(let y=2021;y<=2026;y++)years.append(E('p',`${y}${y===2026?text('（当前年度）',' (current year)'):''}: ${stats.annual?(stats.annual.find(a=>a.year===y)?.works.length??text('未知','Unknown'))+text(' 项',' works'):text('未完成完整同步','Complete synchronization not available')}`));host.append(section('年度成果与合作',years,E('p',stats.notice),E('p',detail.collaborations||'主要合作关系尚未形成完整可比较的统计。')));
  const groups=d.groups.filter(g=>g.researcherIds.includes(p.id));const gs=section('所属研究团队与培养信息');for(const g of groups)gs.append(related(g.name,g.boundary,'group',g.id,from));if(!groups.length)gs.append(E('p','尚未核实团队边界及公开成员，不将合作者列为学生。'));host.append(gs);const members=groups.flatMap(g=>g.members||[]).filter(m=>m.supervisorId===p.id);if(members.length)host.append(section('官网公开的在读成员',...members.map(m=>{const box=E('div');box.append(E('h3',m.name),E('p',m.role+' · '+m.topic));for(const u of m.sources||[])box.append(link('官方指导关系与主题 ↗',u));return box;})));
+ const history=p.supervisionHistory;
+ if(history&&/^https:\/\//.test(history.url||'')){
+  const topics=text(history.topicsZh,history.topicsEn);
+  if(Array.isArray(topics)&&topics.length)host.append(section(text('官网所列博士指导主题','Documented doctoral supervision topics'),
+   E('p',topics.join(' · ')),
+   E('p',text('具体招生名额和资助尚未确认。','Current places and funding are unconfirmed.')),
+   link(text('学校官方档案 ↗','Official university profile ↗'),history.url)));
+ }
  host.append(section('招生与联系',E('p',p.application?.note||p.supervision_note||'当前指导容量、具体名额和资助尚未确认。官方主页不是正在招生的证明。')));
  host.append(section('身份与来源',facts([['官方身份',p.identityStatus],['核验日期',p.verifiedAt],['外部作者编号',JSON.stringify(p.externalIds||{})],['同步状态',p.sync?.reason||p.sync?.state]]),evidence(p.evidence),evidence(detail.evidence||[])));
 }
