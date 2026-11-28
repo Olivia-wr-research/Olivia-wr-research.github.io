@@ -1,3 +1,4 @@
+import {opportunityState} from './opportunity.mjs?v=public-copy-20261107';
 // Subscription preference preview. Email registration is served by the private backend.
 const root=document.querySelector('#subscription-preferences');
 if(root){
@@ -5,6 +6,7 @@ if(root){
  const fields=['institution','country','direction'];
  const status=$('[role=status]');
  const rules=[];
+ const say=(zh,en)=>{status.textContent=document.documentElement.lang==='en'?en:zh;};
  const normalize=value=>value.trim().replace(/\s+/g,' ').toLowerCase();
  const list=$('ol');
  function render(){
@@ -21,15 +23,15 @@ if(root){
  $('[data-add]').addEventListener('click',()=>{
   const rule=Object.fromEntries(fields.map(key=>[key,normalize($('[name='+key+']').value)])
    .filter(([,value])=>value));
-  if(!Object.keys(rule).length){status.textContent='请填写至少一项筛选条件。';return;}
-  if(rules.length>=20){status.textContent='最多 20 条规则。';return;}
+  if(!Object.keys(rule).length){say('请填写至少一项筛选条件。','Enter at least one filter.');return;}
+  if(rules.length>=20){say('最多 20 条规则。','You can add up to 20 rules.');return;}
   if(!rules.some(previous=>JSON.stringify(previous)===JSON.stringify(rule)))rules.push(rule);
   for(const key of fields)$('[name='+key+']').value='';
-  status.textContent='同一条内需同时满足条件，多条规则满足任意一条即可。';
+  say('同一条内需同时满足条件，多条规则满足任意一条即可。','All filters in one rule must match. An opportunity can match any saved rule.');
   render();
  });
  $('[data-preview]').addEventListener('click',async()=>{
-  if(!rules.length){status.textContent='请先添加订阅规则。';return;}
+  if(!rules.length){say('请先添加订阅规则。','Add a subscription rule first.');return;}
   try{
    const response=await fetch('./public-dataset.json');
    if(!response.ok)throw Error('dataset');
@@ -38,12 +40,13 @@ if(root){
    const keys={institution:['institution','institutionEn'],country:['country','countryEn'],direction:['field','fieldEn','topics']};
    const matched=new Set();
    for(const record of data.records){
-    if(record.releaseStatus!=='verified_open'||record.currentOpenStatus!=='open')continue;
+    if(record.releaseStatus!=='verified_open'||!opportunityState(record).eligibleForOpenRecommendation)continue;
     if(rules.some(rule=>Object.entries(rule).every(([key,value])=>
      keys[key].flatMap(field=>record[field]||[]).some(candidate=>
       typeof candidate==='string'&&normalize(candidate)===value))))matched.add(record.id);
    }
-   status.textContent='当前公开数据版本中有 '+matched.size+' 条符合规则的记录。每日邮件服务尚未启用。';
-  }catch{status.textContent='暂时无法读取公开数据，请稍后再试。';}
+   say('当前有 '+matched.size+' 条符合规则的公开机会。每日邮件服务尚未启用。',
+       matched.size+' public opportunities match your rules. Daily email delivery is not enabled.');
+  }catch{say('暂时无法读取公开数据，请稍后再试。','The public catalog is unavailable. Try again later.');}
  });
 }
