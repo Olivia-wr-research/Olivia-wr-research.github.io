@@ -137,6 +137,7 @@ function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{
   return [text(row.level,degreeLabels[row.level]||row.level),row.institution||row.country,
    row.subject,dates].filter(Boolean).join(' · ');
  });
+ if(p.educationNote)education.push(p.educationNote);
  if(education.length)host.append(section(text('教育背景','Education'),...education.map(row=>E('p',row))));
  if(p.positionConflict)host.append(E('p',p.positionConflict,'notice'));
  const career=p.careerEvidence||{};
