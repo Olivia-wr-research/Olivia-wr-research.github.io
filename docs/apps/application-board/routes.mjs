@@ -126,7 +126,10 @@ function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{
   const year=row.award_or_end_year??row.year;
   const dates=row.start_year&&year?row.start_year+'–'+year:
    year?String(year):row.start_year?text('开始于 ','Started in ')+row.start_year:'';
-  return [row.level,row.institution||row.country,row.subject,dates].filter(Boolean).join(' · ');
+  const degreeLabels={'本科':'Bachelor’s','硕士':'Master’s','博士':'Doctorate',
+   'BA (Hons) & MA（官网合列）':'BA (Hons) & MA (combined in source)'};
+  return [text(row.level,degreeLabels[row.level]||row.level),row.institution||row.country,
+   row.subject,dates].filter(Boolean).join(' · ');
  });
  if(education.length)host.append(section(text('教育背景','Education'),...education.map(row=>E('p',row))));
  const career=p.careerEvidence||{};
