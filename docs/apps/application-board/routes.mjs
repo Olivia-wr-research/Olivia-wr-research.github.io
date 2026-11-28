@@ -58,11 +58,13 @@ function researcherDirectory(d,from){
   else ranked.set(name,rank);
  }
  const rankOf=name=>ranked.get(name)??Infinity;
- const directions=person=>[person.discipline,...(person.topics||[])].filter(Boolean);
+ const disciplines=person=>[person.discipline].filter(Boolean);
+ const directions=person=>(person.topics||[]).filter(Boolean);
  const choices=[
   [text('国家或地区','Country or region'),person=>[country(person)].filter(Boolean)],
   [text('学校','University'),person=>[school(person)].filter(Boolean)],
-  [text('学科或细分研究方向','Discipline or research topic'),directions]
+  [text('研究大方向','Discipline'),disciplines],
+  [text('细分研究方向','Research topic'),directions]
  ];
  const selects=choices.map(([label,values])=>{
   const container=E('label',label), select=E('select');
@@ -77,7 +79,23 @@ function researcherDirectory(d,from){
   }
   container.append(select);filters.append(container);return select;
  });
+ const refreshTopics=()=>{
+  const [countryChoice,schoolChoice,disciplineChoice,topicChoice]=selects;
+  const selected=topicChoice.value;
+  const matching=d.people.filter(person=>
+   (!countryChoice.value||country(person)===countryChoice.value)&&
+   (!schoolChoice.value||school(person)===schoolChoice.value)&&
+   (!disciplineChoice.value||disciplines(person).includes(disciplineChoice.value)));
+  const topics=[...new Set(matching.flatMap(directions))].sort((a,b)=>a.localeCompare(b));
+  const all=E('option',text('全部','All'));all.value='';
+  topicChoice.replaceChildren(all);
+  for(const topic of topics){
+   const option=E('option',topic);option.value=topic;topicChoice.append(option);
+  }
+  topicChoice.value=topics.includes(selected)?selected:'';
+ };
  const draw=()=>{
+  refreshTopics();
   results.replaceChildren();
   const people=d.people.filter(person=>choices.every(([,values],i)=>
    !selects[i].value||values(person).includes(selects[i].value)));
