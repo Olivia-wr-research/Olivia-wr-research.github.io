@@ -47,7 +47,7 @@ function opportunity(record,d,from){const j={...record,deadline:effectiveDeadlin
 }
 function researcherDirectory(d,from){
  const filters=E('div',null,'researcher-filters'), results=E('div');
- const country=person=>person.country||'';
+ const country=person=>field(person,'country')||'';
  const school=person=>person.institution||'';
  const directions=person=>[person.discipline,...(person.topics||[])].filter(Boolean);
  const choices=[
@@ -90,6 +90,19 @@ function researcherDirectory(d,from){
 
 function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{};host.append(E('h1',p.name),E('p',`${p.institution} · ${p.department} · ${p.position}`));const actions=E('div',null,'route-actions');actions.append(link('官方主页 ↗',p.officialUrl),follow(p.id),feedback('mentor:'+p.id));host.append(actions);
  host.append(section('研究方向与时间',E('p',p.summary),E('p',text('官方介绍的方向：','Official research topics: ')+p.topics.join(' · ')),facts([['过去研究',detail.past||'尚未完成按年代核对的主题梳理'],['近期研究',detail.recent||'尚未完成近期论文主题核验'],['研究相关性',detail.relevance||'可将你的问题与上述主题比较；不据关键词推断招生名额或录取概率']])));
+ const education=(p.education||[]).filter(row=>row.institution).map(row=>
+  [row.level,row.institution,row.subject,row.year].filter(Boolean).join(' · '));
+ if(education.length)host.append(section(text('教育背景','Education'),...education.map(row=>E('p',row))));
+ if(p.careerEvidence?.url){
+  const career=p.careerEvidence;
+  host.append(section(text('学术经历与成果口径','Career and publication scope'),facts([
+   [text('官网职务','Official appointment'),p.position],
+   [text('博士授予年份','Doctoral award year'),career.doctorateYear],
+   [text('官网公布的成果总数','Official publication total'),career.publicationsTotal],
+   [text('官网公布的近三年成果数','Official publications in the last three years'),career.publicationsLastThreeYears],
+   [text('统计范围和日期','Coverage and observation date'),career.scope]
+  ]),link(text('官方依据 ↗','Official evidence ↗'),career.url)));
+ }
  host.append(section('代表成果 · 已核对选集',E('p','这是有来源的选集，不是完整发文统计；共同署名只表示合作。'),papers(detail.works||[])));
  const stats=profileStats(p,2026),years=E('div',null,'year-grid');for(let y=2021;y<=2026;y++)years.append(E('p',`${y}${y===2026?text('（当前年度）',' (current year)'):''}: ${stats.annual?(stats.annual.find(a=>a.year===y)?.works.length??text('未知','Unknown'))+text(' 项',' works'):text('未完成完整同步','Complete synchronization not available')}`));host.append(section('年度成果与合作',years,E('p',stats.notice),E('p',detail.collaborations||'主要合作关系尚未形成完整可比较的统计。')));
  const groups=d.groups.filter(g=>g.researcherIds.includes(p.id));const gs=section('所属研究团队与培养信息');for(const g of groups)gs.append(related(g.name,g.boundary,'group',g.id,from));if(!groups.length)gs.append(E('p','尚未核实团队边界及公开成员，不将合作者列为学生。'));host.append(gs);const members=groups.flatMap(g=>g.members||[]).filter(m=>m.supervisorId===p.id);if(members.length)host.append(section('官网公开的在读成员',...members.map(m=>{const box=E('div');box.append(E('h3',m.name),E('p',m.role+' · '+m.topic));for(const u of m.sources||[])box.append(link('官方指导关系与主题 ↗',u));return box;})));
