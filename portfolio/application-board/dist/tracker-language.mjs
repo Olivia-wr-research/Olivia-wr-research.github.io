@@ -8,6 +8,7 @@ Object.assign(translations,{
  'Opportunity subscriptions':'机会订阅',
  'Add rules to preview matching opportunities in the public catalog. Email delivery is not enabled.':'添加一条或多条规则，预览公开数据里的匹配结果。邮件订阅尚未启用。',
  'University':'学校','Country or region':'国家或地区','Research topic':'研究方向',
+ 'Subscription opportunity type':'订阅机会类型','Any opportunity type':'不限机会类型',
  'Add filter rule':'添加筛选规则','Preview matches':'预览匹配','Remove':'移除'
 });
 let lang='zh';try{lang=localStorage.getItem('nextposition-language')||'zh';}catch{}

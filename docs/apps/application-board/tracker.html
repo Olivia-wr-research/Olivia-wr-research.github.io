@@ -11,6 +11,14 @@
 <label>学校 <input name="institution" maxlength="150"></label>
 <label>国家或地区 <input name="country" maxlength="150"></label>
 <label>研究方向 <input name="direction" maxlength="150"></label>
+<label>订阅机会类型 <select name="type">
+<option value="">不限机会类型</option>
+<option value="masters-intake|masters-programme">硕士</option>
+<option value="phd|phd-intake|phd-project|phd-programme">博士</option>
+<option value="postdoc">博士后</option>
+<option value="faculty">教职</option>
+<option value="research|research-fellow|ra|predoc">科研岗位</option>
+</select></label>
 <button type="button" data-add>添加筛选规则</button>
 <ol></ol><button type="button" data-preview>预览匹配</button>
 <form data-subscribe method="post" hidden>
