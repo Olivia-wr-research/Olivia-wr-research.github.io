@@ -49,6 +49,15 @@ function researcherDirectory(d,from){
  const filters=E('div',null,'researcher-filters'), results=E('div');
  const country=person=>field(person,'country')||'';
  const school=person=>person.institution||'';
+ const ranked=new Map();
+ for(const person of d.people){
+  const rank=person.qsGeographyRank;
+  if(!Number.isInteger(rank)||rank<1||person.qsYear!==2026||!person.qsEvidenceUrl)continue;
+  const name=school(person);
+  if(ranked.has(name)&&ranked.get(name)!==rank)ranked.set(name,null);
+  else ranked.set(name,rank);
+ }
+ const rankOf=name=>ranked.get(name)??Infinity;
  const directions=person=>[person.discipline,...(person.topics||[])].filter(Boolean);
  const choices=[
   [text('国家或地区','Country or region'),person=>[country(person)].filter(Boolean)],
@@ -58,8 +67,13 @@ function researcherDirectory(d,from){
  const selects=choices.map(([label,values])=>{
   const container=E('label',label), select=E('select');
   const all=E('option',text('全部','All'));all.value='';select.append(all);
-  for(const value of [...new Set(d.people.flatMap(values))].sort((a,b)=>a.localeCompare(b))){
-   const option=E('option',value);option.value=value;select.append(option);
+  const bySchool=values===choices[1][1];
+  const options=[...new Set(d.people.flatMap(values))].sort((a,b)=>
+   (bySchool?rankOf(a)-rankOf(b):0)||a.localeCompare(b));
+  for(const value of options){
+   const rank=rankOf(value);
+   const option=E('option',bySchool&&Number.isFinite(rank)?'QS Geography 2026 #'+rank+' · '+value:value);
+   option.value=value;select.append(option);
   }
   container.append(select);filters.append(container);return select;
  });
@@ -73,7 +87,7 @@ function researcherDirectory(d,from){
    const fields=[[country(person),'country'],[school(person),'school'],
     [person.discipline,'discipline'],...(person.topics||[]).map(topic=>[topic,'direction'])];
    for(const [value,kind] of fields)if(value)tags.append(E('span',value,kind));
-   if(Number.isInteger(person.qsGeographyRank)&&person.qsYear){
+   if(Number.isFinite(rankOf(school(person)))&&person.qsEvidenceUrl){
     tags.append(E('span','QS '+person.qsYear+' · '+person.qsGeographyRank,'school'));
    }
    card.append(tags);results.append(card);
