@@ -137,6 +137,14 @@ export function applicationTimingLabel(job,lang='zh',today=calendarDate()){
  const en=lang==='en';
  if(hasCriticalConflict(job))return en?'Conflicting dates · no countdown':'日期存在冲突 · 不计算剩余天数';
  if(!isConcreteOpportunity(job))return en?'Programme information · see official application arrangements':'学位项目 · 申请安排见项目官网';
+ // Some employers show an administrative submission date in the portal and
+ // a review start in the announcement. Neither implies confirmed acceptance.
+ const portal=job.portalSubmissionDeadline,review=job.reviewDate;
+ if(job.deadlineKind==='review_start'&&portal&&review
+    &&deadlineInfo(portal,today).kind!=='unknown'&&deadlineInfo(review,today).kind!=='unknown'){
+  return en?'Portal submission deadline: '+portal+' · Announcement review starts: '+review
+   :'门户提交截止：'+portal+' · 公告开始评审：'+review;
+ }
  const date=effectiveDeadline(job),info=opportunityDeadlineInfo(job,today),prefix=en?'Deadline: ':'截止时间：';
  if(date&&info.days!==null){
   if(info.days<0)return prefix+date+(en?' · stated date has passed':' · 公告截止日期已过');
