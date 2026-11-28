@@ -7,6 +7,8 @@ from urllib.parse import urlsplit,parse_qs
 PUBLIC_FIELDS=set('id url source type title titleEn institution institutionEn short country countryEn city field fieldEn summary summaryEn applicationProcess applicationProcessEn applicationUrl requirements requirementsEn funding fundingEn salary salaryEn language languageEn duration durationEn degree degreeType deadline deadlineType deadlineKind reviewDate reviewStart deadlineNote deadlineNoteEn status recordKind contentReviewStatus contentReviewObservedAt announcementStatus currentOpenStatus currentOpenStatusCheckedAt applicationActionability applicationRouteCheckedAt applicationWindows fieldConflicts fieldEvidence topics methods geo caution cautionEn sourceType checkedAt collectedAt materials materialsEn startDate opensAt referenceDeadline mainRoundDeadline clearingDeadline fundingDeadline sourceIds candidateId'.split())
 PUBLIC_FIELDS.update({'sourceReview','officialJobReference','applicationInstructionsUrl'})
 PUBLIC_FIELDS.update({'statusLabel','statusLabelEn'})
+PUBLIC_ANALYSIS_TEXT={'researchTasks':1600,'researchTasksEn':1600,'experienceYearsText':150,'experienceYearsTextEn':150}
+PUBLIC_FIELDS.update(PUBLIC_ANALYSIS_TEXT)
 def read(p):return json.loads(Path(p).read_text())
 def dump(v):return json.dumps(v,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()
 def sha(v):return hashlib.sha256(v).hexdigest()
@@ -45,6 +47,11 @@ def check_new(row,ledger,snapshots,today):
  return None
 def public_row(row):
  result={k:copy.deepcopy(v) for k,v in row.items() if k in PUBLIC_FIELDS}
+ for field,limit in PUBLIC_ANALYSIS_TEXT.items():
+  if field not in result:continue
+  value=result[field]
+  if not isinstance(value,str) or not value.strip() or len(value)>limit:
+   del result[field]
  if result.get('type')=='research' and result.get('contentReviewStatus')=='verified':
   title=result.get('titleEn') or result.get('title','')
   if re.search(r'postdoc|post-doctoral|博士后',title,re.I):result['type']='postdoc'
