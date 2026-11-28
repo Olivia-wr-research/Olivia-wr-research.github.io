@@ -9,6 +9,38 @@ if(root){
  const say=(zh,en)=>{status.textContent=document.documentElement.lang==='en'?en:zh;};
  const normalize=value=>value.trim().replace(/\s+/g,' ').toLowerCase();
  const list=$('ol');
+ const form=$('[data-subscribe]');
+ let endpoint;
+ if(root.dataset.subscriptionEndpoint){
+  try{
+   const candidate=new URL(root.dataset.subscriptionEndpoint);
+   if(candidate.protocol==='https:'&&!candidate.username&&!candidate.password
+    &&candidate.pathname==='/subscription'&&!candidate.search&&!candidate.hash)endpoint=candidate.href;
+  }catch{}
+ }
+ if(endpoint&&form){
+  const email=form.elements.namedItem('email');
+  const submit=form.querySelector('[type=submit]');
+  form.hidden=false;
+  email.disabled=false;
+  submit.disabled=false;
+  form.addEventListener('submit',async event=>{
+   event.preventDefault();
+   if(submit.disabled)return;
+   if(!rules.length){say('请先添加订阅规则。','Add a subscription rule first.');return;}
+   submit.disabled=true;
+   try{
+    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({email:email.value.trim(),rules}),credentials:'omit',redirect:'error'});
+    if(response.status!==202||(await response.json()).status!=='confirmation_requested')throw Error('registration');
+    email.value='';
+    say('请到邮箱确认订阅。','Check your inbox to confirm your subscription.');
+   }catch{
+    say('暂时无法登记，请稍后再试。','Registration is unavailable. Try again later.');
+   }finally{submit.disabled=false;}
+  });
+ }
+
  function render(){
   list.replaceChildren();
   rules.forEach((rule,index)=>{
@@ -46,8 +78,8 @@ if(root){
      keys[key].flatMap(field=>record[field]||[]).some(candidate=>
       typeof candidate==='string'&&options.includes(normalize(candidate))))))matched.add(record.id);
    }
-   say('当前有 '+matched.size+' 条符合规则的公开机会。每日邮件服务尚未启用。',
-       matched.size+' public opportunities match your rules. Daily email delivery is not enabled.');
+   say('当前有 '+matched.size+' 条符合规则的公开机会。'+(endpoint?'':'每日邮件服务尚未启用。'),
+       matched.size+' public opportunities match your rules.'+(endpoint?'':' Daily email delivery is not enabled.'));
   }catch{say('暂时无法读取公开数据，请稍后再试。','The public catalog is unavailable. Try again later.');}
  });
 }

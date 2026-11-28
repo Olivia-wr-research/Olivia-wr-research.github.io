@@ -7,12 +7,17 @@
 <div class="filters"><label class="search"><span class="sr">搜索</span><input id="query" placeholder="Search role, institution or notes…"></label><label><span class="sr">进度</span><select id="stage"><option value="all">全部进度</option></select></label><label><span class="sr">国家</span><select id="country"><option value="all">全部国家</option></select></label><span id="filter-mode"></span></div><div id="board" class="board"></div></section>
 <section id="subscription-preferences" aria-labelledby="subscription-heading">
 <h2 id="subscription-heading">机会订阅</h2>
-<p>添加一条或多条规则，预览公开数据里的匹配结果。邮件订阅尚未启用。</p>
+<p>添加一条或多条规则，预览公开数据里的匹配结果。</p>
 <label>学校 <input name="institution" maxlength="150"></label>
 <label>国家或地区 <input name="country" maxlength="150"></label>
 <label>研究方向 <input name="direction" maxlength="150"></label>
 <button type="button" data-add>添加筛选规则</button>
-<ol></ol><button type="button" data-preview>预览匹配</button><p role="status"></p>
+<ol></ol><button type="button" data-preview>预览匹配</button>
+<form data-subscribe method="post" hidden>
+<label>邮箱 <input name="email" type="email" autocomplete="email" maxlength="254" required disabled></label>
+<button type="submit" disabled>发送确认邮件</button>
+</form>
+<p role="status" aria-live="polite"></p>
 </section>
 <script type="module" src="tracker-subscriptions.mjs"></script>
 <footer>远境 · 探索更多可能。</footer><div id="status" role="status" aria-live="polite"></div></main>
