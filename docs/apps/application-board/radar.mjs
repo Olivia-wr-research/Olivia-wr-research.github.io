@@ -42,7 +42,8 @@ function render(){options();$('#snapshot-count').textContent=jobs.length;$('#cou
  const keywords=meaningful.filter(value=>en?!/[\u4e00-\u9fff]/.test(value):/[\u4e00-\u9fff]/.test(value));
  const facts=[
   [t(j.country),'country'],[field(j,'institution'),'institution'],
-  [typeLabel(j.type,language),'type'],...keywords.slice(0,3).map(value=>[value,'keyword']),
+  [typeLabel(j.type,language),'type'],[field(j,'contractNature'),'contract'],
+  ...keywords.slice(0,3).map(value=>[value,'keyword']),
   [(en?'Experience: ':'工作经验：')+(field(j,'experienceYearsText')||(en?'Not specified':'未注明')),'experience'],
   [applicationTimingLabel(j,language),'deadline']
  ];
