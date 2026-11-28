@@ -68,7 +68,14 @@ html[lang=en] #list .job h3{font-size:21px;line-height:1.4;letter-spacing:-.35px
 
 .opportunity-facts-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:.7rem 0}
 .opportunity-facts-row>span{background:#e7effc;color:#214877;padding:.3rem .6rem;border-radius:.5rem;overflow-wrap:anywhere}
-.opportunity-facts-row>span:last-child{background:#fff1d8;color:#72520d}
+#list .job [hidden]{display:none}
+.opportunity-facts-row>.deadline{background:#fff1d8;color:#72520d}
+.opportunity-facts-row>.keyword{background:#e4f1eb;color:#285745}
+.opportunity-facts-row>.experience{background:#edf0f4;color:#384759}
+@media(max-width:480px){
+ .opportunity-facts-row{gap:.35rem;font-size:.78rem}
+ .opportunity-facts-row>span{max-width:100%;line-height:1.4}
+}
 
 .researcher-filters,.researcher-tags{display:flex;flex-wrap:wrap;gap:.55rem}
 .researcher-filters label{display:grid;gap:.3rem}
