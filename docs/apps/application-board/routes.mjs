@@ -48,7 +48,7 @@ function opportunity(record,d,from){const j={...record,deadline:effectiveDeadlin
 function researcherDirectory(d,from){
  const filters=E('div',null,'researcher-filters'), results=E('div');
  const country=person=>field(person,'country')||'';
- const school=person=>person.institution||'';
+ const school=person=>person.institutionEn||person.institution||'';
  const ranked=new Map();
  for(const person of d.people){
   const rank=person.qsGeographyRank;
