@@ -138,3 +138,39 @@ html[lang=en] #list .job h3{font-size:21px;line-height:1.4;letter-spacing:-.35px
 .researcher-tags .discipline{background:#f5e5e4;color:#883e41}
 .researcher-tags .direction{background:#f5ebd5;color:#715518}
 @media(prefers-reduced-motion:reduce){.top nav button,.top nav a{transition:none}}
+
+/* Connected views: clearer researcher browsing, saved actions, and application workspace. */
+.page-route .researcher-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:23px 0 10px;padding:17px;background:#e9f1f7;border:1px solid #c6d9e8;border-radius:12px}
+.page-route .researcher-filters label{min-width:0;font-size:12px;font-weight:650;color:#385a74}
+.page-route .researcher-filters select{width:100%;min-width:0;min-height:39px;padding:7px 9px;border:1px solid #abc7dc;border-radius:7px;background:#fff;color:#173b59;font:inherit;font-weight:450}
+.page-route .researcher-count{margin:9px 0 17px;color:#526b7e;font-size:12px}
+.page-route .researcher-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:stretch}
+.page-route .researcher-results .related-card{margin:0;padding:15px 17px;background:#f9fcfe;box-shadow:0 3px 12px #12324e0a}
+.page-route .researcher-results .related-card h3{font-size:16px;line-height:1.4;margin:0 0 10px}
+.page-route .researcher-results .related-card h3 a{color:#175b9c;text-decoration:none}
+.page-route .researcher-results .related-card h3 a:hover{text-decoration:underline}
+.page-route .researcher-results .related-card>p:empty{display:none}
+.page-route .researcher-results .researcher-role{margin:9px 0 0;font-size:12px;color:#516d81}
+.page-route .researcher-more{display:block;margin:17px auto 2px}
+.page-route .researcher-more[hidden]{display:none}
+#list>.empty{padding:42px 25px;border:1px dashed #a9c6d9;background:#f3f8fb;border-radius:12px}
+#list>.empty strong{display:block;font-size:19px;color:#1b4668;margin-bottom:8px}
+#list>.empty button{margin:13px 4px 0}
+#list .job .side-actions .official-card-link{grid-column:auto;min-height:38px;padding:6px 8px;font-size:11px}
+#list .job .side-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#list .job .side-actions .detail{min-height:38px;padding:6px 8px;font-size:11px}
+#list .job .side-actions button:last-child{grid-column:1/-1;min-height:34px;padding:5px 8px}
+.tracker>aside{border-right:1px solid #bfd3e3}
+.tracker .workspace{padding:0}.tracker .section-head{margin-bottom:8px}
+.tracker .stats article{border-radius:12px;box-shadow:0 5px 16px #0a29431a}
+.tracker .card{box-shadow:0 6px 20px #0926401a}.tracker .card:hover{border-color:#81aac9}
+.tracker .empty{background:#f5faff;border-color:#aac8df;padding:43px 20px}
+.tracker #subscription-preferences{margin-top:34px;padding:24px;background:#f4f9fc;border:1px solid #c2d8e8;border-radius:13px}
+.tracker #subscription-preferences>p{color:#526b7e;font-size:13px}
+.tracker #subscription-preferences>label{display:inline-grid;gap:5px;margin:7px 8px 8px 0;font-size:12px;color:#34546c}
+.tracker #subscription-preferences>label input,.tracker #subscription-preferences>label select{min-width:165px;max-width:100%}
+.tracker #subscription-preferences>button{margin:8px 8px 0 0}
+.tracker #subscription-preferences ol{padding-left:22px;line-height:1.7}
+@media(max-width:850px){.page-route .researcher-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.page-route .researcher-results{grid-template-columns:1fr}.tracker #subscription-preferences{padding:17px}.tracker #subscription-preferences>label{display:grid;margin-right:0}.tracker #subscription-preferences>label input,.tracker #subscription-preferences>label select{width:100%}#list .job .side-actions .official-card-link,#list .job .side-actions .detail{min-width:0}}
+@media(max-width:430px){.page-route .researcher-filters{grid-template-columns:1fr}}

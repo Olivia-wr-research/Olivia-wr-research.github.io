@@ -4,6 +4,7 @@ Object.assign(translations,{'Due within 14 days':'两周内截止','Country not 
 Object.assign(translations,{'TERRAFAR · A world of possibilities.':'远境 · 探索更多可能。','Master’s':'硕士','Postdoc':'博士后','Faculty':'教职','Try fictional examples':'明确虚构的示例','I personally checked the source; the app has not verified it.':'我已自行核对来源；应用未替我验证。'});
 Object.assign(translations,{'PhD':'博士','Doctoral researcher':'博士研究员','RA':'科研助理','Predoc':'预博士岗位','Other':'其他','postdoc':'博士后','faculty':'教职','research':'科研岗位','Research fellow':'研究员','Close':'关闭'});
 Object.assign(translations,{'Workspace summary':'申请概览','board':'申请记录'});
+Object.assign(translations,{'e.g. Doctoral researcher in…':'例如：地理学博士研究员','Do not store passwords, ID numbers or confidential paper content.':'请勿填写密码、证件号码或未公开论文内容。'});
 Object.assign(translations,{
  'Opportunity subscriptions':'机会订阅',
  'Add rules to preview matching opportunities in the public catalog. Email delivery is not enabled.':'添加一条或多条规则，预览公开数据里的匹配结果。邮件订阅尚未启用。',
