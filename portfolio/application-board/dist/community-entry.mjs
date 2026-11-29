@@ -1,5 +1,5 @@
 // Core details use addressable pages; only lightweight feedback stays modal.
-import {openFeedbackForm} from './feedback-link.mjs';
+import {openFeedbackForm} from './feedback-link.mjs?v=availability-20261130';
 if(typeof document!=='undefined'){
  const openFeedback=openFeedbackForm;
  const nav=document.querySelector('header nav');if(nav){const b=document.createElement('button');b.textContent='反馈';b.onclick=()=>openFeedback();nav.append(b);}
