@@ -142,7 +142,8 @@ html[lang=en] #list .job h3{font-size:21px;line-height:1.4;letter-spacing:-.35px
 /* Connected views: clearer researcher browsing, saved actions, and application workspace. */
 .page-route .researcher-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:23px 0 10px;padding:17px;background:#e9f1f7;border:1px solid #c6d9e8;border-radius:12px}
 .page-route .researcher-filters label{min-width:0;font-size:12px;font-weight:650;color:#385a74}
-.page-route .researcher-filters select{width:100%;min-width:0;min-height:39px;padding:7px 9px;border:1px solid #abc7dc;border-radius:7px;background:#fff;color:#173b59;font:inherit;font-weight:450}
+.page-route .researcher-filters label:first-child{grid-column:1/-1}
+.page-route .researcher-filters select,.page-route .researcher-filters input{width:100%;min-width:0;min-height:39px;padding:7px 9px;border:1px solid #abc7dc;border-radius:7px;background:#fff;color:#173b59;font:inherit;font-weight:450}
 .page-route .researcher-count{margin:9px 0 17px;color:#526b7e;font-size:12px}
 .page-route .researcher-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:stretch}
 .page-route .researcher-results .related-card{margin:0;padding:15px 17px;background:#f9fcfe;box-shadow:0 3px 12px #12324e0a}

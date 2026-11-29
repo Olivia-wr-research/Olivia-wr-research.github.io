@@ -49,6 +49,9 @@ function researcherDirectory(d,from){
  const filters=E('div',null,'researcher-filters'), results=E('div',null,'researcher-results');
  const summary=E('p',null,'researcher-count'),more=E('button',text('查看更多研究者','Show more researchers'),'researcher-more');
  let visible=36;
+ const nameLabel=E('label',text('研究者姓名','Researcher name')),nameSearch=E('input');
+ nameSearch.type='search';nameSearch.placeholder=text('输入姓名搜索','Search by name');nameSearch.className='researcher-name-search';
+ nameLabel.append(nameSearch);filters.append(nameLabel);
  const country=person=>field(person,'country')||'';
  const school=person=>person.institutionEn||person.institution||'';
  const ranked=new Map();
@@ -65,8 +68,7 @@ function researcherDirectory(d,from){
  const choices=[
   [text('国家或地区','Country or region'),person=>[country(person)].filter(Boolean)],
   [text('学校','University'),person=>[school(person)].filter(Boolean)],
-  [text('研究大方向','Discipline'),disciplines],
-  [text('细分研究方向','Research topic'),directions]
+  [text('研究大方向','Discipline'),disciplines]
  ];
  const selects=choices.map(([label,values])=>{
   const container=E('label',label), select=E('select');
@@ -81,26 +83,16 @@ function researcherDirectory(d,from){
   }
   container.append(select);filters.append(container);return select;
  });
- const refreshTopics=()=>{
-  const [countryChoice,schoolChoice,disciplineChoice,topicChoice]=selects;
-  const selected=topicChoice.value;
-  const matching=d.people.filter(person=>
-   (!countryChoice.value||country(person)===countryChoice.value)&&
-   (!schoolChoice.value||school(person)===schoolChoice.value)&&
-   (!disciplineChoice.value||disciplines(person).includes(disciplineChoice.value)));
-  const topics=[...new Set(matching.flatMap(directions))].sort((a,b)=>a.localeCompare(b));
-  const all=E('option',text('全部','All'));all.value='';
-  topicChoice.replaceChildren(all);
-  for(const topic of topics){
-   const option=E('option',topic);option.value=topic;topicChoice.append(option);
-  }
-  topicChoice.value=topics.includes(selected)?selected:'';
- };
+ const topicLabel=E('label',text('细分研究方向','Research topic')),topicSearch=E('input');
+ topicSearch.type='search';topicSearch.placeholder=text('输入关键词，如城市交通','Search topics, e.g. urban mobility');
+ topicLabel.append(topicSearch);filters.append(topicLabel);
  const draw=()=>{
-  refreshTopics();
   results.replaceChildren();
+  const topicQuery=topicSearch.value.trim().toLocaleLowerCase(),nameQuery=nameSearch.value.trim().toLocaleLowerCase();
   const people=d.people.filter(person=>choices.every(([,values],i)=>
-   !selects[i].value||values(person).includes(selects[i].value)));
+   !selects[i].value||values(person).includes(selects[i].value))&&
+   (!topicQuery||directions(person).some(value=>value.toLocaleLowerCase().includes(topicQuery)))&&
+   (!nameQuery||person.name.toLocaleLowerCase().includes(nameQuery)));
   summary.textContent=text(`显示 ${Math.min(visible,people.length)} 位，共 ${people.length} 位已收录研究者。筛选结果不代表招生名额。`,`Showing ${Math.min(visible,people.length)} of ${people.length} profiles. Inclusion does not imply open supervision.`);
   for(const person of people.slice(0,visible)){
    const card=related(person.name,'','researcher',person.id,from);
@@ -120,6 +112,7 @@ function researcherDirectory(d,from){
   more.hidden=people.length<=visible;
  };
  for(const select of selects)select.addEventListener('change',()=>{visible=36;draw();});
+ for(const input of [nameSearch,topicSearch])input.addEventListener('input',()=>{visible=36;draw();});
  more.onclick=()=>{visible+=36;draw();};
  host.append(E('h1',text('认识研究者','Find researchers')),
   E('p',text('按学校、国家和研究方向查找。任职以官网为准，目录包含在职、荣休及部分博士研究者，收录不代表正在招生。','Browse by university, country and research topic. Roles follow official sources; the directory includes active, emeritus and some doctoral researchers. Inclusion does not imply current recruitment.')),
