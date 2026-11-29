@@ -116,7 +116,7 @@ export function opportunityDeadlineLabel(job,lang='zh',today=calendarDate()){
  if(job.deadlineType==='rolling'&&!job.reviewDate&&job.deadlineNote)return job.deadlineNote;
  if(job.deadlineType==='rolling')return (en?'Until filled as stated · review starts ':'公告称招满为止 · 开始评审 ')+(job.reviewDate||'—');
  const d=opportunityDeadlineInfo(job,today);
- return d.kind==='unknown'?(en?'Deadline not verified':'截止日期待核实'):d.kind==='past'?(en?'Past deadline':'日期已过'):d.kind==='today'?(en?'Due date today · verify local time':'截止日期为今日 · 请核对当地时间'):(en?d.days+' calendar days to stated date': '距截止日期 '+d.days+' 个日历日');
+ return d.kind==='unknown'?(en?'Deadline not verified':'截止日期待核实'):d.kind==='past'?(en?'Past deadline':'日期已过'):d.kind==='today'?(en?'Due date today · verify local time':'截止日期为今日 · 请核对当地时间'):(en?d.days+(d.days===1?' calendar day to stated date':' calendar days to stated date'): '距截止日期 '+d.days+' 个日历日');
 }
 export function confirmedBachelor(job){return job.bachelorEligible===true&&typeof job.bachelorEvidence==='string'&&job.bachelorEvidence.trim().length>0;}
 export function confirmedEnglishOnly(job){return job.englishOnly===true&&typeof job.englishOnlyEvidence==='string'&&job.englishOnlyEvidence.trim().length>0;}
@@ -137,11 +137,20 @@ export function applicationTimingLabel(job,lang='zh',today=calendarDate()){
  const en=lang==='en';
  if(hasCriticalConflict(job))return en?'Conflicting dates · no countdown':'日期存在冲突 · 不计算剩余天数';
  if(!isConcreteOpportunity(job))return en?'Programme information · see official application arrangements':'学位项目 · 申请安排见项目官网';
+ // Some employers show an administrative submission date in the portal and
+ // a review start in the announcement. Neither implies confirmed acceptance.
+ const portal=job.portalSubmissionDeadline,review=job.reviewDate;
+ const hasPortalDeadline=job.deadlineType==='fixed'&&portal===effectiveDeadline(job);
+ if((job.deadlineKind==='review_start'||hasPortalDeadline)&&portal&&review
+    &&deadlineInfo(portal,today).kind!=='unknown'&&deadlineInfo(review,today).kind!=='unknown'){
+  return en?'Portal submission deadline: '+portal+' · Announcement review starts: '+review
+   :'门户提交截止：'+portal+' · 公告开始评审：'+review;
+ }
  const date=effectiveDeadline(job),info=opportunityDeadlineInfo(job,today),prefix=en?'Deadline: ':'截止时间：';
  if(date&&info.days!==null){
   if(info.days<0)return prefix+date+(en?' · stated date has passed':' · 公告截止日期已过');
   if(info.days===0)return prefix+date+(en?' · due date today; check source time zone':' · 公告截止日期为今天，具体时刻请查官网');
-  return prefix+date+(en?` · ${info.days} calendar days left`:` · 距截止 ${info.days} 天`);
+  return prefix+date+(en?` · ${info.days} calendar ${info.days===1?'day':'days'} left`:` · 距截止 ${info.days} 天`);
  }
  if(job.deadlineType==='rolling')return (en?'Deadline: Until filled; no fixed deadline':'截止安排：招满为止，无固定截止日')+(job.reviewDate?(en?' · review starts ':' · 开始评审 ')+job.reviewDate:'');
  if(['review_start','priority','first_review','guaranteed_consideration'].includes(job.deadlineKind))return (en?'Review / priority date (not a final deadline): ':'评审／优先日期（不是最终截止）：')+(job.reviewDate||job.priorityDeadline||job.deadline||'—');

@@ -13,7 +13,7 @@ const section=(title,...children)=>{const s=E('section');s.append(E('h2',title),
 function publicCaution(value){
  return String(value||'').replaceAll('The job-bound official form was available and explicitly invited applications at review. No personal information, terms acceptance or application was submitted; final submission receipts were not tested.','').replaceAll('核对时，岗位对应官方申请表可用并明确邀请申请；未填写个人信息、未接受条款、未提交申请，最终提交回执未测试。','').replaceAll('已复核官方公开公告；未重复进入已知登录入口，申请系统当前受理状态仍未确认。','').replaceAll('官方公告与公开说明已复核；申请受理仍未确认，未重复尝试已知登录入口。','').replaceAll('公开入口需要登录；未登录、未重复尝试，保留旧事实，当前受理状态未知。','申请需登录官方系统。').replaceAll('已核对同一职位的实际申请路线，当前先要求注册／登录；本次未登录或注册，账户内受理状态仍未知。','申请需先注册或登录官方系统。').replaceAll('公告内容已核验；申请需登录，登录后受理状态未核实。未来截止日期不等于门户当前受理。未投递申请。','申请需登录官方系统。').trim();
 }
-function facts(items){const dl=E('dl');for(const [k,v] of items.filter(([,v])=>v&& !['未核实；不提供猜测金额','未公布或尚未核验','未核实／未公布','Not confirmed','Not published or not yet verified'].includes(String(v))))dl.append(E('dt',k),E('dd',Array.isArray(v)?v.join(' → '):v||text('未核实／未公布','Unverified / not stated')));return dl;}
+function facts(items){const dl=E('dl');for(const [k,v] of items.filter(([,v])=>(v===0||v)&& !['未核实；不提供猜测金额','未公布或尚未核验','未核实／未公布','Not confirmed','Not published or not yet verified'].includes(String(v))))dl.append(E('dt',k),E('dd',Array.isArray(v)?v.join(' → '):v??text('未核实／未公布','Unverified / not stated')));return dl;}
 function feedback(object,fieldName='',version=''){return link(text('纠错或补充','Suggest a correction'),'feedback.html?object='+encodeURIComponent([object,fieldName&&'field='+fieldName,version&&'version='+version].filter(Boolean).join('|')),true);}
 function controlsSnapshot(){return [...document.querySelectorAll('body>main input[id]:not([type=file]),body>main select[id]')].filter(n=>!n.closest('dialog')).map(n=>({id:n.id,value:n.value,checked:n.checked}));}
 function capture(){listState={controls:controlsSnapshot(),extra:app.captureExtra(),scroll:scrollY};try{sessionStorage.setItem('terrafar-list-state',JSON.stringify(listState));}catch{}history.replaceState({...history.state,listState},'',location.href);}
@@ -39,19 +39,167 @@ function report(g){const r=g.report||{},s=section('毕业去向与读博产出')
 function opportunity(record,d,from){const j={...record,deadline:effectiveDeadline(record)||'',applicationUrl:record.applicationUrl||pilotApplicationLinks[record.id]};for(const key of ['title','institution','summary','requirements','funding','salary','applicationProcess','deadlineNote'])j[key]=field(record,key);if(language==='en')for(const key of ['summary','requirements','language','materials','applicationProcess','applicationSteps','duration','statusLabel','funding','salary','caution','deadlineNote','supervisor','livingCosts'])j[key]=field(record,key);if(hasCriticalConflict(record))j.deadlineNote=text('存在关键字段冲突；未选定推荐用截止。原记录说明：','Critical field conflict; no recommendation deadline selected. Original notes: ')+(field(record,'deadlineNote')||'—');host.append(E('h1',field(j,'title')),E('p',language==='zh'?'官方原名：'+(record.sourceTitle||record.titleEn||record.title):'','original-title'),E('p',[field(j,'institution'),j.department,field(j,'city'),field(j,'country')].filter(Boolean).join(' · ')));
  const roundId=programmeRounds[j.id];if(roundId&&app.getJobs().some(x=>x.id===roundId)){host.append(section('当前申请轮次',E('p','本页是常设项目介绍；当期受理状态与截止时间请查看关联轮次。'),local('查看当前申请轮次 →','opportunity',roundId)));}
  const actions=E('div',null,'route-actions'),save=E('button',app.isSaved(j)?'已收藏到申请清单':'收藏到申请清单');save.onclick=()=>{app.save(j);save.textContent=t(app.isSaved(j)?'已收藏到申请清单':'收藏到申请清单');};const original=link('官方原帖 ↗',j.url);original.className='action-link';actions.append(original);if(j.applicationUrl&&j.applicationUrl!==j.url){const apply=link('申请入口 ↗',j.applicationUrl);apply.className='action-link primary';actions.append(apply);}actions.append(save,feedback('opportunity:'+j.id));host.append(actions);
- host.append(section('中文速览',E('p',j.summary),facts([['项目／岗位类型',({'masters-intake':'硕士当期招生','phd-intake':'博士当期招生','phd-programme':'博士学位项目','masters-programme':'硕士学位项目','phd-project':'博士研究项目',phd:'博士',postdoc:'博士后',research:'科研工作',faculty:'教职'}[j.type]||j.type)],['永久编号',record.id],['学历与专业',j.requirements],['语言要求',j.language],['材料清单',j.materials],['申请方式',j.applicationProcess||j.applicationSteps],['期限／学制',j.duration]])));
+ host.append(section('中文速览',E('p',j.summary),facts([['项目／岗位类型',({'masters-intake':'硕士当期招生','phd-intake':'博士当期招生','phd-programme':'博士学位项目','masters-programme':'硕士学位项目','phd-project':'博士研究项目',phd:'博士',postdoc:'博士后',research:'科研工作',faculty:'教职'}[j.type]||j.type)],['永久编号',record.id],[text('研究任务','Research responsibilities'),field(record,'researchTasks')],[text('必备资格','Required qualifications'),j.requirements],[text('经验与年限','Experience & time limits'),field(record,'experienceYearsText')],[text('合同性质','Contract type'),field(record,'contractNature')],['语言要求',j.language],['材料清单',j.materials],['申请方式',j.applicationProcess||j.applicationSteps],['期限／学制',j.duration]])));
  host.append(section('申请方式与截止安排',facts([['截止时间',applicationTimingLabel(record,language)],['截止说明',field(record,'deadlineNote')],['资助截止',j.fundingDeadline],['优先截止',j.priorityDeadline],['国际申请截止',j.deadlineInternational],['本土申请截止',j.deadlineDomestic],['资助资格结束（非申请截止）',j.fundingEligibilityEnd],['开始评审',j.reviewDate],['主轮／补录',[j.mainRoundDeadline,j.clearingDeadline].filter(Boolean).join(' ／ ')],['推荐信截止',j.referenceDeadline],['招生年度／入学',[j.intake,j.startDate].filter(Boolean).join(' · ')],['来源查看日期',j.checkedAt],['需要注意',publicCaution(j.caution)]])));
  host.append(section('资金与成本',facts([['资助／学费',j.funding],['工资／津贴（公告口径）',j.salary],['合同工时',j.contractHours],['资助期限',j.fundingDuration],['生活费用',j.livingCosts||'未核实；不提供猜测金额']])));
  const dept=d.departments.find(x=>x.opportunityIds.includes(j.id));if(dept){const rel=section('院系与研究团队',E('p','院系相关研究者，未确认参与本次招生／招聘。先看研究交集，再向官方核实名额。','notice'));rel.append(related(dept.name,dept.summary,'department',dept.id,j.id));for(const g of d.groups.filter(x=>x.departmentIds.includes(dept.id)))rel.append(related(g.name,g.summary,'group',g.id,j.id));host.append(rel);}else host.append(section('院系与研究团队',E('p',j.supervisor?text('公告记录的导师：','Supervisor named in the listing: ')+j.supervisor:'本条尚未建立经核验的导师／团队关联，不将院系成员自动当作招聘导师。')));
  const urls=[...new Set([j.url,j.applicationUrl,j.requirementsUrl,...j.sourceReview?.sources||[]].filter(Boolean))];host.append(section('官方原文与证据',E('p',text('官方来源及必要原文摘录。','Official sources and selected excerpts.')),...urls.map(u=>link(u,u)),evidence([...(pilotOpportunityEvidence[j.id]||[]),...(j.fieldEvidence||j.evidence||[])])));
 }
-function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{};host.append(E('h1',p.name),E('p',`${p.institution} · ${p.department} · ${p.position}`));const actions=E('div',null,'route-actions');actions.append(link('官方主页 ↗',p.officialUrl),follow(p.id),feedback('mentor:'+p.id));host.append(actions);
+function researcherDirectory(d,from){
+ const filters=E('div',null,'researcher-filters'), results=E('div');
+ const country=person=>field(person,'country')||'';
+ const school=person=>person.institutionEn||person.institution||'';
+ const ranked=new Map();
+ for(const person of d.people){
+  const rank=person.qsGeographyRank;
+  if(!Number.isInteger(rank)||rank<1||person.qsYear!==2026||!person.qsEvidenceUrl)continue;
+  const name=school(person);
+  if(ranked.has(name)&&ranked.get(name)!==rank)ranked.set(name,null);
+  else ranked.set(name,rank);
+ }
+ const rankOf=name=>ranked.get(name)??Infinity;
+ const disciplines=person=>[person.discipline].filter(Boolean);
+ const directions=person=>(person.topics||[]).filter(Boolean);
+ const choices=[
+  [text('国家或地区','Country or region'),person=>[country(person)].filter(Boolean)],
+  [text('学校','University'),person=>[school(person)].filter(Boolean)],
+  [text('研究大方向','Discipline'),disciplines],
+  [text('细分研究方向','Research topic'),directions]
+ ];
+ const selects=choices.map(([label,values])=>{
+  const container=E('label',label), select=E('select');
+  const all=E('option',text('全部','All'));all.value='';select.append(all);
+  const bySchool=values===choices[1][1];
+  const options=[...new Set(d.people.flatMap(values))].sort((a,b)=>
+   (bySchool?rankOf(a)-rankOf(b):0)||a.localeCompare(b));
+  for(const value of options){
+   const rank=rankOf(value);
+   const option=E('option',bySchool&&Number.isFinite(rank)?'QS Geography 2026 #'+rank+' · '+value:value);
+   option.value=value;select.append(option);
+  }
+  container.append(select);filters.append(container);return select;
+ });
+ const refreshTopics=()=>{
+  const [countryChoice,schoolChoice,disciplineChoice,topicChoice]=selects;
+  const selected=topicChoice.value;
+  const matching=d.people.filter(person=>
+   (!countryChoice.value||country(person)===countryChoice.value)&&
+   (!schoolChoice.value||school(person)===schoolChoice.value)&&
+   (!disciplineChoice.value||disciplines(person).includes(disciplineChoice.value)));
+  const topics=[...new Set(matching.flatMap(directions))].sort((a,b)=>a.localeCompare(b));
+  const all=E('option',text('全部','All'));all.value='';
+  topicChoice.replaceChildren(all);
+  for(const topic of topics){
+   const option=E('option',topic);option.value=topic;topicChoice.append(option);
+  }
+  topicChoice.value=topics.includes(selected)?selected:'';
+ };
+ const draw=()=>{
+  refreshTopics();
+  results.replaceChildren();
+  const people=d.people.filter(person=>choices.every(([,values],i)=>
+   !selects[i].value||values(person).includes(selects[i].value)));
+  for(const person of people){
+   const card=related(person.name,'','researcher',person.id,from);
+   const tags=E('div',null,'researcher-tags');
+   const fields=[[country(person),'country'],[school(person),'school'],
+    [person.discipline,'discipline'],...(person.topics||[]).map(topic=>[topic,'direction'])];
+   for(const [value,kind] of fields)if(value)tags.append(E('span',value,kind));
+   if(Number.isFinite(rankOf(school(person)))&&person.qsEvidenceUrl){
+    tags.append(E('span','QS '+person.qsYear+' · '+person.qsGeographyRank,'school'));
+   }
+   card.append(tags);
+   const role=person.position||person.role;
+   if(role)card.append(E('p',role,'researcher-role'));
+   results.append(card);
+  }
+  if(!people.length)results.append(E('p',text('当前收录中没有匹配的研究者。','No matching profiles in this directory.')));
+ };
+ for(const select of selects)select.addEventListener('change',draw);
+ host.append(E('h1',text('认识研究者','Find researchers')),
+  E('p',text('按学校、国家和研究方向查找。任职以官网为准，目录包含在职、荣休及部分博士研究者，收录不代表正在招生。','Browse by university, country and research topic. Roles follow official sources; the directory includes active, emeritus and some doctoral researchers. Inclusion does not imply current recruitment.')),
+  filters,results);
+ draw();
+ const groups=section(text('已收录研究团队','Research groups'));
+ for(const group of d.groups)groups.append(related(group.name,group.summary,'group',group.id,from));
+ host.append(groups);
+}
+
+function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{};host.append(E('h1',p.name),E('p',[p.institution,p.department,p.position].filter(Boolean).join(' · ')));const actions=E('div',null,'route-actions');actions.append(link('官方主页 ↗',p.officialUrl),follow(p.id),feedback('mentor:'+p.id));host.append(actions);
+ if(Number.isInteger(p.qsGeographyRank)&&p.qsGeographyRank>0&&Number.isInteger(p.qsYear)
+   &&/^https:\/\/www\.topuniversities\.com\//.test(p.qsEvidenceUrl||'')){
+  const label=text(`QS 地理学科排名 · ${p.qsYear} 年 · 第 ${p.qsGeographyRank} 位 ↗`,
+   `QS Geography · ${p.qsYear} · #${p.qsGeographyRank} ↗`);
+  const ranking=E('p');ranking.append(link(label,p.qsEvidenceUrl));host.append(ranking);
+ }
  host.append(section('研究方向与时间',E('p',p.summary),E('p',text('官方介绍的方向：','Official research topics: ')+p.topics.join(' · ')),facts([['过去研究',detail.past||'尚未完成按年代核对的主题梳理'],['近期研究',detail.recent||'尚未完成近期论文主题核验'],['研究相关性',detail.relevance||'可将你的问题与上述主题比较；不据关键词推断招生名额或录取概率']])));
+ const education=(p.education||[]).filter(row=>row.institution||row.subject||row.country).map(row=>{
+  const level=row.level||row.degree;
+  const year=row.award_or_end_year??row.year;
+  const start=row.start_year??row.startYear;
+  const end=row.award_date||year;
+  const dates=start&&end?start+'–'+end:
+   end?String(end):start?text('开始于 ','Started in ')+start:'';
+  const degreeLabels={'本科':'Bachelor’s','硕士':'Master’s','博士':'Doctorate',
+   '博士阶段':'Doctoral studies','BA (Hons) & MA（官网合列）':'BA (Hons) & MA (combined in source)'};
+  return [text(level,degreeLabels[level]||level),row.institution||row.country,
+   row.subject,dates].filter(Boolean).join(' · ');
+ });
+ if(p.educationNote)education.push(p.educationNote);
+ if(education.length)host.append(section(text('教育背景','Education'),...education.map(row=>E('p',row))));
+ if(p.positionConflict)host.append(E('p',p.positionConflict,'notice'));
+ const career=p.careerEvidence||{};
+ const doctorateYears=(p.education||[])
+  .filter(row=>/^(博士|phd|dphil|doctorate)$/i.test(row.level||row.degree||''))
+  .map(row=>row.award_or_end_year==null?row.year:null)
+  .concat(career.doctorateYear)
+  .filter(year=>Number.isInteger(year)&&year>0);
+ const observedYear=/^\d{4}-\d{2}-\d{2}$/.test(p.verifiedAt||'')?Number(p.verifiedAt.slice(0,4)):null;
+ const doctorateYear=doctorateYears.length?Math.min(...doctorateYears):null;
+ const doctoralYears=observedYear&&doctorateYear&&observedYear>=doctorateYear
+  ?text(`约 ${observedYear-doctorateYear} 年（按 ${observedYear} 年与最早已核实博士授予年份之差）`,
+        `About ${observedYear-doctorateYear} years (from earliest verified doctorate to ${observedYear})`)
+  :null;
+ const careerUrl=career.url||p.officialUrl;
+ if(careerUrl&&(doctoralYears||career.url)){
+  host.append(section(text('学术经历与成果口径','Career and publication scope'),facts([
+   [text('官网职务','Official appointment'),p.position],
+   [text('最早已核实博士授予年份','Earliest verified doctoral award year'),doctorateYear],
+   [text('获博士后学术年资','Years since doctorate'),doctoralYears],
+   [career.publicationScope==='listed_dated_journal_articles'
+    ?text('官网档案所列期刊论文','Journal articles listed in the university profile')
+    :text('官网公布的成果总数','Official publication total'),career.publicationsTotal],
+   [career.publicationScope==='listed_dated_journal_articles'
+    ?text(`官网所列期刊论文 · ${career.publicationPeriod}`,`Listed journal articles · ${career.publicationPeriod}`)
+    :text('官网公布的近三年成果数','Official publications in the last three years'),career.publicationsLastThreeYears],
+   [text('统计范围和日期','Coverage and observation date'),career.scope]
+  ]),link(text('官方依据 ↗','Official evidence ↗'),careerUrl)));
+ }
+ if(p.publicationStatement)host.append(section(text('官网披露的发表情况','University publication statement'),
+  E('p',p.publicationStatement),link(text('官方依据 ↗','Official evidence ↗'),p.officialUrl)));
+ const honors=(Array.isArray(p.honors)?p.honors:[]).filter(item=>item?.labelZh&&item.labelEn&&/^https:\/\//.test(item.url||''));
+ if(honors.length)host.append(section(text('学术荣誉','Academic honors'),...honors.map(item=>{
+  const label=text(item.labelZh,item.labelEn);
+  return link(item.year?`${label} · ${item.year}`:label,item.url);
+ })));
  host.append(section('代表成果 · 已核对选集',E('p','这是有来源的选集，不是完整发文统计；共同署名只表示合作。'),papers(detail.works||[])));
- const stats=profileStats(p,2026),years=E('div',null,'year-grid');for(let y=2021;y<=2026;y++)years.append(E('p',`${y}${y===2026?text('（当前年度）',' (current year)'):''}: ${stats.annual?(stats.annual.find(a=>a.year===y)?.works.length??text('未知','Unknown'))+text(' 项',' works'):text('未完成完整同步','Complete synchronization not available')}`));host.append(section('年度成果与合作',years,E('p',stats.notice),E('p',detail.collaborations||'主要合作关系尚未形成完整可比较的统计。')));
+ const stats=profileStats(p,2026);
+ if(stats.annual){
+  const years=E('div',null,'year-grid');
+  for(const entry of stats.annual)years.append(E('p',entry.year+': '+entry.works.length+text(' 项',' works')));
+  host.append(section(text('年度成果与合作','Annual publications and collaboration'),years,E('p',stats.notice),E('p',detail.collaborations)));
+ }
  const groups=d.groups.filter(g=>g.researcherIds.includes(p.id));const gs=section('所属研究团队与培养信息');for(const g of groups)gs.append(related(g.name,g.boundary,'group',g.id,from));if(!groups.length)gs.append(E('p','尚未核实团队边界及公开成员，不将合作者列为学生。'));host.append(gs);const members=groups.flatMap(g=>g.members||[]).filter(m=>m.supervisorId===p.id);if(members.length)host.append(section('官网公开的在读成员',...members.map(m=>{const box=E('div');box.append(E('h3',m.name),E('p',m.role+' · '+m.topic));for(const u of m.sources||[])box.append(link('官方指导关系与主题 ↗',u));return box;})));
- host.append(section('招生与联系',E('p',p.application?.note||'当前指导容量、具体名额和资助尚未确认。官方主页不是正在招生的证明。')));
- host.append(section('身份与来源',facts([['官方身份',p.identityStatus],['核验日期',p.verifiedAt],['外部作者编号',JSON.stringify(p.externalIds||{})],['同步状态',p.sync?.reason||p.sync?.state]]),evidence(p.evidence),evidence(detail.evidence||[])));
+ const history=p.supervisionHistory;
+ if(history&&/^https:\/\//.test(history.url||'')){
+  const topics=text(history.topicsZh,history.topicsEn);
+  if(Array.isArray(topics)&&topics.length)host.append(section(text('官网所列博士指导主题','Documented doctoral supervision topics'),
+   E('p',topics.join(' · ')),
+   E('p',text('具体招生名额和资助尚未确认。','Current places and funding are unconfirmed.')),
+   link(text('学校官方档案 ↗','Official university profile ↗'),history.url)));
+ }
+ host.append(section('招生与联系',E('p',p.application?.note||p.supervision_note||'当前指导容量、具体名额和资助尚未确认。官方主页不是正在招生的证明。')));
+ host.append(section('身份与来源',facts([['官方身份',p.identityStatus],['核验日期',p.verifiedAt],['外部作者编号',Object.keys(p.externalIds||{}).length?JSON.stringify(p.externalIds):null],['同步状态',stats.annual?(p.sync?.reason||p.sync?.state):null]]),evidence(p.evidence),evidence(detail.evidence||[])));
 }
 function group(g,d,from){host.append(E('h1',g.name),E('p',g.summary),E('p',g.boundary,'notice'));const actions=E('div',null,'route-actions');actions.append(link('团队官方页面 ↗',g.url),feedback('group:'+g.id));host.append(actions);
  host.append(section('研究与项目',facts([['机构／团队边界',g.institution],['负责人／组织者',g.lead],['当前方向',g.current],['过去方向与变化依据',g.past],['核对日期',g.checkedAt]])));
@@ -62,7 +210,7 @@ function group(g,d,from){host.append(E('h1',g.name),E('p',g.summary),E('p',g.bou
 }
 async function draw(){const generation=++serial,r=parseRoute(location.search);document.body.classList.toggle('route-open',r.view!=='list');host.hidden=r.view==='list';if(r.view==='list'){restore();document.title='远境 TERRAFAR · 全球地理学升学与科研机会';return;}host.replaceChildren();const crumb=E('nav',null,'breadcrumbs');crumb.setAttribute('aria-label','页面路径');const back=E('button','← 返回机会列表');back.onclick=()=>navigate('list');crumb.append(back,local('认识研究者','researchers'));if(r.from&&r.view!=='opportunity')crumb.append(local('返回关联申请','opportunity',r.from));const share=E('button','复制本页链接');share.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);share.textContent=t('链接已复制');}catch{share.textContent=t('请复制浏览器地址栏链接');}};crumb.append(share);host.append(crumb);host.append(E('p','正在加载…','route-loading'));scrollTo(0,0);
  try{const d=localizedResearch(await data());if(generation!==serial)return;host.querySelector('.route-loading').remove();if(r.view==='opportunity'){const j=app.getJobs().find(x=>x.id===r.id);if(!j)throw Error('此编号不在当前目录；没有替换为其他机会。');opportunity(j,d,r.from);}
- else if(r.view==='researchers'){host.append(E('h1','认识研究者'),E('p','从真实研究主题、团队和论文开始。以下是已核验身份的有限样本，不是完整名录或招生名单。'));for(const g of d.groups)host.append(related(g.name,g.summary,'group',g.id,r.from));for(const p of d.people)host.append(related(p.name,p.institution+' · '+p.topics.join(' · '),'researcher',p.id,r.from));}
+ else if(r.view==='researchers'){researcherDirectory(d,r.from);}
  else if(r.view==='researcher'){const p=d.people.find(p=>p.id===r.id);if(!p)throw Error('研究者未收录，不生成虚构档案。');researcher(p,d,r.from);}
  else if(r.view==='group'||r.view==='report'){const g=d.groups.find(g=>g.id===r.id);if(!g)throw Error('课题组未收录');if(r.view==='report')host.append(E('h1',g.name+text(' · 培养报告',' · Doctoral outcomes report')),report(g));else group(g,d,r.from);}
  else if(r.view==='department'){const dep=d.departments.find(x=>x.id===r.id);if(!dep)throw Error('院系未收录');host.append(E('h1',dep.name),E('p',dep.summary),link('院系官网 ↗',dep.url));const opp=section('已收录项目与机会');for(const id of dep.opportunityIds){const j=app.getJobs().find(x=>x.id===id);if(j)opp.append(related(field(j,'title'),field(j,'statusLabel'),'opportunity',id));}host.append(opp,section('官方研究方向',E('p',dep.directions)));const relatedSection=section('院系相关研究者与团队',E('p','未确认参与上述具体招生／招聘。'));for(const g of d.groups.filter(x=>x.departmentIds.includes(dep.id)))relatedSection.append(related(g.name,g.boundary,'group',g.id,r.from));for(const p of d.people.filter(x=>x.departmentId===dep.id))relatedSection.append(related(p.name,p.topics.join(' · '),'researcher',p.id,r.from));host.append(relatedSection,section('收录范围与依据',E('p',dep.coverage),evidence(dep.evidence)),feedback('department:'+dep.id));}
