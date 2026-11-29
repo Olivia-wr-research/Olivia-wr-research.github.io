@@ -130,7 +130,11 @@ function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{
    `QS Geography · ${p.qsYear} · #${p.qsGeographyRank} ↗`);
   const ranking=E('p');ranking.append(link(label,p.qsEvidenceUrl));host.append(ranking);
  }
- host.append(section('研究方向与时间',E('p',p.summary),E('p',text('官方介绍的方向：','Official research topics: ')+p.topics.join(' · ')),facts([['过去研究',detail.past||'尚未完成按年代核对的主题梳理'],['近期研究',detail.recent||'尚未完成近期论文主题核验'],['研究相关性',detail.relevance||'可将你的问题与上述主题比较；不据关键词推断招生名额或录取概率']])));
+ const topicLine=(p.topics||[]).join(' · ');
+ host.append(section(text('研究方向','Research topics'),...[
+  p.summary&&p.summary!==topicLine?E('p',p.summary):null,
+  topicLine?E('p',topicLine):null,
+  facts([['过去研究',detail.past||'尚未完成按年代核对的主题梳理'],['近期研究',detail.recent||'尚未完成近期论文主题核验'],['研究相关性',detail.relevance||'可将你的问题与上述主题比较；不据关键词推断招生名额或录取概率']])].filter(Boolean)));
  const education=(p.education||[]).filter(row=>row.institution||row.subject||row.country).map(row=>{
   const level=row.level||row.degree;
   const year=row.award_or_end_year??row.year;
@@ -180,7 +184,7 @@ function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{
   const label=text(item.labelZh,item.labelEn);
   return link(item.year?`${label} · ${item.year}`:label,item.url);
  })));
- host.append(section('代表成果 · 已核对选集',E('p','这是有来源的选集，不是完整发文统计；共同署名只表示合作。'),papers(detail.works||[])));
+ if(detail.works?.length)host.append(section('代表成果 · 已核对选集',E('p','这是有来源的选集，不是完整发文统计；共同署名只表示合作。'),papers(detail.works)));
  const stats=profileStats(p,2026);
  if(stats.annual){
   const years=E('div',null,'year-grid');
@@ -197,7 +201,7 @@ function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{
    link(text('学校官方档案 ↗','Official university profile ↗'),history.url)));
  }
  host.append(section('招生与联系',E('p',p.application?.note||p.supervision_note||'当前指导容量、具体名额和资助尚未确认。官方主页不是正在招生的证明。')));
- host.append(section('身份与来源',facts([['官方身份',p.identityStatus],['核验日期',p.verifiedAt],['外部作者编号',Object.keys(p.externalIds||{}).length?JSON.stringify(p.externalIds):null],['同步状态',stats.annual?(p.sync?.reason||p.sync?.state):null]]),evidence(p.evidence),evidence(detail.evidence||[])));
+ host.append(section('身份与来源',facts([[text('官方身份','Official identity'),p.identityStatus==='official_confirmed'?text('学校官网已核对','Confirmed on university website'):p.identityStatus],[text('核验日期','Checked on'),p.verifiedAt],['外部作者编号',Object.keys(p.externalIds||{}).length?JSON.stringify(p.externalIds):null],['同步状态',stats.annual?(p.sync?.reason||p.sync?.state):null]]),evidence(p.evidence),evidence(detail.evidence||[])));
 }
 function group(g,d,from){host.append(E('h1',g.name),E('p',g.summary),E('p',g.boundary,'notice'));const actions=E('div',null,'route-actions');actions.append(link('团队官方页面 ↗',g.url),feedback('group:'+g.id));host.append(actions);
  host.append(section('研究与项目',facts([['机构／团队边界',g.institution],['负责人／组织者',g.lead],['当前方向',g.current],['过去方向与变化依据',g.past],['核对日期',g.checkedAt]])));
