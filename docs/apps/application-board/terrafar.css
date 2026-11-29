@@ -117,3 +117,24 @@ html[lang=en] #list .job h3{font-size:21px;line-height:1.4;letter-spacing:-.35px
 @media(max-width:900px){#list .job{grid-template-columns:minmax(0,1fr);gap:10px}#list .job .job-side{padding-top:12px}#list .job .card-finance{padding:0 0 0 12px;border-top:0}#list .job .side-actions{grid-template-columns:minmax(0,1fr) auto}#list .job .side-actions .official-card-link{grid-column:1/-1}}
 @media(max-width:480px){#list .job{padding:16px;border-radius:12px}#list .job h3,html[lang=en] #list .job h3{font-size:18px}#list .job .card-finance{padding-left:10px}}
 @media(prefers-reduced-motion:reduce){#list .job,#list .job:hover,#list .job .side-actions a,#list .job .side-actions button{transition:none;transform:none}}
+
+/* Second pass: calmer type and slimmer controls across list and researcher views. */
+.top nav button,.top nav a{font-weight:550;letter-spacing:.01em;transition:background-color .18s ease,color .18s ease}
+.top nav button:hover,.top nav a:hover{background:#e1edf6;color:#174d76}
+.results-head h2{font-weight:690;letter-spacing:-.035em}
+.search input,.quick-filters select,.geo-toolbar select{font-family:inherit;letter-spacing:.005em}
+.search:focus-within,.quick-filters select:focus-visible{border-color:#5795bd;box-shadow:0 0 0 3px #6bb5e332}
+#list .job{background:rgba(248,250,252,.93);color:#1c3648}
+#list .job:hover,#list .job:focus-within{background:rgba(252,253,254,.97)}
+#list .job .opportunity-facts-row>.experience{background:transparent;color:#425768;border:1px solid #cbd6df}
+#list .job .opportunity-facts-row>.deadline{background:transparent;color:#75540d;border:1px solid #dfc789}
+#list .job .tag.topic-tag{background:#e6eff5;color:#285775}
+#list .job .tag.method-tag{background:#e8f1ea;color:#2d6647;border-style:solid;border-color:#b8d4c1}
+#list .job .side-actions .official-card-link{background:#285e83;border-color:#285e83}
+#list .job .side-actions .detail{background:#203c5d}
+.researcher-tags{gap:5px}
+.researcher-tags span{padding:3px 7px;border-radius:5px;font-size:11px;line-height:1.35}
+.researcher-tags .school{background:#e0efe7;color:#235d42}
+.researcher-tags .discipline{background:#f5e5e4;color:#883e41}
+.researcher-tags .direction{background:#f5ebd5;color:#715518}
+@media(prefers-reduced-motion:reduce){.top nav button,.top nav a{transition:none}}
