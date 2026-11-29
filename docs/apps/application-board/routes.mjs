@@ -13,7 +13,7 @@ const section=(title,...children)=>{const s=E('section');s.append(E('h2',title),
 function publicCaution(value){
  return String(value||'').replaceAll('The job-bound official form was available and explicitly invited applications at review. No personal information, terms acceptance or application was submitted; final submission receipts were not tested.','').replaceAll('核对时，岗位对应官方申请表可用并明确邀请申请；未填写个人信息、未接受条款、未提交申请，最终提交回执未测试。','').replaceAll('已复核官方公开公告；未重复进入已知登录入口，申请系统当前受理状态仍未确认。','').replaceAll('官方公告与公开说明已复核；申请受理仍未确认，未重复尝试已知登录入口。','').replaceAll('公开入口需要登录；未登录、未重复尝试，保留旧事实，当前受理状态未知。','申请需登录官方系统。').replaceAll('已核对同一职位的实际申请路线，当前先要求注册／登录；本次未登录或注册，账户内受理状态仍未知。','申请需先注册或登录官方系统。').replaceAll('公告内容已核验；申请需登录，登录后受理状态未核实。未来截止日期不等于门户当前受理。未投递申请。','申请需登录官方系统。').trim();
 }
-function facts(items){const dl=E('dl');for(const [k,v] of items.filter(([,v])=>v&& !['未核实；不提供猜测金额','未公布或尚未核验','未核实／未公布','Not confirmed','Not published or not yet verified'].includes(String(v))))dl.append(E('dt',k),E('dd',Array.isArray(v)?v.join(' → '):v||text('未核实／未公布','Unverified / not stated')));return dl;}
+function facts(items){const dl=E('dl');for(const [k,v] of items.filter(([,v])=>(v===0||v)&& !['未核实；不提供猜测金额','未公布或尚未核验','未核实／未公布','Not confirmed','Not published or not yet verified'].includes(String(v))))dl.append(E('dt',k),E('dd',Array.isArray(v)?v.join(' → '):v??text('未核实／未公布','Unverified / not stated')));return dl;}
 function feedback(object,fieldName='',version=''){return link(text('纠错或补充','Suggest a correction'),'feedback.html?object='+encodeURIComponent([object,fieldName&&'field='+fieldName,version&&'version='+version].filter(Boolean).join('|')),true);}
 function controlsSnapshot(){return [...document.querySelectorAll('body>main input[id]:not([type=file]),body>main select[id]')].filter(n=>!n.closest('dialog')).map(n=>({id:n.id,value:n.value,checked:n.checked}));}
 function capture(){listState={controls:controlsSnapshot(),extra:app.captureExtra(),scroll:scrollY};try{sessionStorage.setItem('terrafar-list-state',JSON.stringify(listState));}catch{}history.replaceState({...history.state,listState},'',location.href);}
@@ -178,7 +178,12 @@ function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{
   return link(item.year?`${label} · ${item.year}`:label,item.url);
  })));
  host.append(section('代表成果 · 已核对选集',E('p','这是有来源的选集，不是完整发文统计；共同署名只表示合作。'),papers(detail.works||[])));
- const stats=profileStats(p,2026),years=E('div',null,'year-grid');for(let y=2021;y<=2026;y++)years.append(E('p',`${y}${y===2026?text('（当前年度）',' (current year)'):''}: ${stats.annual?(stats.annual.find(a=>a.year===y)?.works.length??text('未知','Unknown'))+text(' 项',' works'):text('未完成完整同步','Complete synchronization not available')}`));host.append(section('年度成果与合作',years,E('p',stats.notice),E('p',detail.collaborations||'主要合作关系尚未形成完整可比较的统计。')));
+ const stats=profileStats(p,2026);
+ if(stats.annual){
+  const years=E('div',null,'year-grid');
+  for(const entry of stats.annual)years.append(E('p',entry.year+': '+entry.works.length+text(' 项',' works')));
+  host.append(section(text('年度成果与合作','Annual publications and collaboration'),years,E('p',stats.notice),E('p',detail.collaborations)));
+ }
  const groups=d.groups.filter(g=>g.researcherIds.includes(p.id));const gs=section('所属研究团队与培养信息');for(const g of groups)gs.append(related(g.name,g.boundary,'group',g.id,from));if(!groups.length)gs.append(E('p','尚未核实团队边界及公开成员，不将合作者列为学生。'));host.append(gs);const members=groups.flatMap(g=>g.members||[]).filter(m=>m.supervisorId===p.id);if(members.length)host.append(section('官网公开的在读成员',...members.map(m=>{const box=E('div');box.append(E('h3',m.name),E('p',m.role+' · '+m.topic));for(const u of m.sources||[])box.append(link('官方指导关系与主题 ↗',u));return box;})));
  const history=p.supervisionHistory;
  if(history&&/^https:\/\//.test(history.url||'')){
@@ -189,7 +194,7 @@ function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{
    link(text('学校官方档案 ↗','Official university profile ↗'),history.url)));
  }
  host.append(section('招生与联系',E('p',p.application?.note||p.supervision_note||'当前指导容量、具体名额和资助尚未确认。官方主页不是正在招生的证明。')));
- host.append(section('身份与来源',facts([['官方身份',p.identityStatus],['核验日期',p.verifiedAt],['外部作者编号',JSON.stringify(p.externalIds||{})],['同步状态',p.sync?.reason||p.sync?.state]]),evidence(p.evidence),evidence(detail.evidence||[])));
+ host.append(section('身份与来源',facts([['官方身份',p.identityStatus],['核验日期',p.verifiedAt],['外部作者编号',Object.keys(p.externalIds||{}).length?JSON.stringify(p.externalIds):null],['同步状态',stats.annual?(p.sync?.reason||p.sync?.state):null]]),evidence(p.evidence),evidence(detail.evidence||[])));
 }
 function group(g,d,from){host.append(E('h1',g.name),E('p',g.summary),E('p',g.boundary,'notice'));const actions=E('div',null,'route-actions');actions.append(link('团队官方页面 ↗',g.url),feedback('group:'+g.id));host.append(actions);
  host.append(section('研究与项目',facts([['机构／团队边界',g.institution],['负责人／组织者',g.lead],['当前方向',g.current],['过去方向与变化依据',g.past],['核对日期',g.checkedAt]])));
