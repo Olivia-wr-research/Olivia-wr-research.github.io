@@ -108,12 +108,17 @@ function researcherDirectory(d,from){
    if(Number.isFinite(rankOf(school(person)))&&person.qsEvidenceUrl){
     tags.append(E('span','QS '+person.qsYear+' · '+person.qsGeographyRank,'school'));
    }
-   card.append(tags);results.append(card);
+   card.append(tags);
+   const role=person.position||person.role;
+   if(role)card.append(E('p',role,'researcher-role'));
+   results.append(card);
   }
   if(!people.length)results.append(E('p',text('当前收录中没有匹配的研究者。','No matching profiles in this directory.')));
  };
  for(const select of selects)select.addEventListener('change',draw);
- host.append(E('h1',text('认识研究者','Find researchers')),filters,results);
+ host.append(E('h1',text('认识研究者','Find researchers')),
+  E('p',text('按学校、国家和研究方向查找。任职以官网为准，目录包含在职、荣休及部分博士研究者，收录不代表正在招生。','Browse by university, country and research topic. Roles follow official sources; the directory includes active, emeritus and some doctoral researchers. Inclusion does not imply current recruitment.')),
+  filters,results);
  draw();
  const groups=section(text('已收录研究团队','Research groups'));
  for(const group of d.groups)groups.append(related(group.name,group.summary,'group',group.id,from));
