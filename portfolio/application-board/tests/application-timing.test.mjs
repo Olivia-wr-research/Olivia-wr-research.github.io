@@ -33,3 +33,12 @@ test('dates that are today or past do not claim that the portal has closed',()=>
  assert.match(applicationTimingLabel({...job,deadline:'2026-11-05'},'zh',day),/公告截止日期已过/);
  assert.doesNotMatch(applicationTimingLabel({...job,deadline:'2026-11-05'},'zh',day),/停止受理|已关闭/);
 });
+
+test('a fixed portal deadline and an announcement review date keep distinct meanings',()=>{
+ const posting={...job,portalSubmissionDeadline:day,reviewDate:day,deadline:day};
+ assert.equal(applicationTimingLabel(posting,'zh',day),'门户提交截止：2026-11-06 · 公告开始评审：2026-11-06');
+ assert.equal(applicationTimingLabel(posting,'en',day),'Portal submission deadline: 2026-11-06 · Announcement review starts: 2026-11-06');
+ assert.equal(matchesGeo(posting,{track:'all',time:'14'},day),true);
+ assert.match(applicationTimingLabel({...posting,deadlineConflict:true},'zh',day),/不计算剩余天数/);
+ assert.doesNotMatch(applicationTimingLabel({...posting,portalSubmissionDeadline:'2026-11-07'},'zh',day),/门户提交截止/);
+});

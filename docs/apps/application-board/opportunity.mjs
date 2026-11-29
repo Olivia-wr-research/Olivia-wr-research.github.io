@@ -140,7 +140,8 @@ export function applicationTimingLabel(job,lang='zh',today=calendarDate()){
  // Some employers show an administrative submission date in the portal and
  // a review start in the announcement. Neither implies confirmed acceptance.
  const portal=job.portalSubmissionDeadline,review=job.reviewDate;
- if(job.deadlineKind==='review_start'&&portal&&review
+ const hasPortalDeadline=job.deadlineType==='fixed'&&portal===effectiveDeadline(job);
+ if((job.deadlineKind==='review_start'||hasPortalDeadline)&&portal&&review
     &&deadlineInfo(portal,today).kind!=='unknown'&&deadlineInfo(review,today).kind!=='unknown'){
   return en?'Portal submission deadline: '+portal+' · Announcement review starts: '+review
    :'门户提交截止：'+portal+' · 公告开始评审：'+review;
