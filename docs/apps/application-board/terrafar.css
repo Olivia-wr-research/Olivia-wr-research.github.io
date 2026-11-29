@@ -84,3 +84,57 @@ html[lang=en] #list .job h3{font-size:21px;line-height:1.4;letter-spacing:-.35px
 .researcher-tags .school{background:#def7ea;color:#185a39}
 .researcher-tags .discipline{background:#ffe8e8;color:#972530}
 .researcher-tags .direction{background:#fff2ce;color:#694c00}
+
+/* Compact editorial cards, preserving the Earth background and ocean palette. */
+:root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+#list .job{grid-template-columns:minmax(0,1fr) minmax(205px,23%);gap:15px 22px;padding:19px 22px;border-radius:13px;border-color:#b8cad9;box-shadow:0 5px 19px #061c2d16;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background-color .2s ease}
+#list .job:hover{transform:translateY(-2px);border-color:#5d9bc4;box-shadow:0 12px 28px #051b2d2b}
+#list .job h3{font-size:clamp(19px,1.45vw,22px);font-weight:720;line-height:1.38;letter-spacing:-.025em;margin:0 0 4px}
+#list .job .original-title{font-size:12px;line-height:1.5;color:#526b7e;margin:2px 0 9px}
+#list .job .meta{font-size:12px;line-height:1.5;margin:0 0 7px;color:#405d72}
+#list .job .opportunity-state{gap:5px;margin:0 0 6px;line-height:1.35}
+#list .job .opportunity-state>span:first-child{padding:3px 0;margin-right:3px}
+#list .job .state{padding:3px 7px;border-radius:5px;font-size:11px}
+#list .job .tags{gap:5px;margin:0 0 6px}
+#list .job .tag{padding:3px 7px;border-radius:5px;font-size:11px;line-height:1.35}
+#list .job .opportunity-facts-row{gap:5px;margin:7px 0 9px;align-items:center}
+#list .job .opportunity-facts-row>span{display:inline-flex;align-items:center;min-height:25px;padding:3px 8px;border-radius:5px;font-size:11px;line-height:1.25;font-weight:550;max-width:100%;background:#e3edf6;color:#234a69;overflow-wrap:anywhere}
+#list .job .opportunity-facts-row>.keyword{background:#e4f1eb;color:#285745}
+#list .job .opportunity-facts-row>.experience{background:#edf0f4;color:#384759}
+#list .job .opportunity-facts-row>.deadline{background:#f8ecd3;color:#685014}
+#list .job .card-deadline{font-size:12px;line-height:1.5;margin:8px 0 5px;color:#425c70}
+#list .job .card-more{margin-top:10px;padding-top:8px;border-color:#cbd9e3}
+#list .job .card-more summary{font-size:12px;line-height:1.4}
+#list .job .employer-source{font-size:11px;margin-top:8px}
+#list .job .card-finance{padding-left:15px;margin-bottom:10px;border-left:1px solid #b4c9d9}
+#list .job .card-finance h4{font-size:11px;letter-spacing:.025em;margin:0 0 6px}
+#list .job .card-finance p{font-size:12px;line-height:1.55;margin:3px 0 8px}
+#list .job .side-actions{gap:6px}
+#list .job .side-actions .official-card-link{padding:8px 10px;border-radius:7px}
+#list .job .side-actions button{min-height:36px;padding:7px 9px;border-radius:7px}
+#list .job .compare-choice{margin-top:7px}
+#list .job .side-actions a:hover,#list .job .side-actions button:hover{filter:brightness(1.06)}
+@media(max-width:900px){#list .job{grid-template-columns:minmax(0,1fr);gap:10px}#list .job .job-side{padding-top:12px}#list .job .card-finance{padding:0 0 0 12px;border-top:0}#list .job .side-actions{grid-template-columns:minmax(0,1fr) auto}#list .job .side-actions .official-card-link{grid-column:1/-1}}
+@media(max-width:480px){#list .job{padding:16px;border-radius:12px}#list .job h3,html[lang=en] #list .job h3{font-size:18px}#list .job .card-finance{padding-left:10px}}
+@media(prefers-reduced-motion:reduce){#list .job,#list .job:hover,#list .job .side-actions a,#list .job .side-actions button{transition:none;transform:none}}
+
+/* Second pass: calmer type and slimmer controls across list and researcher views. */
+.top nav button,.top nav a{font-weight:550;letter-spacing:.01em;transition:background-color .18s ease,color .18s ease}
+.top nav button:hover,.top nav a:hover{background:#e1edf6;color:#174d76}
+.results-head h2{font-weight:690;letter-spacing:-.035em}
+.search input,.quick-filters select,.geo-toolbar select{font-family:inherit;letter-spacing:.005em}
+.search:focus-within,.quick-filters select:focus-visible{border-color:#5795bd;box-shadow:0 0 0 3px #6bb5e332}
+#list .job{background:rgba(248,250,252,.93);color:#1c3648}
+#list .job:hover,#list .job:focus-within{background:rgba(252,253,254,.97)}
+#list .job .opportunity-facts-row>.experience{background:transparent;color:#425768;border:1px solid #cbd6df}
+#list .job .opportunity-facts-row>.deadline{background:transparent;color:#75540d;border:1px solid #dfc789}
+#list .job .tag.topic-tag{background:#e6eff5;color:#285775}
+#list .job .tag.method-tag{background:#e8f1ea;color:#2d6647;border-style:solid;border-color:#b8d4c1}
+#list .job .side-actions .official-card-link{background:#285e83;border-color:#285e83}
+#list .job .side-actions .detail{background:#203c5d}
+.researcher-tags{gap:5px}
+.researcher-tags span{padding:3px 7px;border-radius:5px;font-size:11px;line-height:1.35}
+.researcher-tags .school{background:#e0efe7;color:#235d42}
+.researcher-tags .discipline{background:#f5e5e4;color:#883e41}
+.researcher-tags .direction{background:#f5ebd5;color:#715518}
+@media(prefers-reduced-motion:reduce){.top nav button,.top nav a{transition:none}}
