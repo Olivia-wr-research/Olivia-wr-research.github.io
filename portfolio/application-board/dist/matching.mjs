@@ -16,7 +16,10 @@ export function match(job,input,today){
  const degreeUnknown=!job.degree||job.degree==='unknown'||p.degree==='unknown';
  const degreeGap=(job.degree==='master'&&p.degree==='bachelor')||(job.degree==='phd'&&p.degree!=='doctorate');
  checks.push({label:'学历要求',state:degreeUnknown?'unknown':degreeGap?'gap':'review',text:!job.degree||job.degree==='unknown'?'岗位要求未完整编码':p.degree==='unknown'?'尚未填写你的学历':degreeGap?'当前学历低于公告要求；请核对取得学位的时点及官方例外条件':'请核对专业、学位认可及取得学位的时点'});
- checks.push({label:'英语要求',state:job.language==='unknown'||p.english==='unknown'?'unknown':p.english==='no'?'gap':'review',text:job.language==='unknown'?'岗位语言信息未编码':p.english==='unknown'?'尚未填写英语准备情况':p.english==='no'?'英语准备存在缺口':'自述可用英语；证书与具体等级未核验'});
+ const language=String(job.language||'').trim();
+ const languageUnknown=!language || /^(?:unknown|未单独核验|未核实|未注明|未确认)/i.test(language)
+   || /未核实语言|未说明|核对官方语言|须查校方当期要求|按官方语言要求|标准及豁免请查/.test(language);
+ checks.push({label:'英语要求',state:languageUnknown||p.english==='unknown'?'unknown':p.english==='no'?'gap':'review',text:languageUnknown?'岗位语言信息未编码':p.english==='unknown'?'尚未填写英语准备情况':p.english==='no'?'英语准备存在缺口':'自述可用英语；证书与具体等级未核验'});
  const preferred=p.countries.some(c=>canonicalTerm(c)===canonicalTerm(job.country));
  checks.push({label:'地区偏好',state:!p.countries.length?'unknown':preferred?'preference':'gap',text:!p.countries.length?'未设地区偏好':preferred?'符合你选择的地区':'不在你的地区偏好中（不是资格不符）'});
  return {score,components,checks,expired:left!==null&&left<0,overlap:[...th,...mh],label:score===null?'未设置匹配':score>=65?'较高关键词重合':score>=30?'部分关键词重合':'关键词重合较少'};
