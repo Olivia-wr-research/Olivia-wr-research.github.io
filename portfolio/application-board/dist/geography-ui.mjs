@@ -68,4 +68,4 @@ export function setupGeographyUI({getJobs,onChange,onOpen,onSave,onScope,onCount
  }
  return {getState:()=>({track,mode}),restoreState:s=>{track=s?.track||'study';mode=s?.mode||'cards';},resetTrack:(next='all')=>{track=next;type.value=region.value=discipline.value=level.value='all';time.value='open';},accepts:j=>scope==='legacy'||matchesGeo(j,{track,level:level.value,region:region.value,discipline:discipline.value,time:time.value,kind:type.value}),update};
 }
-import './community-entry.mjs?v=feishu-20261018';
+import './community-entry.mjs?v=feedback-availability-20261130';
