@@ -8,7 +8,7 @@ if(root){
  const status=$('[role=status]');
  const rules=[];
  const say=(zh,en)=>{status.textContent=document.documentElement.lang==='en'?en:zh;};
- const normalize=value=>value.trim().replace(/\s+/g,' ').toLowerCase();
+ const normalize=value=>value.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
  const list=$('ol');
  const form=$('[data-subscribe]');
  let endpoint;

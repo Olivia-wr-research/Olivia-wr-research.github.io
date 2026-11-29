@@ -129,12 +129,15 @@ function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{
  }
  host.append(section('研究方向与时间',E('p',p.summary),E('p',text('官方介绍的方向：','Official research topics: ')+p.topics.join(' · ')),facts([['过去研究',detail.past||'尚未完成按年代核对的主题梳理'],['近期研究',detail.recent||'尚未完成近期论文主题核验'],['研究相关性',detail.relevance||'可将你的问题与上述主题比较；不据关键词推断招生名额或录取概率']])));
  const education=(p.education||[]).filter(row=>row.institution||row.subject||row.country).map(row=>{
+  const level=row.level||row.degree;
   const year=row.award_or_end_year??row.year;
-  const dates=row.start_year&&year?row.start_year+'–'+year:
-   year?String(year):row.start_year?text('开始于 ','Started in ')+row.start_year:'';
+  const start=row.start_year??row.startYear;
+  const end=row.award_date||year;
+  const dates=start&&end?start+'–'+end:
+   end?String(end):start?text('开始于 ','Started in ')+start:'';
   const degreeLabels={'本科':'Bachelor’s','硕士':'Master’s','博士':'Doctorate',
-   'BA (Hons) & MA（官网合列）':'BA (Hons) & MA (combined in source)'};
-  return [text(row.level,degreeLabels[row.level]||row.level),row.institution||row.country,
+   '博士阶段':'Doctoral studies','BA (Hons) & MA（官网合列）':'BA (Hons) & MA (combined in source)'};
+  return [text(level,degreeLabels[level]||level),row.institution||row.country,
    row.subject,dates].filter(Boolean).join(' · ');
  });
  if(p.educationNote)education.push(p.educationNote);
@@ -142,8 +145,8 @@ function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{
  if(p.positionConflict)host.append(E('p',p.positionConflict,'notice'));
  const career=p.careerEvidence||{};
  const doctorateYears=(p.education||[])
-  .filter(row=>/^(博士|phd|dphil|doctorate)$/i.test(row.level||''))
-  .map(row=>row.award_or_end_year??row.year)
+  .filter(row=>/^(博士|phd|dphil|doctorate)$/i.test(row.level||row.degree||''))
+  .map(row=>row.award_or_end_year==null?row.year:null)
   .concat(career.doctorateYear)
   .filter(year=>Number.isInteger(year)&&year>0);
  const observedYear=/^\d{4}-\d{2}-\d{2}$/.test(p.verifiedAt||'')?Number(p.verifiedAt.slice(0,4)):null;
