@@ -7,6 +7,12 @@ import {pilotOpportunityEvidence,pilotApplicationLinks} from './research-opportu
 let app,host,listState=null,serial=0,dataPromise;
 const E=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=t(text);if(cls)n.className=cls;return n;};
 const text=(zh,en)=>language==='en'?en:zh;
+const researchDiscipline=value=>language==='en'?({
+ '人文地理':'Human geography','修辞学':'Rhetoric','地球系统科学':'Earth system science',
+ '地理学':'Geography','环境地理':'Environmental geography','社会学':'Sociology',
+ '自然地理':'Physical geography','自然地理与环境科学':'Physical geography and environmental science',
+ '地理信息科学':'Geographical information science'
+})[value]||value:value;
 function link(label,url,internal=false){const a=E('a',label);if(internal){a.href=url;a.dataset.route='true';}else{try{if(new URL(url).protocol!=='https:')return E('span',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';}catch{return E('span',label);}}return a;}
 const local=(label,view,id,from)=>link(label,routeURL(view,id,from),true);
 const section=(title,...children)=>{const s=E('section');s.append(E('h2',title),...children);return s;};
@@ -63,7 +69,7 @@ function researcherDirectory(d,from){
   else ranked.set(name,rank);
  }
  const rankOf=name=>ranked.get(name)??Infinity;
- const disciplines=person=>[person.discipline].filter(Boolean);
+ const disciplines=person=>[researchDiscipline(person.discipline)].filter(Boolean);
  const directions=person=>(person.topics||[]).filter(Boolean);
  const choices=[
   [text('国家或地区','Country or region'),person=>[country(person)].filter(Boolean)],
@@ -98,7 +104,7 @@ function researcherDirectory(d,from){
    const card=related(person.name,'','researcher',person.id,from);
    const tags=E('div',null,'researcher-tags');
    const fields=[[country(person),'country'],[school(person),'school'],
-    [person.discipline,'discipline'],...(person.topics||[]).map(topic=>[topic,'direction'])];
+    [researchDiscipline(person.discipline),'discipline'],...(person.topics||[]).map(topic=>[topic,'direction'])];
    for(const [value,kind] of fields)if(value)tags.append(E('span',value,kind));
    if(Number.isFinite(rankOf(school(person)))&&person.qsEvidenceUrl){
     tags.append(E('span','QS '+person.qsYear+' · '+person.qsGeographyRank,'school'));
@@ -116,6 +122,7 @@ function researcherDirectory(d,from){
  more.onclick=()=>{visible+=36;draw();};
  host.append(E('h1',text('认识研究者','Find researchers')),
   E('p',text('按学校、国家和研究方向查找。任职以官网为准，目录包含在职、荣休及部分博士研究者，收录不代表正在招生。','Browse by university, country and research topic. Roles follow official sources; the directory includes active, emeritus and some doctoral researchers. Inclusion does not imply current recruitment.')),
+  ...(language==='en'?[E('p','Some research topic summaries remain in Chinese while their English wording is being checked.','notice')]:[]),
   filters,summary,results,more);
  draw();
  const groups=section(text('已收录研究团队','Research groups'));
@@ -123,7 +130,7 @@ function researcherDirectory(d,from){
  host.append(groups);
 }
 
-function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{};host.append(E('h1',p.name),E('p',[p.institution,p.department,p.position].filter(Boolean).join(' · ')));const actions=E('div',null,'route-actions');actions.append(link('官方主页 ↗',p.officialUrl),follow(p.id),feedback('mentor:'+p.id));host.append(actions);
+function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{};host.append(E('h1',p.name),E('p',[p.institution,researchDiscipline(p.department),p.position].filter(Boolean).join(' · ')));if(language==='en')host.append(E('p','Some research topic summaries remain in Chinese while their English wording is being checked.','notice'));const actions=E('div',null,'route-actions');actions.append(link('官方主页 ↗',p.officialUrl),follow(p.id),feedback('mentor:'+p.id));host.append(actions);
  if(Number.isInteger(p.qsGeographyRank)&&p.qsGeographyRank>0&&Number.isInteger(p.qsYear)
    &&/^https:\/\/www\.topuniversities\.com\//.test(p.qsEvidenceUrl||'')){
   const label=text(`QS 地理学科排名 · ${p.qsYear} 年 · 第 ${p.qsGeographyRank} 位 ↗`,
