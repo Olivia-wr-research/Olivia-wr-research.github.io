@@ -46,7 +46,9 @@ function opportunity(record,d,from){const j={...record,deadline:effectiveDeadlin
  const urls=[...new Set([j.url,j.applicationUrl,j.requirementsUrl,...j.sourceReview?.sources||[]].filter(Boolean))];host.append(section('官方原文与证据',E('p',text('官方来源及必要原文摘录。','Official sources and selected excerpts.')),...urls.map(u=>link(u,u)),evidence([...(pilotOpportunityEvidence[j.id]||[]),...(j.fieldEvidence||j.evidence||[])])));
 }
 function researcherDirectory(d,from){
- const filters=E('div',null,'researcher-filters'), results=E('div');
+ const filters=E('div',null,'researcher-filters'), results=E('div',null,'researcher-results');
+ const summary=E('p',null,'researcher-count'),more=E('button',text('查看更多研究者','Show more researchers'),'researcher-more');
+ let visible=36;
  const country=person=>field(person,'country')||'';
  const school=person=>person.institutionEn||person.institution||'';
  const ranked=new Map();
@@ -99,7 +101,8 @@ function researcherDirectory(d,from){
   results.replaceChildren();
   const people=d.people.filter(person=>choices.every(([,values],i)=>
    !selects[i].value||values(person).includes(selects[i].value)));
-  for(const person of people){
+  summary.textContent=text(`显示 ${Math.min(visible,people.length)} 位，共 ${people.length} 位已收录研究者。筛选结果不代表招生名额。`,`Showing ${Math.min(visible,people.length)} of ${people.length} profiles. Inclusion does not imply open supervision.`);
+  for(const person of people.slice(0,visible)){
    const card=related(person.name,'','researcher',person.id,from);
    const tags=E('div',null,'researcher-tags');
    const fields=[[country(person),'country'],[school(person),'school'],
@@ -113,12 +116,14 @@ function researcherDirectory(d,from){
    if(role)card.append(E('p',role,'researcher-role'));
    results.append(card);
   }
-  if(!people.length)results.append(E('p',text('当前收录中没有匹配的研究者。','No matching profiles in this directory.')));
+  if(!people.length)results.append(E('p',text('当前收录中没有匹配的研究者。请调整学校或研究方向。','No matching profiles. Try another university or topic.')));
+  more.hidden=people.length<=visible;
  };
- for(const select of selects)select.addEventListener('change',draw);
+ for(const select of selects)select.addEventListener('change',()=>{visible=36;draw();});
+ more.onclick=()=>{visible+=36;draw();};
  host.append(E('h1',text('认识研究者','Find researchers')),
   E('p',text('按学校、国家和研究方向查找。任职以官网为准，目录包含在职、荣休及部分博士研究者，收录不代表正在招生。','Browse by university, country and research topic. Roles follow official sources; the directory includes active, emeritus and some doctoral researchers. Inclusion does not imply current recruitment.')),
-  filters,results);
+  filters,summary,results,more);
  draw();
  const groups=section(text('已收录研究团队','Research groups'));
  for(const group of d.groups)groups.append(related(group.name,group.summary,'group',group.id,from));
