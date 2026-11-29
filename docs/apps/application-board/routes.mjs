@@ -7,6 +7,12 @@ import {pilotOpportunityEvidence,pilotApplicationLinks} from './research-opportu
 let app,host,listState=null,serial=0,dataPromise;
 const E=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=t(text);if(cls)n.className=cls;return n;};
 const text=(zh,en)=>language==='en'?en:zh;
+const researchDiscipline=value=>language==='en'?({
+ '人文地理':'Human geography','修辞学':'Rhetoric','地球系统科学':'Earth system science',
+ '地理学':'Geography','环境地理':'Environmental geography','社会学':'Sociology',
+ '自然地理':'Physical geography','自然地理与环境科学':'Physical geography and environmental science',
+ '地理信息科学':'Geographical information science'
+})[value]||value:value;
 function link(label,url,internal=false){const a=E('a',label);if(internal){a.href=url;a.dataset.route='true';}else{try{if(new URL(url).protocol!=='https:')return E('span',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';}catch{return E('span',label);}}return a;}
 const local=(label,view,id,from)=>link(label,routeURL(view,id,from),true);
 const section=(title,...children)=>{const s=E('section');s.append(E('h2',title),...children);return s;};
@@ -49,6 +55,9 @@ function researcherDirectory(d,from){
  const filters=E('div',null,'researcher-filters'), results=E('div',null,'researcher-results');
  const summary=E('p',null,'researcher-count'),more=E('button',text('查看更多研究者','Show more researchers'),'researcher-more');
  let visible=36;
+ const nameLabel=E('label',text('研究者姓名','Researcher name')),nameSearch=E('input');
+ nameSearch.type='search';nameSearch.placeholder=text('输入姓名搜索','Search by name');nameSearch.className='researcher-name-search';
+ nameLabel.append(nameSearch);filters.append(nameLabel);
  const country=person=>field(person,'country')||'';
  const school=person=>person.institutionEn||person.institution||'';
  const ranked=new Map();
@@ -60,13 +69,12 @@ function researcherDirectory(d,from){
   else ranked.set(name,rank);
  }
  const rankOf=name=>ranked.get(name)??Infinity;
- const disciplines=person=>[person.discipline].filter(Boolean);
+ const disciplines=person=>[researchDiscipline(person.discipline)].filter(Boolean);
  const directions=person=>(person.topics||[]).filter(Boolean);
  const choices=[
   [text('国家或地区','Country or region'),person=>[country(person)].filter(Boolean)],
   [text('学校','University'),person=>[school(person)].filter(Boolean)],
-  [text('研究大方向','Discipline'),disciplines],
-  [text('细分研究方向','Research topic'),directions]
+  [text('研究大方向','Discipline'),disciplines]
  ];
  const selects=choices.map(([label,values])=>{
   const container=E('label',label), select=E('select');
@@ -81,32 +89,22 @@ function researcherDirectory(d,from){
   }
   container.append(select);filters.append(container);return select;
  });
- const refreshTopics=()=>{
-  const [countryChoice,schoolChoice,disciplineChoice,topicChoice]=selects;
-  const selected=topicChoice.value;
-  const matching=d.people.filter(person=>
-   (!countryChoice.value||country(person)===countryChoice.value)&&
-   (!schoolChoice.value||school(person)===schoolChoice.value)&&
-   (!disciplineChoice.value||disciplines(person).includes(disciplineChoice.value)));
-  const topics=[...new Set(matching.flatMap(directions))].sort((a,b)=>a.localeCompare(b));
-  const all=E('option',text('全部','All'));all.value='';
-  topicChoice.replaceChildren(all);
-  for(const topic of topics){
-   const option=E('option',topic);option.value=topic;topicChoice.append(option);
-  }
-  topicChoice.value=topics.includes(selected)?selected:'';
- };
+ const topicLabel=E('label',text('细分研究方向','Research topic')),topicSearch=E('input');
+ topicSearch.type='search';topicSearch.placeholder=text('输入关键词，如城市交通','Search topics, e.g. urban mobility');
+ topicLabel.append(topicSearch);filters.append(topicLabel);
  const draw=()=>{
-  refreshTopics();
   results.replaceChildren();
+  const topicQuery=topicSearch.value.trim().toLocaleLowerCase(),nameQuery=nameSearch.value.trim().toLocaleLowerCase();
   const people=d.people.filter(person=>choices.every(([,values],i)=>
-   !selects[i].value||values(person).includes(selects[i].value)));
+   !selects[i].value||values(person).includes(selects[i].value))&&
+   (!topicQuery||directions(person).some(value=>value.toLocaleLowerCase().includes(topicQuery)))&&
+   (!nameQuery||person.name.toLocaleLowerCase().includes(nameQuery)));
   summary.textContent=text(`显示 ${Math.min(visible,people.length)} 位，共 ${people.length} 位已收录研究者。筛选结果不代表招生名额。`,`Showing ${Math.min(visible,people.length)} of ${people.length} profiles. Inclusion does not imply open supervision.`);
   for(const person of people.slice(0,visible)){
    const card=related(person.name,'','researcher',person.id,from);
    const tags=E('div',null,'researcher-tags');
    const fields=[[country(person),'country'],[school(person),'school'],
-    [person.discipline,'discipline'],...(person.topics||[]).map(topic=>[topic,'direction'])];
+    [researchDiscipline(person.discipline),'discipline'],...(person.topics||[]).map(topic=>[topic,'direction'])];
    for(const [value,kind] of fields)if(value)tags.append(E('span',value,kind));
    if(Number.isFinite(rankOf(school(person)))&&person.qsEvidenceUrl){
     tags.append(E('span','QS '+person.qsYear+' · '+person.qsGeographyRank,'school'));
@@ -120,9 +118,11 @@ function researcherDirectory(d,from){
   more.hidden=people.length<=visible;
  };
  for(const select of selects)select.addEventListener('change',()=>{visible=36;draw();});
+ for(const input of [nameSearch,topicSearch])input.addEventListener('input',()=>{visible=36;draw();});
  more.onclick=()=>{visible+=36;draw();};
  host.append(E('h1',text('认识研究者','Find researchers')),
   E('p',text('按学校、国家和研究方向查找。任职以官网为准，目录包含在职、荣休及部分博士研究者，收录不代表正在招生。','Browse by university, country and research topic. Roles follow official sources; the directory includes active, emeritus and some doctoral researchers. Inclusion does not imply current recruitment.')),
+  ...(language==='en'?[E('p','Some research topic summaries remain in Chinese while their English wording is being checked.','notice')]:[]),
   filters,summary,results,more);
  draw();
  const groups=section(text('已收录研究团队','Research groups'));
@@ -130,14 +130,18 @@ function researcherDirectory(d,from){
  host.append(groups);
 }
 
-function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{};host.append(E('h1',p.name),E('p',[p.institution,p.department,p.position].filter(Boolean).join(' · ')));const actions=E('div',null,'route-actions');actions.append(link('官方主页 ↗',p.officialUrl),follow(p.id),feedback('mentor:'+p.id));host.append(actions);
+function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{};host.append(E('h1',p.name),E('p',[p.institution,researchDiscipline(p.department),p.position].filter(Boolean).join(' · ')));if(language==='en')host.append(E('p','Some research topic summaries remain in Chinese while their English wording is being checked.','notice'));const actions=E('div',null,'route-actions');actions.append(link('官方主页 ↗',p.officialUrl),follow(p.id),feedback('mentor:'+p.id));host.append(actions);
  if(Number.isInteger(p.qsGeographyRank)&&p.qsGeographyRank>0&&Number.isInteger(p.qsYear)
    &&/^https:\/\/www\.topuniversities\.com\//.test(p.qsEvidenceUrl||'')){
   const label=text(`QS 地理学科排名 · ${p.qsYear} 年 · 第 ${p.qsGeographyRank} 位 ↗`,
    `QS Geography · ${p.qsYear} · #${p.qsGeographyRank} ↗`);
   const ranking=E('p');ranking.append(link(label,p.qsEvidenceUrl));host.append(ranking);
  }
- host.append(section('研究方向与时间',E('p',p.summary),E('p',text('官方介绍的方向：','Official research topics: ')+p.topics.join(' · ')),facts([['过去研究',detail.past||'尚未完成按年代核对的主题梳理'],['近期研究',detail.recent||'尚未完成近期论文主题核验'],['研究相关性',detail.relevance||'可将你的问题与上述主题比较；不据关键词推断招生名额或录取概率']])));
+ const topicLine=(p.topics||[]).join(' · ');
+ host.append(section(text('研究方向','Research topics'),...[
+  p.summary&&p.summary!==topicLine?E('p',p.summary):null,
+  topicLine?E('p',topicLine):null,
+  facts([['过去研究',detail.past||'尚未完成按年代核对的主题梳理'],['近期研究',detail.recent||'尚未完成近期论文主题核验'],['研究相关性',detail.relevance||'可将你的问题与上述主题比较；不据关键词推断招生名额或录取概率']])].filter(Boolean)));
  const education=(p.education||[]).filter(row=>row.institution||row.subject||row.country).map(row=>{
   const level=row.level||row.degree;
   const year=row.award_or_end_year??row.year;
@@ -187,7 +191,7 @@ function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{
   const label=text(item.labelZh,item.labelEn);
   return link(item.year?`${label} · ${item.year}`:label,item.url);
  })));
- host.append(section('代表成果 · 已核对选集',E('p','这是有来源的选集，不是完整发文统计；共同署名只表示合作。'),papers(detail.works||[])));
+ if(detail.works?.length)host.append(section('代表成果 · 已核对选集',E('p','这是有来源的选集，不是完整发文统计；共同署名只表示合作。'),papers(detail.works)));
  const stats=profileStats(p,2026);
  if(stats.annual){
   const years=E('div',null,'year-grid');
@@ -204,7 +208,7 @@ function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{
    link(text('学校官方档案 ↗','Official university profile ↗'),history.url)));
  }
  host.append(section('招生与联系',E('p',p.application?.note||p.supervision_note||'当前指导容量、具体名额和资助尚未确认。官方主页不是正在招生的证明。')));
- host.append(section('身份与来源',facts([['官方身份',p.identityStatus],['核验日期',p.verifiedAt],['外部作者编号',Object.keys(p.externalIds||{}).length?JSON.stringify(p.externalIds):null],['同步状态',stats.annual?(p.sync?.reason||p.sync?.state):null]]),evidence(p.evidence),evidence(detail.evidence||[])));
+ host.append(section('身份与来源',facts([[text('官方身份','Official identity'),p.identityStatus==='official_confirmed'?text('学校官网已核对','Confirmed on university website'):p.identityStatus],[text('核验日期','Checked on'),p.verifiedAt],['外部作者编号',Object.keys(p.externalIds||{}).length?JSON.stringify(p.externalIds):null],['同步状态',stats.annual?(p.sync?.reason||p.sync?.state):null]]),evidence(p.evidence),evidence(detail.evidence||[])));
 }
 function group(g,d,from){host.append(E('h1',g.name),E('p',g.summary),E('p',g.boundary,'notice'));const actions=E('div',null,'route-actions');actions.append(link('团队官方页面 ↗',g.url),feedback('group:'+g.id));host.append(actions);
  host.append(section('研究与项目',facts([['机构／团队边界',g.institution],['负责人／组织者',g.lead],['当前方向',g.current],['过去方向与变化依据',g.past],['核对日期',g.checkedAt]])));
