@@ -23,8 +23,8 @@ test('entry start, login and email evidence never claim a completed submission',
 test('open recommendation wording does not claim a submission receipt',()=>{
  for(const j of records.filter(j=>opportunityState(j).eligibleForOpenRecommendation))assert(!opportunityStatusLabel(j).includes('核对时确认受理'));
 });
-test('remaining untranslated requirements are explicitly identified as source excerpts',()=>{
- assert.match(field({id:'unknown',requirements:'An advanced degree is required'},'requirements'),/^官方原文摘录（中文整理待补）/);
+test('untranslated requirements link readers to the original in Chinese',()=>{
+ assert.equal(field({id:'unknown',requirements:'An advanced degree is required'},'requirements'),'中文整理待补，请查官方原文。');
 });
 test('tracker initial markup is Chinese and remains visible when scripts fail',()=>{
  const html=read('tracker.html');assert.match(html,/<html lang="zh-CN"/);assert.match(html,/让下一站，有条不紊/);assert(!html.includes('visibility:hidden'));assert.match(html,/terrafar.css\?v=[^" ]+/);

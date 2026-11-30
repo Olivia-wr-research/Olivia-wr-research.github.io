@@ -1,4 +1,5 @@
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
+import {isArchivedStatus} from './chinese-display.mjs';
 // Conservative facets: never infer eligibility from missing requirements.
 export function fundingKind(job){
  if(job.status==='resource'||job.status==='programme')return 'unspecified';
@@ -36,6 +37,9 @@ export function effectiveDeadline(job={}){
  return deadlineInfo(job.deadline).kind==='unknown'?null:job.deadline;
 }
 export function opportunityDeadlineInfo(job,today){return deadlineInfo(effectiveDeadline(job),today);}
+export function isPublicOpportunity(job,today=calendarDate()){
+ return !isArchivedStatus(job)&&opportunityDeadlineInfo(job,today).kind!=='past';
+}
 function currentEvidence(job,status,today){
  const expected=new Set([job.applicationUrl,job.applicationInstructionsUrl,job.url].filter(Boolean));
  return (job.fieldEvidence||[]).some(e=>{
