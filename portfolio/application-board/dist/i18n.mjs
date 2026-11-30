@@ -2,6 +2,7 @@ import {presentationBasis} from './presentation-basis.mjs?v=product-ready-202611
 import {presentationEn} from './presentation-en.mjs?v=product-ready-20261106';
 import {presentationZh} from './presentation-zh.mjs?v=product-ready-20261106';
 import {researchEnglish} from './research-english.mjs';
+import {cleanDisplay} from './chinese-display.mjs';
 const KEY='nextposition-language';
 export let language='zh';try{language=localStorage.getItem(KEY)==='en'?'en':'zh';}catch{}
 const pairs={
@@ -15,8 +16,9 @@ export function t(text){if(text===undefined||text===null)return '';if(language==
 export function fieldForLanguage(job,key,lang='zh'){
  if(lang==='en'){const source=job[key+'En']||job[key];const basis=presentationBasis.en[job.id];if(basis&&Object.hasOwn(basis,key)&&basis[key]===(source??null)&&presentationEn[job.id]?.[key]!==undefined)return presentationEn[job.id][key];return job[key+'En']||pairs[job[key]]||job[key];}
  const basis=presentationBasis.zh[job.id];const localized=basis&&Object.hasOwn(basis,key)&&basis[key]===(job[key]??null)?presentationZh[job.id]?.[key]:undefined;
- const value=localized??job[key];
- if(typeof value==='string'&&['requirements','funding','salary','applicationProcess','deadlineNote','summary'].includes(key)&&/[A-Za-zÄÖÜäöüß]{4}/.test(value)&&!/[\u4e00-\u9fff]/.test(value)&&!/^https?:/.test(value))return '官方原文摘录（中文整理待补）：'+value;
+ const raw=localized??job[key];
+ const value=typeof raw==='string'?cleanDisplay(raw):raw;
+ if(typeof value==='string'&&['requirements','funding','salary','applicationProcess','deadlineNote','summary'].includes(key)&&/[A-Za-zÄÖÜäöüß]{4}/.test(value)&&!/[\u4e00-\u9fff]/.test(value)&&!/^https?:/.test(value))return '中文整理待补，请查官方原文。';
  return value;
 }
 export function field(job,key){return fieldForLanguage(job,key,language);}
