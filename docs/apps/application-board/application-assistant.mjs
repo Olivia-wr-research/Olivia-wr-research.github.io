@@ -9,7 +9,7 @@ const statuses = {supported:tr('找到直接证据','Direct evidence'),partial:t
 
 for(const [id,zh,en] of [
   ['back','返回远境','Back to TERRAFAR'],['title','申请准备助手','Application assistant'],
-  ['privacy','简历和分析在当前浏览器中处理。AI 模式首次使用需要下载模型，并依赖设备的 WebGPU 支持。','Your CV and analysis stay in this browser. AI mode downloads its model on first use and requires WebGPU.'],
+  ['privacy','简历和分析在当前浏览器中处理。AI 模式首次使用需要下载模型。','Your CV and analysis stay in this browser. AI mode downloads its model on first use.'],
   ['source','查看官方来源','Official source'],['snapshot-note','以下是目录摘录。可以粘贴官方公告全文补充最新条件。','This is a directory excerpt. Paste the official announcement to check the latest conditions.'],
   ['job-label','岗位公告','Announcement'],['cv-label','简历文字或研究方向','CV text or research interests'],
   ['file-label','或读取本机 PDF / TXT','Or read a local PDF or TXT'],
@@ -169,7 +169,7 @@ $('form').onsubmit=async event=>{
   }
   busy(true);$('result').replaceChildren();
   $('message').textContent=tr('正在加载浏览器模型…','Loading browser model…');
-  if(!navigator.gpu){fail();return;}
+  if(!globalThis.WebAssembly){fail();return;}
   const controller=new AbortController();
   activeRun=controller;
   timeout=setTimeout(fail,240000);
