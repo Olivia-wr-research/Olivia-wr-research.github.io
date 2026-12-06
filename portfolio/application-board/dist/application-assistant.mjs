@@ -157,7 +157,7 @@ $('form').onsubmit=async event=>{
   generation++; const run=generation;
   const fallback=()=>render(validate(baseline(job,cv),job,cv),false);
   if(event.submitter?.id!=='ai'){fallback();$('message').textContent='';return;}
-  let timeout;
+  let timeout, inferenceStarted=false;
   function finish(message){
     clearTimeout(timeout);busy(false);$('message').textContent=message;
   }
@@ -177,7 +177,12 @@ $('form').onsubmit=async event=>{
     const {analyzeOnDevice}=await import('./application-assistant-model.mjs');
     const result=await analyzeOnDevice({...forModel(job,cv),language:english?'English':'中文'},progress=>{
       if(run!==generation||controller.signal.aborted)return;
-      $('message').textContent=progress>=1?tr('正在分析证据…','Analyzing evidence…'):
+      if(progress>=1&&!inferenceStarted){
+        inferenceStarted=true;
+        clearTimeout(timeout);
+        timeout=setTimeout(fail,180000);
+      }
+      $('message').textContent=inferenceStarted?tr('正在分析证据…','Analyzing evidence…'):
         tr('正在加载模型 ','Loading model ')+Math.round(progress*100)+'%';
     },controller.signal);
     if(run!==generation||controller.signal.aborted)return;
