@@ -1,7 +1,7 @@
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {publicReleaseDataset} from './public-data.mjs';
 import {newestCollected,setupCollectionSort} from './opportunity-sort.mjs?v=product-ready-20261106';
-import {initRoutes,navigate} from './routes.mjs?v=zh-visibility-20261201';
+import {initRoutes,navigate} from './routes.mjs?v=20261206-application-assistant';
 import {applicationEntryLabel,applicationTimingLabel,fundingKind,sourceName,deadlineInfo,publicOpportunityLabel as opportunityStatusLabel,opportunityDeadlineLabel,opportunityDeadlineInfo,opportunityState,effectiveDeadline,isPublicOpportunity,collapseProgrammeRows,programmeRounds} from './opportunity.mjs?v=zh-visibility-20261201';
 import {geographyCatalog as geographyOpportunities} from './geography-catalog.mjs?v=product-ready-20261106';
 import {setupGeographyUI,typeLabel,applicationNotes} from './geography-ui.mjs?v=table-zh-keyword-20261201';
