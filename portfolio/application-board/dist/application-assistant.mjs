@@ -9,7 +9,7 @@ const statuses = {supported:tr('找到直接证据','Direct evidence'),partial:t
 
 for(const [id,zh,en] of [
   ['back','返回远境','Back to TERRAFAR'],['title','申请准备助手','Application assistant'],
-  ['privacy','简历和分析在当前浏览器中处理。AI 模式首次使用需要下载模型，并依赖设备的 WebGPU 支持。','Your CV and analysis stay in this browser. AI mode downloads its model on first use and requires WebGPU.'],
+  ['privacy','简历和分析在当前浏览器中处理。AI 模式首次使用需要下载模型。','Your CV and analysis stay in this browser. AI mode downloads its model on first use.'],
   ['source','查看官方来源','Official source'],['snapshot-note','以下是目录摘录。可以粘贴官方公告全文补充最新条件。','This is a directory excerpt. Paste the official announcement to check the latest conditions.'],
   ['job-label','岗位公告','Announcement'],['cv-label','简历文字或研究方向','CV text or research interests'],
   ['file-label','或读取本机 PDF / TXT','Or read a local PDF or TXT'],
@@ -109,10 +109,10 @@ function render(result, ai){
     'Select a question from the posting and connect it to experience you can document. Frame a question for the supervisor or a testable research idea.')));
 }
 
-let worker, generation=0;
-function clearWorker(){
-  worker?.terminate();
-  worker=undefined;
+let activeRun, generation=0;
+function clearAnalysis(){
+  activeRun?.abort();
+  activeRun=undefined;
 }
 function busy(on){$('rules').disabled=on;$('ai').disabled=on;}
 function sample(){
@@ -125,19 +125,19 @@ function sample(){
   ];
 }
 $('demo').onclick=()=>{
-  generation++;clearWorker();busy(false);
+  generation++;clearAnalysis();busy(false);
   const [job, cv]=sample();$('job').value=job;$('cv').value=cv;$('result').replaceChildren();
   $('message').textContent=tr('已载入虚构样例。','Fictional example loaded.');
 };
 $('clear').onclick=()=>{
-  generation++;clearWorker();busy(false);
+  generation++;clearAnalysis();busy(false);
   $('cv').value='';$('file').value='';$('result').replaceChildren();
   $('message').textContent=tr('已清空。','Cleared.');
 };
 $('file').onchange=async()=>{
   const file=$('file').files[0];
   if(!file)return;
-  generation++;clearWorker();busy(false);$('result').replaceChildren();
+  generation++;clearAnalysis();busy(false);$('result').replaceChildren();
   const run=generation;
   try {
     if(file.size>5*1024*1024)throw Error();
@@ -151,42 +151,49 @@ $('file').onchange=async()=>{
     if(run===generation)$('message').textContent=tr('无法读取文件。请选用 5 MB 内的文字版 PDF 或 TXT，也可粘贴文字。','Use a text PDF or TXT up to 5 MB, or paste text.');
   }
 };
-$('form').onsubmit=event=>{
+$('form').onsubmit=async event=>{
   event.preventDefault();
   const job=evidence($('job').value,'J'),cv=evidence($('cv').value,'C');
   generation++; const run=generation;
   const fallback=()=>render(validate(baseline(job,cv),job,cv),false);
   if(event.submitter?.id!=='ai'){fallback();$('message').textContent='';return;}
-  let timeout;
+  let timeout, inferenceStarted=false;
   function finish(message){
     clearTimeout(timeout);busy(false);$('message').textContent=message;
   }
   function fail(){
     if(run!==generation)return;
-    clearWorker();
+    clearAnalysis();
     fallback();
     finish(tr('本设备未能运行浏览器 AI，已显示规则整理结果。','Browser AI was unavailable. A rule-based overview is shown.'));
   }
   busy(true);$('result').replaceChildren();
   $('message').textContent=tr('正在加载浏览器模型…','Loading browser model…');
-  if(!navigator.gpu){fail();return;}
+  if(!globalThis.WebAssembly){fail();return;}
+  const controller=new AbortController();
+  activeRun=controller;
+  timeout=setTimeout(fail,240000);
   try {
-    worker ??= new Worker(new URL('./application-assistant-worker.mjs',import.meta.url),{type:'module'});
-    worker.onerror=fail;
-    timeout=setTimeout(fail,240000);
-    worker.onmessage=({data})=>{
-      if(run!==generation)return;
-      if(data.error){fail();return;}
-      if(data.result){
-        const validated=validate(data.result,job,cv);
-        if(!validated.requirements.length){fail();return;}
-        render(validated,true);
-        finish(tr('已完成浏览器 AI 分析。','Browser AI analysis complete.'));
-      }else if(Number.isFinite(data.progress)){
-        $('message').textContent=data.progress>=1?tr('正在分析证据…','Analyzing evidence…'):
-          tr('正在加载模型 ','Loading model ')+Math.round(data.progress*100)+'%';
+    const {analyzeOnDevice}=await import('./application-assistant-model.mjs');
+    const result=await analyzeOnDevice({...forModel(job,cv),language:english?'English':'中文'},progress=>{
+      if(run!==generation||controller.signal.aborted)return;
+      if(progress>=1&&!inferenceStarted){
+        inferenceStarted=true;
+        clearTimeout(timeout);
+        timeout=setTimeout(fail,180000);
       }
-    };
-    worker.postMessage({...forModel(job,cv),language:english?'English':'中文'});
-  } catch {fail();}
+      $('message').textContent=inferenceStarted?tr('正在分析证据…','Analyzing evidence…'):
+        tr('正在加载模型 ','Loading model ')+Math.round(progress*100)+'%';
+    },controller.signal);
+    if(run!==generation||controller.signal.aborted)return;
+    const validated=validate(result,job,cv);
+    if(!validated.requirements.length){fail();return;}
+    render(validated,true);
+    finish(tr('已完成浏览器 AI 分析。','Browser AI analysis complete.'));
+  } catch {
+    if(!controller.signal.aborted)fail();
+  } finally {
+    clearTimeout(timeout);
+    if(activeRun===controller)activeRun=undefined;
+  }
 };
