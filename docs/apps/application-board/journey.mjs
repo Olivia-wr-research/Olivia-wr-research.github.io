@@ -1,6 +1,6 @@
 import {CV_MATCH_ENABLED} from "./features.mjs";
 import {field,language,t} from './i18n.mjs?v=product-ready-20261106';
-import {availability,availabilityLabel,tr} from './atlas.mjs?v=20261213qa';
+import {availability,availabilityLabel,tr} from './atlas.mjs?v=20261213touch';
 import {applicationTimingLabel} from './opportunity.mjs?v=20261213qa';
 import {researchUnits,sourcePortals,topicChoices,methodChoices,suggestFromText,cvFileText} from './explore.mjs?v=06';
 const $=s=>document.querySelector(s),node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};

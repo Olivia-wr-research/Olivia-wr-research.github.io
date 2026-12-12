@@ -135,7 +135,7 @@ export function setupShell(){
    n.textContent=tr(n.dataset.zh,n.dataset.en);
   }
   $('#assistant-link').href='application-assistant.html'+(language==='en'?'?lang=en':'');
-  $('#search').placeholder=tr('试试“欧洲 岗位制博士”或学校、研究方向','Try “Europe PhD”, a school or a research topic');
+  $('#search').placeholder=tr('试试“欧洲 岗位制博士”','Try “Europe PhD”');
  }
  labels();window.addEventListener('languagechange',labels);
 }

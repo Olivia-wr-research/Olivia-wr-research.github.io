@@ -2,15 +2,15 @@ import {readSupplement,noticeText,noticeCategory} from './reviewed-catalogue.mjs
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {publicReleaseDataset} from './public-data.mjs';
 import {newestCollected,setupCollectionSort} from './opportunity-sort.mjs?v=product-ready-20261106';
-import {initRoutes,navigate} from './routes.mjs?v=20261213qa';
-import {checkJobs,exportCatalogue,MAX_CATALOGUE_BYTES} from './catalogue-transfer.mjs?v=20261213qa';
+import {initRoutes,navigate} from './routes.mjs?v=20261213touch';
+import {checkJobs,exportCatalogue,MAX_CATALOGUE_BYTES} from './catalogue-transfer.mjs?v=20261213touch';
 import {fundingKinds,sourceName,opportunityState,effectiveDeadline,isPublicOpportunity,collapseProgrammeRows,programmeRounds} from './opportunity.mjs?v=20261213qa';
-import {setupGeographyUI,typeLabel,applicationNotes} from './geography-ui.mjs?v=20261213qa';
+import {setupGeographyUI,typeLabel,applicationNotes} from './geography-ui.mjs?v=20261213touch';
 import {initLanguage,field,language,t} from './i18n.mjs?v=product-ready-20261106';
-import {setupJourney} from './journey.mjs?v=20261213qa';
+import {setupJourney} from './journey.mjs?v=20261213touch';
 import {PROFILE_KEY,profile,terms,match} from './matching.mjs?v=20261213qa';
 import {KEY,parseBackup,backup,validateRecord} from './core.mjs?v=product-ready-20261106';
-import {tr,$,el,icon,setupShell,availability,checkCaption,queryFor,namedPlace,deadlineView,saveControl} from './atlas.mjs?v=20261213qa';
+import {tr,$,el,icon,setupShell,availability,checkCaption,queryFor,namedPlace,deadlineView,saveControl} from './atlas.mjs?v=20261213touch';
 
 const supplement=await readSupplement(publicReleaseDataset.records).catch(()=>null);
 const geographyOpportunities=supplement?.records||publicReleaseDataset.records;
