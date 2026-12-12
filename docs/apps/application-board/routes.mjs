@@ -39,7 +39,7 @@ function feedback(object,fieldName='',version=''){return link(text('纠错或补
 function controlsSnapshot(){return [...document.querySelectorAll('body>main input[id]:not([type=file]),body>main select[id]')].filter(n=>!n.closest('dialog')).map(n=>({id:n.id,value:n.value,checked:n.checked}));}
 function capture(){listState={controls:controlsSnapshot(),extra:app.captureExtra(),scroll:scrollY};try{sessionStorage.setItem('terrafar-list-state',JSON.stringify(listState));}catch{}history.replaceState({...history.state,listState},'',location.href);}
 function restore(){const s=history.state?.listState||listState;if(!s||!Array.isArray(s.controls))return;app.restoreExtra(s.extra);for(const c of s.controls||[]){const n=document.getElementById(c?.id);if(n&&n.matches('body>main input:not([type=file]),body>main select')){if(n.tagName==='SELECT'&&![...n.options].some(o=>o.value===c.value))continue;
- if(c.id==='geo-time'&&c.value==='open'&&s.extra?.day!==calendarDate()&&!s.extra?.savedOnly)continue;
+ if(c.id==='geo-time'&&c.value==='open'&&!s.extra?.savedOnly&&(s.extra?.geo?.automaticTime||s.extra?.day!==calendarDate()))continue;
  n.value=c.value;if(n.type==='checkbox')n.checked=c.checked;}}app.render();requestAnimationFrame(()=>scrollTo(0,s.scroll||0));}
 export function navigate(view,id='',from=''){if(!app)return;if(parseRoute(location.search).view==='list')capture();const prior=parseRoute(location.search);if(!from)from=prior.view==='opportunity'?prior.id:prior.from;history.pushState({terrafar:true},'',routeURL(view,id,from));draw();}
 // Pages and the local launcher both serve these public files; neither provides /api.

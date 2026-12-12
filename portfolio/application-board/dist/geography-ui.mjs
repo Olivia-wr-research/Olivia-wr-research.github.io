@@ -163,7 +163,9 @@ export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachC
  }
  function isFeatured(){return automaticTime&&time.value==='open';}
  function defaultTime(today=calendarDate()){
-  time.value=getJobs().some(j=>opportunityState(j,today).eligibleForOpenRecommendation)?'open':'all';
+  // Never hide reviewed notices, ongoing programmes or checks behind a small verified subset.
+  const visible=getJobs();
+  time.value=visible.length&&visible.every(j=>opportunityState(j,today).eligibleForOpenRecommendation)?'open':'all';
   automaticTime=time.value==='open';
  }
  defaultTime();

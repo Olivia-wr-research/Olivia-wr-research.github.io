@@ -48,6 +48,14 @@ class FeedTests(unittest.TestCase):
         self.assertEqual(check['status'],'partial')
         self.assertEqual([j['deadline'] for j in leads],['2026-12-16','2026-12-31'])
 
+    def test_adjacent_geography_avoids_unrelated_uses_of_transport(self):
+        titles=['Doctoral project in innovation systems', 'Postdoc in regional studies',
+                'Ionic transport in solid electrolytes', 'Cell migration', 'Urban transport']
+        items=''.join(f'<item><title>{name}</title><link>/job{i}</link></item>' for i,name in enumerate(titles))
+        raw='<rss><channel><title>Test</title>'+items+'</channel></rss>'
+        _,leads=f.parse(self.source,raw.encode(),self.today)
+        self.assertEqual([item['title'] for item in leads], [titles[0],titles[1],titles[4]])
+
     def test_production_config_is_bounded(self):
         data=json.loads((Path(__file__).resolve().parents[1]/'dist/source-index.json').read_text())['sources']
         urls=[s.get('feed') or s['url'] for s in data if s.get('feed') or s.get('adapter')]

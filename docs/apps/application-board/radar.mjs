@@ -2,9 +2,9 @@ import {readSupplement,noticeText,noticeCategory} from './reviewed-catalogue.mjs
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {publicReleaseDataset} from './public-data.mjs';
 import {newestCollected,setupCollectionSort} from './opportunity-sort.mjs?v=product-ready-20261106';
-import {initRoutes,navigate} from './routes.mjs?v=20261213eu';
+import {initRoutes,navigate} from './routes.mjs?v=20261213list';
 import {fundingKind,sourceName,publicOpportunityLabel as opportunityStatusLabel,opportunityState,effectiveDeadline,isPublicOpportunity,collapseProgrammeRows,programmeRounds} from './opportunity.mjs?v=zh-visibility-20261201';
-import {setupGeographyUI,typeLabel,applicationNotes} from './geography-ui.mjs?v=20261213eu';
+import {setupGeographyUI,typeLabel,applicationNotes} from './geography-ui.mjs?v=20261213list';
 import {initLanguage,field,language,t} from './i18n.mjs?v=product-ready-20261106';
 import {setupJourney} from './journey.mjs?v=20261213';
 import {PROFILE_KEY,profile,terms,match} from './matching.mjs?v=20261213';
@@ -155,7 +155,13 @@ function render(){
  const byDeadline=(a,b)=>a.deadline.localeCompare(b.deadline);
  const topicHits=r=>r.m.components.find(c=>c.label==='研究兴趣')?.hits.length||0;
  if(sort==='newest')rows.sort((a,b)=>newestCollected(a.j,b.j));
- if(sort==='default')rows.sort((a,b)=>Number(b.state.eligibleForOpenRecommendation)-Number(a.state.eligibleForOpenRecommendation)||byDeadline(a,b)||newestCollected(a.j,b.j));
+ if(sort==='default'){
+  // An undated rolling role should not bury an imminent fixed deadline.
+  const urgent=r=>r.state.deadline?.days!=null&&r.state.deadline.days>=0&&r.state.deadline.days<=14;
+  rows.sort((a,b)=>Number(urgent(b))-Number(urgent(a))||
+   (urgent(a)&&urgent(b)?byDeadline(a,b):0)||
+   Number(b.state.eligibleForOpenRecommendation)-Number(a.state.eligibleForOpenRecommendation)||byDeadline(a,b)||newestCollected(a.j,b.j));
+ }
  if(sort==='match')rows.sort((a,b)=>topicHits(b)-topicHits(a)||b.m.overlap.length-a.m.overlap.length||byDeadline(a,b));
  if(sort==='deadline')rows.sort(byDeadline);
  const list=$('#list');list.replaceChildren();
@@ -185,7 +191,16 @@ function render(){
   const noteText=$('#geo-time').value==='europe-issue'?tr('按地理相关性选入，请核对专业、语言和资助限制。','Check field, language and funding restrictions.'):geographyUI.isFeatured()?tr('先看近期核实在招的机会，搜索和筛选可查全部收录。','Showing verified openings first. Search or filter the full catalogue.'):!confirmedOpen?tr('暂无近期核实在招的机会，请到官网确认受理状态。','No recently verified openings. Check availability at the source.'):verified?tr('仅显示近期核实在招的机会。','Only recently verified openings are shown.'):tr('收录不代表正在招生或招聘。','Check current availability with the institution.');
   const about=el('button',verified?tr('浏览全部收录','Browse all records'):tr('核验说明','How we check'));
   about.onclick=()=>{if(verified){geographyUI.exploreCatalogue();$('#geo-time').value='all';render();}else $('#data-info').click();};
-  coverage.append(document.createTextNode(noteText),about);
+  coverage.append(document.createTextNode(noteText));
+  if(!verified&&confirmedOpen&&$('#geo-time').value==='all'&&jobs===geographyOpportunities){
+   const verifiedCount=rows.filter(r=>r.state.eligibleForOpenRecommendation).length;
+   if(verifiedCount){
+    const filter=el('button',tr('仅看核实在招','Verified open')+' · '+verifiedCount);
+    filter.onclick=()=>{geographyUI.exploreCatalogue();$('#geo-time').value='open';change();};
+    coverage.append(filter);
+   }
+  }
+  coverage.append(about);
  }
  if(!rows.length){
   const noSaved=savedOnly&&!savedCount,box=el('div',null,'empty');
@@ -321,3 +336,18 @@ initRoutes({getJobs:()=>publicJobs(),isSaved,save:saveJob,render,
  captureExtra:()=>({geo:geographyUI.getState(),visibleLimit,savedOnly,day:calendarDate(),advanced:$('.advanced-filters').open}),
  restoreExtra:s=>{geographyUI.restoreState(s?.geo);visibleLimit=s?.visibleLimit||20;savedOnly=!!s?.savedOnly;$('.advanced-filters').open=!!s?.advanced;}
 });
+
+// A shared collection takes precedence over a previous tab's saved view, never a local import.
+const entry=new URL(location.href);
+const requested=entry.searchParams.get('collection');
+if(requested&&document.body.dataset.route==='list'&&jobs===geographyOpportunities&&supplement&&
+   ['europe','jobs','review','leads','sources'].includes(requested)){
+ entry.searchParams.delete('collection');
+ history.replaceState(history.state,'',entry.href);
+ journey.leave();savedOnly=false;
+ collection(requested==='europe'?'europe-issue':'all',requested==='jobs');
+ scrollTo(0,0);
+ if(requested==='leads')$('#daily-leads').click();
+ if(requested==='review')$('#focus-reviews').click();
+ if(requested==='sources')$('#sources-tab').click();
+}
