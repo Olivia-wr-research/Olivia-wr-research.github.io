@@ -1,14 +1,14 @@
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {publicReleaseDataset} from './public-data.mjs';
 import {newestCollected,setupCollectionSort} from './opportunity-sort.mjs?v=product-ready-20261106';
-import {initRoutes,navigate} from './routes.mjs?v=20261213';
+import {initRoutes,navigate} from './routes.mjs?v=20261213b';
 import {fundingKind,sourceName,publicOpportunityLabel as opportunityStatusLabel,opportunityState,effectiveDeadline,isPublicOpportunity,collapseProgrammeRows,programmeRounds} from './opportunity.mjs?v=zh-visibility-20261201';
-import {setupGeographyUI,typeLabel,applicationNotes} from './geography-ui.mjs?v=20261213';
+import {setupGeographyUI,typeLabel,applicationNotes} from './geography-ui.mjs?v=20261213b';
 import {initLanguage,field,language,t} from './i18n.mjs?v=product-ready-20261106';
 import {setupJourney} from './journey.mjs?v=20261213';
 import {PROFILE_KEY,profile,terms,match} from './matching.mjs?v=20261213';
 import {KEY,parseBackup,backup,validateRecord,safeUrl,validDate} from './core.mjs?v=product-ready-20261106';
-import {tr,$,el,icon,setupShell,availability,queryFor,namedPlace,deadlineView,saveControl} from './atlas.mjs';
+import {tr,$,el,icon,setupShell,availability,checkCaption,queryFor,namedPlace,deadlineView,saveControl} from './atlas.mjs?v=20261213b';
 
 const geographyOpportunities=publicReleaseDataset.records;
 let jobs=geographyOpportunities,p=profile({}),saved=[],savedOnly=false,blocked=false;
@@ -103,7 +103,8 @@ function cardFor({j,m},today){
  if(contract&&!/未核实|未注明|unknown|not specified/i.test(contract))factsRow.append(el('span',contract,'contract'));
  factsRow.append(availability(j,today));
  if(jobs!==geographyOpportunities)factsRow.append(el('span',tr('本地导入','Local import')));
- if(j.checkedAt)factsRow.append(el('small',tr('核对于 ','Checked ')+j.checkedAt,'checked-date'));
+ const check=checkCaption(j,today);
+ if(check)factsRow.append(el('small',check,'checked-date'));
  card.append(factsRow);
  if(m.score!==null){
   const topicHits=m.components.find(c=>c.label==='研究兴趣')?.hits||[];
@@ -168,9 +169,9 @@ function render(){
   const tracker=el('a',tr('在申请清单查看全部记录与笔记','All records and notes in Applications'));tracker.href='tracker.html';coverage.append(tracker);
  }else{
   const verified=$('#geo-time').value==='open';
-  const noteText=!confirmedOpen?tr('暂无近期核实在招的机会，请到官网确认受理状态。','No recently verified openings. Check availability at the source.'):verified?tr('仅显示近期核实在招的机会。','Only recently verified openings are shown.'):tr('收录不代表正在招生或招聘。','Check current availability with the institution.');
+  const noteText=geographyUI.isFeatured()?tr('先看近期核实在招的机会，搜索和筛选可查全部收录。','Showing verified openings first. Search or filter the full catalogue.'):!confirmedOpen?tr('暂无近期核实在招的机会，请到官网确认受理状态。','No recently verified openings. Check availability at the source.'):verified?tr('仅显示近期核实在招的机会。','Only recently verified openings are shown.'):tr('收录不代表正在招生或招聘。','Check current availability with the institution.');
   const about=el('button',verified?tr('浏览全部收录','Browse all records'):tr('核验说明','How we check'));
-  about.onclick=()=>{if(verified){$('#geo-time').value='all';render();}else $('#data-info').click();};
+  about.onclick=()=>{if(verified){geographyUI.exploreCatalogue();$('#geo-time').value='all';render();}else $('#data-info').click();};
   coverage.append(document.createTextNode(noteText),about);
  }
  if(!rows.length){
@@ -199,7 +200,7 @@ function render(){
 function show(j){window.terrafarAnalytics?.track('terrafar_job_detail_open');navigate('opportunity',j.id);}
 
 function openProfile(){const f=$('#profile-form').elements;for(const k of ['topics','methods','degree','english'])f[k].value=p[k];f.countries.value=p.countries.join(', ');$('#profile-dialog').showModal();}
-$('#profile-close').onclick=()=>$('#profile-dialog').close();$('#profile-form').onsubmit=e=>{e.preventDefault();if(blocked)return toast('需要先恢复本地数据');try{const f=e.currentTarget.elements,next=profile({topics:f.topics.value,methods:f.methods.value,degree:f.degree.value,english:f.english.value,countries:terms(f.countries.value)});localStorage.setItem(PROFILE_KEY,JSON.stringify(next));p=next;window.terrafarAnalytics?.track('terrafar_profile_saved');$('#profile-dialog').close();$('#sort').value='match';render();toast('档案只保存在本浏览器；未上传。');}catch(err){toast('未保存：'+err.message);}};
+$('#profile-close').onclick=()=>$('#profile-dialog').close();$('#profile-form').onsubmit=e=>{e.preventDefault();if(blocked)return toast('需要先恢复本地数据');try{const f=e.currentTarget.elements,next=profile({topics:f.topics.value,methods:f.methods.value,degree:f.degree.value,english:f.english.value,countries:terms(f.countries.value)});localStorage.setItem(PROFILE_KEY,JSON.stringify(next));p=next;window.terrafarAnalytics?.track('terrafar_profile_saved');$('#profile-dialog').close();geographyUI.exploreCatalogue();$('#sort').value='match';render();toast('档案只保存在本浏览器；未上传。');}catch(err){toast('未保存：'+err.message);}};
 $('#clear-profile').onclick=()=>{if(!confirm('清空本浏览器的匹配档案？不会删除申请清单。'))return;try{localStorage.removeItem(PROFILE_KEY);p=profile({});$('#sort').value='default';$('#profile-dialog').close();render();}catch{toast('无法清空浏览器存储');}};
 $('#import-jobs').onclick=()=>$('#jobs-file').click();$('#jobs-file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(blocked||file.size>1500000)throw Error('无法导入：存储异常或文件超过 1.5 MB');const rows=checkJobs(JSON.parse(await file.text()));if(!confirm('将用导入快照替换当前浏览岗位列表。匹配档案与申请清单不受影响；请先导出原快照。继续？'))return;localStorage.setItem(JOBS_KEY,JSON.stringify(rows));jobs=rows;location.reload();}catch(err){toast(err.message);}finally{e.target.value='';}};
 $('#export-jobs').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(jobs.map(j=>({...j,statusLabel:opportunityStatusLabel(j,'zh'),statusLabelEn:opportunityStatusLabel(j,'en')})),null,2)],{type:'application/json'})),a=el('a');a.href=u;a.download='nextposition-positions.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
@@ -214,9 +215,13 @@ function switchList(savedView){
 setupShell();setupCollectionSort($('#sort'));
 $('#profile-open').onclick=openProfile;
 $('#guide-start').onclick=openProfile;
-$('#sort').onchange=()=>change();
-$('#search').oninput=e=>{if(!e.isComposing)change();};
-$('#search').oncompositionend=()=>change();
+$('#sort').onchange=()=>{geographyUI.exploreCatalogue();change();};
+function searchCatalogue(){
+ if($('#search').value.trim())geographyUI.exploreCatalogue();
+ change();
+}
+$('#search').oninput=e=>{if(!e.isComposing)searchCatalogue();};
+$('#search').oncompositionend=searchCatalogue;
 $('#reset').onclick=()=>reset();
 $('#saved-tab').onclick=()=>switchList(true);
 $('#discover').onclick=()=>switchList(false);
@@ -246,7 +251,7 @@ journey=setupJourney({getJobs:()=>publicJobs(),getOfficialJobs:()=>publicJobs(ge
   if(blocked)return false;
   try{
    const next=profile({...p,...input});if(persist)localStorage.setItem(PROFILE_KEY,JSON.stringify(next));
-   p=next;$('#sort').value='match';change();return true;
+   p=next;geographyUI.exploreCatalogue();$('#sort').value='match';change();return true;
   }catch{return false;}
  }
 });
@@ -259,7 +264,7 @@ window.addEventListener('storage',e=>{
 });
 function refreshDay(){
  if(document.hidden||cache?.today===calendarDate())return;
- const wasOpen=$('#geo-time').value==='open'&&!savedOnly;
+ const wasOpen=geographyUI.isFeatured()&&!savedOnly;
  if(wasOpen)geographyUI.defaultTime();
  render();window.dispatchEvent(new Event('terrafar-data-change'));
 }

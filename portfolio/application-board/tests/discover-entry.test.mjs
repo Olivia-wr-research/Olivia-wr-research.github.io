@@ -28,3 +28,21 @@ for(const [name,jobs,expected] of [
   assert.deepEqual(calls,['leave',[expected,'all','all']]);
  });
 }
+
+test('Search and categories leave the initial subset, but preserve deliberate time filters',()=>{
+ const time={value:'all'},level={value:'all'},type={value:'all'},button={dataset:{task:'masters'}};
+ const elements={'#search':{value:'GIS'}};
+ const context={time,level,type,selects:[time,level,type],calendarDate:()=> '2026-11-07',getJobs:()=>[fresh],opportunityState,
+  $:s=>elements[s],document:{querySelectorAll(){return [button];}},change(){},onChange(){}};
+ const bind=geo.slice(geo.indexOf('for(const select of selects)select.onchange'),geo.indexOf('const toolbar='));
+ const search=radar.slice(radar.indexOf('function searchCatalogue('),radar.indexOf("$('#reset').onclick="));
+ vm.runInNewContext(filters+'\nconst geographyUI={exploreCatalogue};defaultTime();\n'+bind+'\n'+search,context);
+ assert.equal(time.value,'open');
+ elements['#search'].oninput({isComposing:true});assert.equal(time.value,'open');
+ elements['#search'].oncompositionend();assert.equal(time.value,'all');
+ context.defaultTime();button.onclick();assert.equal(level.value,'masters');assert.equal(time.value,'all');
+ for(const value of ['open','14','unknown']){
+  time.value=value;time.onchange();elements['#search'].oninput({});button.onclick();level.onchange();
+  assert.equal(time.value,value);
+ }
+});

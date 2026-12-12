@@ -1,3 +1,4 @@
+import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {canonicalTerm,searchAliases} from './matching.mjs?v=20261213';
 import {opportunityState,effectiveDeadline,sourceName,applicationTimingLabel,opportunityStatusLabel} from './opportunity.mjs?v=zh-visibility-20261201';
 import {language,field,fieldForLanguage} from './i18n.mjs?v=product-ready-20261106';
@@ -53,6 +54,25 @@ export function queryFor(input){
   const s=searchText(job);
   return phrase.some(v=>contains(s,v))||(split.length>1&&split.every(group=>group.some(v=>contains(s,v))));
  };
+}
+// The listing can predate the last check of the application portal. Use only
+// evidence that independently qualifies under the same public status rules.
+export function verifiedOn(job,today=calendarDate()){
+ if(!opportunityState(job,today).eligibleForOpenRecommendation)return '';
+ const dates=[];
+ for(const e of job.fieldEvidence||[]){
+  if(e.field!=='current_open_status'||!opportunityState({...job,fieldEvidence:[e]},today).eligibleForOpenRecommendation)continue;
+  const stamp=e.observedAt||job.currentOpenStatusCheckedAt;
+  if(!stamp)continue;
+  const zoned=/(?:Z|[+-]\d\d:\d\d)$/i.test(stamp)&&Number.isFinite(Date.parse(stamp));
+  dates.push(zoned?calendarDate(stamp):stamp.slice(0,10));
+ }
+ return dates.sort().at(-1)||'';
+}
+export function checkCaption(job,today){
+ const date=verifiedOn(job,today);
+ if(date)return tr('在招复核 ','Availability verified ')+date;
+ return job.checkedAt?tr('资料核对 ','Listing checked ')+job.checkedAt:'';
 }
 export function availability(j,today){
  const s=opportunityState(j,today);

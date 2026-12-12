@@ -37,3 +37,15 @@ test('Geography counts ignore unknown places, dates follow Shanghai midnight',()
  assert.equal(calendarDate('2026-12-12T15:59:59Z'),'2026-12-12');
  assert.equal(calendarDate('2026-12-12T16:00:00Z'),'2026-12-13');
 });
+
+import {verifiedOn,checkCaption} from '../dist/atlas.mjs';
+test('A refreshed application check has its own date, bound to supported evidence and displayed in Beijing',()=>{
+ const job={...item,contentReviewStatus:'verified',currentOpenStatus:'open',checkedAt:'2026-10-31',currentOpenStatusCheckedAt:'2026-12-13'};
+ const e={field:'current_open_status',status:'supported',value:'open',url:job.url,quote:'Applications are open.',observedAt:'2026-12-11T19:00:00Z'};
+ job.fieldEvidence=[{...e,observedAt:'2026-12-13',url:'https://example.net/other'},e];
+ assert.equal(verifiedOn(job,'2026-12-13'),'2026-12-12');
+ assert.equal(checkCaption(job,'2026-12-13'),'在招复核 2026-12-12');
+ assert.equal(checkCaption(job,'2026-12-21'),'资料核对 2026-10-31');
+ assert.equal(verifiedOn({...job,fieldEvidence:[]},'2026-12-13'),'');
+ assert.equal(verifiedOn({...job,deadlineConflict:true},'2026-12-13'),'');
+});
