@@ -7,7 +7,7 @@ import {chineseRole,chineseSchool,chineseText,cleanDisplay} from './chinese-disp
 import {profileStats} from './mentor-core.mjs';
 import {pilotOpportunityEvidence,pilotApplicationLinks} from './research-opportunity-evidence.mjs';
 import {noticeText} from './reviewed-catalogue.mjs';
-import {availability,verifiedOn} from './atlas.mjs?v=20261213qa';
+import {availability,verifiedOn} from './atlas.mjs?v=20261213touch';
 let app,host,listState=null,serial=0,dataPromise,researchPromise;
 function linkedResearch(){
  if(!researchPromise)researchPromise=fetch('research-pilot.json').then(response=>{

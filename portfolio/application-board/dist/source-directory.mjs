@@ -116,6 +116,29 @@ export function sourceEntries(data,checks=new Map()){
  return rows.sort((a,b)=>Number(b.layer==='europe')-Number(a.layer==='europe')||
   Number(!['jobs','projects'].includes(a.kind))-Number(!['jobs','projects'].includes(b.kind)));
 }
+// Compare only specific notice URLs or stable, host-scoped vacancy IDs.
+// Title similarity, organisation or a shared application portal are insufficient.
+function noticeKey(raw){
+ const safe=linkURL(raw);
+ if(!safe||!safe.startsWith('https:'))return '';
+ const {hostname,pathname,search,hash}=new URL(safe);
+ const cleanPath=pathname.replace(/%3A/ig,':');
+ let id;
+ if(/^[a-z0-9-]+\.varbi\.com$/.test(hostname))id=cleanPath.match(/\/jobID:(\d+)(?:\/|$)/i)?.[1];
+ if(hostname==='www.jobbnorge.no')id=cleanPath.match(/\/(?:stilling|joblisting(?:\/pdf)?|job)\/(\d+)(?:\/|$)/i)?.[1];
+ if(id)return hostname+'/'+id;
+ if(pathname==='/'&&!search)return '';
+ return hostname+pathname+search+hash;
+}
+export function relatedNotices(jobs){
+ const index=new Map();
+ for(const j of jobs){
+  if(j.localImport||!j.europeIssue||!/^geo-[a-zA-Z0-9_-]+$/.test(j.id))continue;
+  const key=noticeKey(j.url);
+  if(key)index.set(key,index.has(key)?null:j.id);
+ }
+ return url=>index.get(noticeKey(url))||'';
+}
 // Leads never enter the application catalogue, counts or availability checks.
 export function sourceLeads(report,rows,today=calendarDate()){
  const {date,checks}=sourceChecks(report,today);
@@ -205,14 +228,19 @@ function leadCard(lead){
  const s=lead.source,item=make('article',null,'source-entry source-lead');
  const meta=make('div',null,'source-meta');
  const where=lead.fromSource?tr('机构所在地 · ','Institution · ')+lead.place:lead.place;
- meta.append(make('span',tr('待查线索','Unverified lead')),make('span',where));
+ meta.append(lead.relatedId?make('span',tr('欧洲专题已收录','In Europe selection'),'in-catalogue'):make('span',tr('待查线索','Unverified lead')),make('span',where));
  const heading=make('h3');heading.append(outbound(lead.title,lead.url));
  const origin=make('p',null,'source-host');
  origin.append(outbound(s.name,s.url));
  const times=make('div',null,'source-check');
  times.append(make('span',tr('采集 ','Collected ')+lead.date),make('span',lead.deadline?
   tr('截止待核对 ','Reported deadline ')+lead.deadline:tr('截止日期待查','Check deadline')));
- item.append(meta,heading,origin,times);
+ item.append(meta,heading,origin);
+ if(lead.relatedId){
+  const detail=outbound(tr('查看目录详情与申请要求','View listing and requirements'),'./?view=opportunity&id='+encodeURIComponent(lead.relatedId));
+  detail.className='source-view-leads';item.append(detail);
+ }
+ item.append(times);
  return item;
 }
 function notes(rows,date,legacy){
@@ -233,7 +261,7 @@ function notes(rows,date,legacy){
   'A source may have multiple entries. Only reported sources show results. Raw items are filtered for leads, which may overlap or be closed. Confirm eligibility and availability at the source.')));
  box.append(summary,explanation);return box;
 }
-export async function showSources(dialog,panel,initial='all'){
+export async function showSources(dialog,panel,initial='all',jobs=[]){
  const [data,report]=await Promise.all(['./source-index.json','./source-health.json'].map(loadFile));
  const today=calendarDate(),{date,checks}=sourceChecks(report,today);
  let rows=sourceEntries(data,checks);
@@ -242,7 +270,17 @@ export async function showSources(dialog,panel,initial='all'){
  if(!rows.length)throw Error('source_directory_unavailable');
  if(!panel.isConnected||!dialog.open)return;
  const leads=legacy?[]:sourceLeads(report,rows,today),leadCounts=new Map();
- for(const l of leads)leadCounts.set(l.source.id,(leadCounts.get(l.source.id)||0)+1);
+ const findNotice=relatedNotices(jobs);
+ let matched=0;
+ for(const l of leads){
+  leadCounts.set(l.source.id,(leadCounts.get(l.source.id)||0)+1);
+  l.relatedId=findNotice(l.url);
+  if(l.relatedId)matched++;
+ }
+ const hideKnown=make('label',null,'hide-known'),exclude=make('input');
+ exclude.type='checkbox';
+ hideKnown.append(exclude,document.createTextNode(tr('隐藏已在欧洲专题收录的 '+matched+' 条','Hide '+matched+' already in the Europe selection')));
+ exclude.onchange=()=>filter();
  const scopes=make('div',null,'source-scopes');
  scopes.setAttribute('role','group');scopes.setAttribute('aria-label',tr('目录范围','Directory scope'));
  const fields=make('div',null,'source-fields'),search=make('input');
@@ -297,11 +335,12 @@ export async function showSources(dialog,panel,initial='all'){
  function view(id,sourceId=''){
   if(scope==='leads'||id==='leads')search.value=kind.value=country.value=status.value=role.value='';
   if((scope==='leads')!==(id==='leads'))setPlaces(id==='leads'?leads:rows);
-  scope=id;source.value=sourceId;filter();
+  scope=id;source.value=sourceId;exclude.checked=false;filter();
   if(sourceId)source.focus({preventScroll:true});
  }
  function filter(){
   const isLead=scope==='leads';
+  hideKnown.hidden=!isLead||!matched;
   for(const b of scopes.children)b.setAttribute('aria-pressed',String(b.dataset.scope===scope));
   search.placeholder=isLead?tr('搜索线索标题、机构或方向','Search title, source or topic'):tr('搜索机构、域名或研究方向','Search institution, domain or topic');
   search.setAttribute('aria-label',isLead?tr('搜索待查线索','Search unverified leads'):tr('查找机构或来源','Find an institution or source'));
@@ -310,7 +349,7 @@ export async function showSources(dialog,panel,initial='all'){
    tr('近三天的最新报告，按截止日期排序，日期不明的排在最后。机构所在地仅供参考，岗位地点和受理状态请查原文。线索不计入正式岗位。','Latest report within three days, sorted by deadline with unknown dates last. Confirm the work location and availability at the source. Leads are separate from listings.'):
    tr('这里列出查找岗位和项目的入口，线索数不代表在招数量。','These links help you find jobs and programmes. Leads are not verified openings.');
   const criteria={q:search.value,kind:kind.value,country:country.value,role:role.value};
-  current=isLead?matchingSources(leads,criteria).filter(l=>!source.value||l.source.id===source.value):
+  current=isLead?matchingSources(leads,criteria).filter(l=>(!source.value||l.source.id===source.value)&&(!exclude.checked||!l.relatedId)):
    matchingSources(rows,{...criteria,scope,status:status.value});
   showPage(0);
  }
@@ -322,10 +361,10 @@ export async function showSources(dialog,panel,initial='all'){
   if(id==='feeds')b.title=tr('已配置订阅源、官方列表或有检查记录的入口','Configured feeds, official lists and checked sources');
   b.onclick=()=>view(id);scopes.append(b);
  }
- reset.onclick=()=>{search.value=kind.value=role.value=country.value=status.value=source.value='';filter();};
+ reset.onclick=()=>{exclude.checked=false;search.value=kind.value=role.value=country.value=status.value=source.value='';filter();};
  search.oninput=filter;kind.onchange=role.onchange=country.onchange=status.onchange=source.onchange=filter;
  prev.onclick=()=>showPage(page-1);next.onclick=()=>showPage(page+1);jump.onchange=()=>showPage(Number(jump.value));
- panel.replaceChildren(intro,notes(rows,date,legacy),scopes,fields,list);
+ panel.replaceChildren(intro,notes(rows,date,legacy),scopes,fields,hideKnown,list);
  setPlaces(scope==='leads'?leads:rows);
  dialog.append(pager);filter();
  if(matchMedia('(pointer:fine)').matches)search.focus({preventScroll:true});

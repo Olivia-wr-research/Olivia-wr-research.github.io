@@ -3,7 +3,7 @@
 import {safeUrl,validDate} from './core.mjs?v=product-ready-20261106';
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {hasCriticalConflict} from './opportunity.mjs?v=20261213qa';
-import {availabilityLabel} from './atlas.mjs?v=20261213qa';
+import {availabilityLabel} from './atlas.mjs?v=20261213touch';
 
 export const MAX_CATALOGUE_BYTES=3_000_000;
 const required=['id','title','institution','country','city','field','degree','language','funding','deadline','summary','requirements','caution','url'];

@@ -93,3 +93,21 @@ test('Lead titles and locations are distinct from source topics and coverage, wi
  assert.deepEqual(matchingSources(leads,{q:'交通'}),[]);
  assert.ok(matchingSources(entries,{q:'交通'}).includes(kth));
 });
+
+test('Lead links match only unique notice identities, including alternate official URL formats',async()=>{
+ const {relatedNotices}=await import('../dist/source-directory.mjs');
+ const entries=[
+  {id:'geo-sweden',url:'https://lu.varbi.com/en/what%3Ajob/jobID%3A990918/',europeIssue:true},
+  {id:'geo-norway',url:'https://www.jobbnorge.no/ledige-stillinger/stilling/311337/original-title',europeIssue:true},
+  {id:'geo-local',url:'https://www.uu.nl/jobs/123',localImport:true,europeIssue:true},
+  {id:'geo-uu',url:'https://www.uu.nl/jobs/other',europeIssue:true}
+ ];
+ const check=relatedNotices(entries);
+ assert.equal(check('https://lu.varbi.com/en/what:job/jobID:990918/'),'geo-sweden');
+ assert.equal(check('https://uu.varbi.com/en/what:job/jobID:990918/'),'');
+ assert.equal(check('https://www.jobbnorge.no/en/available-jobs/joblisting/pdf/311337'),'geo-norway');
+ assert.equal(check('https://www.uu.nl/jobs/other'),'geo-uu');
+ assert.equal(check('https://www.uu.nl/jobs/123'),'');
+ assert.equal(check('https://www.uu.nl/jobs/othership'),'');
+ assert.equal(relatedNotices([...entries,{...entries[3],id:'geo-dup'}])(entries[3].url),'');
+});

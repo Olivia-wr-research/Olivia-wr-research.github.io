@@ -26,7 +26,7 @@ export function applicationNotes(j,lang='zh'){
  return items.flatMap(([k,zh,en])=>{const v=k==='deadline'?effectiveDeadline(j):value(j,k,lang);return v?[(lang==='en'?en:zh)+': '+(Array.isArray(v)?v.join(' → '):v)]:[];}).join('\n').slice(0,6000);
 }
 export function toTSV(rows,lang='zh'){const clean=v=>{const s=String(v??'').replace(/[\t\r\n]+/g,' ');return /^[=+@-]/.test(s)?"'"+s:s;};return '\ufeff'+[lang==='en'?sheetHeadersEn:sheetHeaders,...rows.map((j,i)=>sheetRow(j,i,lang))].map(row=>row.map(clean).join('\t')).join('\r\n');}
-import {$,tr,availability,availabilityLabel,checkCaption,saveControl} from './atlas.mjs?v=20261213qa';
+import {$,tr,availability,availabilityLabel,checkCaption,saveControl} from './atlas.mjs?v=20261213touch';
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {opportunityState} from './opportunity.mjs?v=20261213qa';
 export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachComparison}){
@@ -62,8 +62,8 @@ export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachC
   sourceDialog.replaceChildren(head,panel);
   sourceDialog.showModal();
   try{
-   const directory=await import('./source-directory.mjs?v=20261213qa');
-   if(panel.isConnected&&sourceDialog.open)await directory.showSources(sourceDialog,panel,scope);
+   const directory=await import('./source-directory.mjs?v=20261213touch');
+   if(panel.isConnected&&sourceDialog.open)await directory.showSources(sourceDialog,panel,scope,getJobs());
   }catch{
    if(!panel.isConnected||!sourceDialog.open)return;
    const retry=node('button',tr('重试','Retry'),'primary');
