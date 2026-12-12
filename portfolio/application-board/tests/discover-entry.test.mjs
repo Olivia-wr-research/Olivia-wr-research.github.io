@@ -12,7 +12,8 @@ const discover=radar.match(/\$\('#discover'\)\.onclick=[^;]+;/)?.[0];
 const filters=geo.slice(geo.indexOf('function resetTrack('),geo.indexOf('\n defaultTime();'));
 const fresh=publicReleaseDataset.records.find(j=>opportunityState(j,'2026-11-07').eligibleForOpenRecommendation);
 for(const [name,jobs,expected] of [
- ['fresh evidence defaults to verified open',[fresh],'open'],
+ ['entire catalogue verified',[fresh],'open'],
+ ['one verified role cannot hide reviewed notices',[fresh,{type:'phd',review:{result:'notice'},deadline:'2026-11-14'}],'all'],
  ['no verified openings defaults to the labelled catalogue',[{type:'phd',deadline:'2027-10-10'}],'all']
 ]){
  test('Discover clears saved mode, category, geography, search and sort before rendering. '+name,()=>{
@@ -44,5 +45,28 @@ test('Search and categories leave the initial subset, but preserve deliberate ti
  for(const value of ['open','14','unknown']){
   time.value=value;time.onchange();elements['#search'].oninput({});button.onclick();level.onchange();
   assert.equal(time.value,value);
+ }
+});
+
+test('An imminent deadline precedes a rolling role without changing review status',()=>{
+ const sort=radar.slice(radar.indexOf('const byDeadline='),radar.indexOf("if(sort==='match')"));
+ const row=(d,days,open=false)=>({deadline:d,j:{},state:{deadline:{days},eligibleForOpenRecommendation:open}});
+ const rows=[row('9999',null),row('9999',null,true),row('2026-12-18',5),row('2027-02-02',51),row('2026-12-14',1)];
+ vm.runInNewContext(sort,{rows,sort:'default',newestCollected:()=>0});
+ assert.deepEqual(rows.map(r=>r.state.deadline.days),[1,5,null,51,null]);
+ assert.deepEqual(rows.map(r=>r.state.eligibleForOpenRecommendation),[false,false,true,false,false]);
+});
+
+test('Shared collections replace unrelated saved filters and never replace a local import',()=>{
+ const startup=radar.slice(radar.indexOf('const entry=new URL(location.href)'));
+ for(const [key,expect] of [['europe','europe-issue'],['jobs','work'],['leads','#daily-leads'],['review','#focus-reviews'],['sources','#sources-tab'],['unknown',null]]){
+  for(const local of [true,false]){
+   const jobs=[],context={jobs,geographyOpportunities:local?[]:jobs,supplement:{},savedOnly:true,
+    document:{body:{dataset:{route:'list'}}},URL,location:{href:'https://example.org/?collection='+key},
+    history:{replaceState(){}},journey:{leave(){}},scrollTo(){},chosen:null,
+    collection:(time,work)=>{context.chosen=work?'work':time;},$:selector=>({click:()=>{context.chosen=selector;}})};
+   vm.runInNewContext(startup,context);
+   assert.equal(context.chosen,local?null:expect);
+  }
  }
 });

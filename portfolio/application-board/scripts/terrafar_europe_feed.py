@@ -24,14 +24,16 @@ UA = BOT + "/1.0 (+https://olivia-wr-research.github.io/apps/application-board/)
 GEO = re.compile(
     r"\b(?:geograph\w*|géograph\w*|geograf\w*|geodes\w*|geomat\w*|geo(?:spatial|data|inform\w*)|GIS|GIScience|"
     r"remote sensing|earth observation|urban\w*|housing|mobilit\w*|demograph\w*|démograph\w*|"
-    r"migration|regional (?:development|econom\w*)|spatial (?:data|analys\w*|plan\w*|econom\w*|model\w*)|"
+    r"migration|regional (?:development|econom\w*|studies|innovation)|innovation (?:systems?|networks?)|economic complexity|"
+    r"social network analysis|population mobility|human movement|rural (?:development|studies)|land governance|"
+    r"neighbou?rhoods?|segregation|public transit|tourism|geopolitic\w*|spatial (?:data|analys\w*|plan\w*|econom\w*|model\w*)|"
     r"transport\w*|sustainab\w*|environment\w*|ecolog\w*|landscape\w*|land use|land-use|"
     r"climat\w*|hydro\w*|glaci\w*|earth system\w*|carbon storage|water resources|energy system\w*|"
     r"geomorph\w*|coastal|oceanograph\w*|meteorolog\w*|flood\w*|cartograph\w*|forestr\w*|"
     r"territoir\w*|territorial\w*|environnemen\w*|télédétection|littoral\w*|écolog\w*|géomati\w*|"
     r"urbain\w*|spatiale?s?|populations? (?:studies|dynamics|geography)|géoscience\w*|"
     r"klimat\w*|miljö\w*|samhällsplanering|hållbar\w*|landskap\w*|geovetenskap\w*|byplanlegging)\b", re.I)
-IGNORE = re.compile(r"\b(?:cleaner|sales advisor|receptionist|kitchen assistant|administrator|coordinator of events)\b", re.I)
+IGNORE = re.compile(r"\b(?:cleaner|sales advisor|receptionist|kitchen assistant|administrator|coordinator of events|(?:ion(?:ic)?|proton|charge|electron|intracellular|membrane|axonal|drug) transport|cell migration|cancer metastasis|protein trafficking)\b", re.I)
 MAX_BYTES = 3_000_000
 ISO = re.compile(r"(?<!\d)20\d{2}-\d\d-\d\d(?!\d)")
 DATE = re.compile(r"(?:deadlin[eE]|closing date|date limite(?: de candidature)?|søknadsfrist|apply by)\s*[:\-]?\s*(\d{1,2}[./-]\d{1,2}[./-]20\d\d|\d{1,2} [A-Za-z]+ 20\d\d|20\d\d-\d\d-\d\d)", re.I)
