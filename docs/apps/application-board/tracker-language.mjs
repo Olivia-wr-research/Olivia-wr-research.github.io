@@ -1,30 +1,31 @@
-const translations={'NextPosition':'下一站','YOUR NEXT CHAPTER':'你的下一站','Less scattered.':'少一点忙乱，','More prepared.':'多一点从容。','A calm workspace for PhD, doctoral researcher and RA applications.':'把感兴趣的岗位、材料与申请进度放在一起。','◫   Opportunities':'◫   全部申请','◷   Due in 14 days':'◷   两周内截止','Browser-local workspace':'保存在当前浏览器','No account. No sync.':'无需账号，暂不支持同步。','No automatic applications.':'由你决定何时申请。','Privacy & limitations':'数据与隐私','APPLICATION WORKSPACE':'我的申请','Your next chapter, organized.':'让下一站，有条不紊。','Track the opportunity. Prepare the materials. Keep the decision yours.':'收藏机会，准备材料，按自己的节奏向前。','+ Add opportunity':'＋ 添加申请','Active opportunities':'正在进行','Due within 14 days · Beijing calendar dates':'两周内截止','Materials still in progress':'待准备材料','Interviews & offers':'面试与录取','Opportunity board':'我的申请','Try fictional examples':'查看示例','Export backup':'导出备份','Export CSV':'导出表格','Import backup':'导入备份','Search':'搜索','Search role, institution or notes…':'搜索岗位、机构或笔记…','Stage':'进度','Country':'国家','All stages':'全部进度','All countries':'全部国家','OPPORTUNITY DETAILS':'申请详情','Add an opportunity':'添加申请','Close':'关闭','Role title':'岗位名称','Institution':'机构','Role type':'岗位类别','Deadline · date only':'截止日期','Official source URL':'官方岗位链接','I personally checked the source; the app has not verified it.':'我已自行核对官方信息。','Materials · one checklist item per line':'所需材料（每行一项）','Private planning notes':'我的笔记','No email or submission will be sent.':'这里仅记录进度。','Save opportunity':'保存申请','saved':'已收藏','preparing':'准备中','submitted':'已提交','interview':'面试中','offer':'已录取','closed':'已结束','missing':'待准备','draft':'草稿','ready':'已完成','Checklist & notes':'材料与笔记','Edit':'编辑','Open source ↗':'查看官方岗位 ↗','Source checked by you':'你已自行核对来源','Source not marked checked':'你尚未标记自行核对','No deadline recorded':'截止日期待补充','No opportunities match these filters.':'没有找到符合条件的申请。','Change the search or stage to see your other records.':'换一个关键词或进度试试。','A little structure for a big next step.':'把心动的机会留在这里。','Add your first opportunity, or try clearly fictional examples.':'从发现岗位收藏，或添加自己的第一个申请。','Edit opportunity':'编辑申请','Materials checklist':'材料清单','Planning notes':'我的笔记','No notes yet.':'暂时没有笔记。','Local activity history':'操作记录','Saved in this browser profile.':'已保存在当前浏览器。','← Discover':'← 发现岗位'};
-Object.assign(translations,{'Your saved roles and notes stay in this browser. Export a backup to keep a copy.':'岗位和笔记保存在当前浏览器。可导出备份，留存一份。','NextPosition · A next chapter for curious minds.':'下一站 · 为好奇心寻找新的可能。','Manually recorded stage':'申请进度','Your workspace starts empty.':'从第一个感兴趣的岗位开始。','◫ \u00a0 Opportunities':'◫ 全部申请','◷ \u00a0 Due in 14 days':'◷ 两周内截止'});
-Object.assign(translations,{'Due within 14 days':'两周内截止','Country not recorded':'国家待补充'});
-Object.assign(translations,{'TERRAFAR · A world of possibilities.':'远境 · 探索更多可能。','Master’s':'硕士','Postdoc':'博士后','Faculty':'教职','Try fictional examples':'明确虚构的示例','I personally checked the source; the app has not verified it.':'我已自行核对来源；应用未替我验证。'});
-Object.assign(translations,{'PhD':'博士','Doctoral researcher':'博士研究员','RA':'科研助理','Predoc':'预博士岗位','Other':'其他','postdoc':'博士后','faculty':'教职','research':'科研岗位','Research fellow':'研究员','Close':'关闭'});
-Object.assign(translations,{'Workspace summary':'申请概览','board':'申请记录'});
-Object.assign(translations,{'e.g. Doctoral researcher in…':'例如：地理学博士研究员','Do not store passwords, ID numbers or confidential paper content.':'请勿填写密码、证件号码或未公开论文内容。'});
-Object.assign(translations,{
- 'Opportunity subscriptions':'机会订阅',
- 'Add rules to preview matching opportunities in the public catalog. Email delivery is not enabled.':'添加一条或多条规则，预览公开数据里的匹配结果。邮件订阅尚未启用。',
- 'University':'学校','Country or region':'国家或地区','Research topic':'研究方向',
- 'Subscription opportunity type':'订阅机会类型','Any opportunity type':'不限机会类型',
- 'Add filter rule':'添加筛选规则','Preview matches':'预览匹配','Remove':'移除'
-});
-Object.assign(translations,{
- 'Your roles and notes stay in this browser. Export a backup; Umami counts anonymous visits and actions but does not upload notes.':'岗位和笔记保存在当前浏览器。可导出备份；Umami 仅统计匿名访问与操作，不上传笔记。',
- 'Add one or more rules to preview matches in the public catalog.':'添加一条或多条规则，预览公开数据里的匹配结果。',
- 'Preview only on this device. Email delivery is not active.':'仅在本机预览；邮件推送尚未启用。',
- 'Email':'邮箱','Send confirmation email':'发送确认邮件'
-});
-const stageLabelsEn={saved:'Saved',preparing:'Preparing',submitted:'Submitted',interview:'Interview',offer:'Offer',closed:'Closed'};
-const subscriptionTypeLabels={postdoc:['博士后','Postdoc'],faculty:['教职','Faculty'],'research|research-fellow|ra|predoc':['科研岗位','Research roles']};
-const roleTypeLabels={'硕士':['硕士','Master’s'],'博士后':['博士后','Postdoc'],'教职':['教职','Faculty'],RA:['科研助理','Research assistant'],Predoc:['预博士岗位','Pre-doctoral role']};
-let lang='zh';try{lang=localStorage.getItem('nextposition-language')||'zh';}catch{}
-const reverseTranslations=Object.fromEntries(Object.entries(translations).map(([en,zh])=>[zh,en]));
-const originals=new WeakMap();let observer;
-function draw(){observer?.disconnect();const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=walk.nextNode())){if(['SCRIPT','STYLE'].includes(n.parentElement?.tagName))continue;let o=originals.get(n);if(!o||n.nodeValue!==o.last)o={text:n.nodeValue};let v=reverseTranslations[o.text.trim()]?o.text.replace(o.text.trim(),reverseTranslations[o.text.trim()]):o.text;if(lang==='zh'){const trim=v.trim();if(translations[trim])v=v.replace(trim,translations[trim]);else if(/^\d+ shown · \d+ total/.test(trim))v=trim.replace(/(\d+) shown · (\d+) total.*/,'显示 $1 项，共 $2 项');else if(/^\d+ \/ \d+ materials ready$/.test(trim))v=trim.replace('materials ready','项材料已完成');}if(lang==='zh')v=v.replace(/(\d+) days left/g,'距截止 $1 天（北京时间日期）').replace('past date — recheck source','日期已过，请核对原帖').replace('today (Beijing calendar date)','今天（北京时间日期）');n.nodeValue=v;o.last=v;originals.set(n,o);}for(const e of document.querySelectorAll('[placeholder],[aria-label]'))for(const attr of ['placeholder','aria-label'])if(e.hasAttribute(attr)){const key=attr==='placeholder'?'originalPlaceholder':'originalAriaLabel';if(!e.dataset[key])e.dataset[key]=e.getAttribute(attr);const original=e.dataset[key];e.setAttribute(attr,lang==='zh'?(translations[original]||original):(reverseTranslations[original]||original));}for(const option of document.querySelectorAll('#stage option,#form [name=stage] option'))if(stageLabelsEn[option.value])option.textContent=lang==='en'?stageLabelsEn[option.value]:translations[option.value];for(const [selector,zh,en] of [['#all-view','◫ 全部申请','◫ All applications'],['#due-view','◷ 两周内截止','◷ Due within 14 days']]){const button=document.querySelector(selector);if(button)button.textContent=lang==='en'?en:zh;}for(const option of document.querySelectorAll('#subscription-preferences [name=type] option')){const labels=subscriptionTypeLabels[option.value];if(labels)option.textContent=labels[lang==='en'?1:0];}for(const option of document.querySelectorAll('#form [name=type] option')){const labels=roleTypeLabels[option.value];if(labels)option.textContent=labels[lang==='en'?1:0];}document.documentElement.lang=lang==='en'?'en':'zh-CN';document.title=lang==='en'?'TERRAFAR · Applications':'远境 TERRAFAR · 申请清单';observer?.observe(document.body,{subtree:true,childList:true,characterData:true});}
-const switcher=document.createElement('button');switcher.textContent=lang==='zh'?'English':'中文';switcher.onclick=()=>{lang=lang==='zh'?'en':'zh';try{localStorage.setItem('nextposition-language',lang);}catch{}switcher.textContent=lang==='zh'?'English':'中文';draw();};document.querySelector('.side-bottom').prepend(switcher);observer=new MutationObserver(draw);draw();
+// Only translate explicitly tagged interface strings. Application titles, notes,
+// checklist labels and persisted option values must never be translated.
+const key = 'nextposition-language';
+let english = false;
+try { english = localStorage.getItem(key) === 'en'; } catch {}
+export const t = (zh, en) => english ? en : zh;
 
-document.documentElement.dataset.trackerBoot='ready';
+function draw() {
+  document.documentElement.lang = t('zh-CN', 'en');
+  document.title = t('远境 TERRAFAR · 申请清单', 'TERRAFAR · Applications');
+  for (const node of document.querySelectorAll('[data-en]')) {
+    node.dataset.zh ??= node.textContent;
+    node.textContent = t(node.dataset.zh, node.dataset.en);
+  }
+  for (const [attr, field] of [['placeholder','placeholder'],['aria-label','aria']]) {
+    for (const node of document.querySelectorAll('[data-' + field + '-en]')) {
+      node.dataset[field+'Zh'] ??= node.getAttribute(attr);
+      node.setAttribute(attr, t(node.dataset[field+'Zh'], node.dataset[field+'En']));
+    }
+  }
+  const switcher = document.querySelector('#language');
+  switcher.textContent = t('English','中文');
+  switcher.lang = t('en','zh-CN');
+}
+document.querySelector('#language').onclick = () => {
+  english = !english;
+  try { localStorage.setItem(key, t('zh','en')); } catch {}
+  draw();
+  document.dispatchEvent(new Event('tracker-language'));
+};
+draw();

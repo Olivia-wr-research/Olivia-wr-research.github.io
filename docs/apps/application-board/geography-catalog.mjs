@@ -14,13 +14,8 @@ import {geographyProgrammesUK} from './geography-programmes-uk.mjs';
 import {geographyHKCanada} from './geography-hk-canada.mjs';
 import {geographyAustralia} from './geography-australia.mjs';
 const originalCatalog=[...geographyRankingExpansion,...geographyExpansionOctober17,...geographyHKCanada,...geographyAustralia,...geographyExpansion,...geographyIntakes,...geographyOpportunities.filter(j=>j.status!=='resource'),...geographyProgrammesEurope,...geographyProgrammesGlobal,...geographyProgrammesUS,...geographyProgrammesUK];
-export function opportunityCategory(j){
- if(j.status==='programme'||j.type==='phd-programme')return 'programme';
- if(j.category==='intake'||j.type==='phd-intake')return 'intake';
- if(j.status==='resource'||j.type==='learning')return 'learning';
- if(/^(phd|master|studentship|doctoral)/i.test(j.type||'PhD'))return 'study';
- return 'work';
-}
+import {opportunityCategory} from './opportunity-category.mjs';
+export {opportunityCategory};
 export function catalogCounts(rows,today=calendarDate()){const c={total:rows.length,programme:0,intake:0,study:0,work:0,learning:0,open:0,uncertain:0,institutions:0};for(const j of rows){c[opportunityCategory(j)]++;const state=opportunityState(j,today);if(state.eligibleForOpenRecommendation)c.open++;if(['unknown','conflict'].includes(state.state))c.uncertain++;}c.institutions=new Set(rows.filter(j=>opportunityCategory(j)!=='learning').map(j=>(j.institutionEn||j.institution).trim().toLowerCase())).size;return c;}
 
 // Field-level review on 2026-10-17. Source access is not a blanket accuracy claim.

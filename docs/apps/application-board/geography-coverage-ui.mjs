@@ -1,6 +1,7 @@
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {coverageAudit} from './geography-coverage.mjs';
-import {geographyCatalog} from './geography-catalog.mjs?v=product-ready-20261106';
+import {publicReleaseDataset} from './public-data.mjs';
+const geographyCatalog=publicReleaseDataset.records;
 import {language} from './i18n.mjs?v=product-ready-20261106';
 const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
 export function setupCoverage(host){

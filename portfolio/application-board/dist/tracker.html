@@ -1,35 +1,131 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; connect-src 'self' https://cloud.umami.is https://gateway.umami.is; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>远境 TERRAFAR · 申请清单</title><link rel="stylesheet" href="style.css?v=product-ready-20261106"><script defer src="analytics.js?v=20261119-01"></script><script type="module" src="app.mjs?v=product-ready-20261106"></script><script type="module" src="tracker-language.mjs?v=tracker-copy-20261129b"></script><link rel="stylesheet" href="terrafar.css?v=connected-views-20261129"><link rel="icon" href="terrafar.svg"><style>html{background:#081521}</style></head><body class="tracker">
-<aside><a class="brand" href="./"><img src="terrafar.svg" width="36" height="36" alt=""> 远境 <small>TERRAFAR</small></a><div class="eyebrow">你的下一站</div><h2>少一点忙乱，<br>多一点从容。</h2><p>把感兴趣的岗位、材料与申请进度放在一起。</p><nav><a href="./" class="nav">← 发现岗位</a><button class="nav active" id="all-view">◫ &nbsp; 全部申请</button><button class="nav" id="due-view">◷ &nbsp; 两周内截止</button></nav><div class="side-bottom"><span class="dot"></span> 保存在当前浏览器<p>无需账号，暂不支持同步。<br>由你决定何时申请。</p><button id="privacy">数据与隐私</button></div></aside>
-<main><header><div><div class="eyebrow">我的申请</div><h1>让下一站，有条不紊。</h1><p>收藏机会，准备材料，按自己的节奏向前。</p></div><button id="add" class="primary">＋ 添加申请</button></header>
-<div class="notice">岗位和笔记保存在当前浏览器。可导出备份；Umami 仅统计匿名访问与操作，不上传笔记。</div>
-<section class="stats" aria-label="Workspace summary"><article><span>正在进行</span><strong id="active-count">0</strong></article><article><span>两周内截止</span><strong id="due-count">0</strong></article><article><span>待准备材料</span><strong id="material-count">0</strong></article><article><span>面试与录取</span><strong id="interview-count">0</strong></article></section>
-<section class="workspace"><div class="section-head"><div><h2>我的申请</h2><p id="result-count">从第一个感兴趣的岗位开始。</p></div><div class="tools"><button id="demo">明确虚构的示例</button><button id="export">导出备份</button><button id="csv">导出表格</button><button id="import">导入备份</button><input id="file" type="file" accept="application/json,.json" hidden></div></div>
-<div class="filters"><label class="search"><span class="sr">搜索</span><input id="query" placeholder="搜索岗位、机构或笔记…"></label><label><span class="sr">进度</span><select id="stage"><option value="all">全部进度</option></select></label><label><span class="sr">国家</span><select id="country"><option value="all">全部国家</option></select></label><span id="filter-mode"></span></div><div id="board" class="board"></div></section>
-<section id="subscription-preferences" aria-labelledby="subscription-heading">
-<h2 id="subscription-heading">机会订阅</h2>
-<p>添加一条或多条规则，预览公开数据里的匹配结果。</p>
-<p>仅在本机预览；邮件推送尚未启用。</p>
-<label>学校 <input name="institution" maxlength="150"></label>
-<label>国家或地区 <input name="country" maxlength="150"></label>
-<label>研究方向 <input name="direction" maxlength="150"></label>
-<label>订阅机会类型 <select name="type">
-<option value="">不限机会类型</option>
-<option value="masters-intake|masters-programme">硕士</option>
-<option value="phd|phd-intake|phd-project|phd-programme">博士</option>
-<option value="postdoc">博士后</option>
-<option value="faculty">教职</option>
-<option value="research|research-fellow|ra|predoc">科研岗位</option>
-</select></label>
-<button type="button" data-add>添加筛选规则</button>
-<ol></ol><button type="button" data-preview>预览匹配</button>
-<form data-subscribe method="post" hidden>
-<label>邮箱 <input name="email" type="email" autocomplete="email" maxlength="254" required disabled></label>
-<button type="submit" disabled>发送确认邮件</button>
-</form>
-<p role="status" aria-live="polite"></p>
-</section>
-<script type="module" src="tracker-subscriptions.mjs"></script>
-<footer>远境 · 探索更多可能。</footer><div id="status" role="status" aria-live="polite"></div></main>
-<dialog id="editor"><form id="form"><div class="dialog-head"><div><div class="eyebrow">申请详情</div><h2 id="editor-title">添加申请</h2></div><button type="button" id="cancel" aria-label="Close">×</button></div><input name="id" type="hidden"><div class="form-grid"><label>岗位名称<input name="title" required maxlength="180" placeholder="例如：地理学博士研究员"></label><label>机构<input name="institution" required maxlength="180"></label><label>国家<input name="country" maxlength="80"></label><label>岗位类别<select name="type"><option>硕士</option><option>PhD</option><option>博士后</option><option>教职</option><option>Doctoral researcher</option><option>RA</option><option>Predoc</option><option>Other</option></select></label><label>截止日期<input name="deadline" type="date"></label><label>进度<select name="stage"></select></label><label class="wide">官方岗位链接<input name="url" type="url" maxlength="1500" placeholder="https://…"></label><label class="check wide"><input name="verified" type="checkbox"> 我已自行核对来源；应用未替我验证。</label><label class="wide">所需材料（每行一项）<textarea name="materialLabels" rows="3" placeholder="CV&#10;Motivation letter&#10;Transcript"></textarea></label><label class="wide">我的笔记<textarea name="notes" rows="3" maxlength="6000" placeholder="请勿填写密码、证件号码或未公开论文内容。"></textarea></label></div><div class="dialog-actions"><span>这里仅记录进度。</span><button class="primary" type="submit">保存申请</button></div></form></dialog>
-<dialog id="details"><div class="dialog-head"><h2 id="detail-title"></h2><button id="close-details" aria-label="Close details">×</button></div><div id="detail-content"></div></dialog>
-</body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; connect-src 'self' https://cloud.umami.is https://gateway.umami.is; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>远境 TERRAFAR · 申请清单</title>
+<link rel="icon" href="terrafar.svg">
+<link rel="stylesheet" href="tracker-workspace.css?v=20261213">
+<script defer src="analytics.js?v=20261119-01"></script>
+<script type="module" src="app.mjs?v=20261213"></script>
+<script type="module" src="tracker-subscriptions.mjs?v=20261213"></script>
+</head>
+<body class="tracker">
+<a class="skip" href="#applications" data-en="Skip to applications">跳到申请记录</a>
+<header class="top">
+ <div class="container">
+  <a class="brand" href="./" aria-label="远境 TERRAFAR"><img src="terrafar.svg" width="36" height="36" alt=""><span>远境<small>TERRAFAR</small></span></a>
+  <nav><a href="./" data-en="Discover">发现岗位</a><a href="./tracker.html" aria-current="page" data-en="Applications">申请清单</a></nav>
+  <div class="side-bottom"><button id="privacy" data-en="Data &amp; privacy">数据与隐私</button><button id="language" lang="en">English</button></div>
+ </div>
+</header>
+<main class="container">
+ <noscript>请启用 JavaScript 以使用本地申请清单。 Enable JavaScript to use this workspace.</noscript>
+ <section class="intro">
+  <div><h1 data-en="My applications">我的申请</h1>
+  <p class="notice"><span class="dot"></span><span data-en="Saved in this browser only. Export a backup before switching devices.">仅保存在当前浏览器，换设备前请导出备份。</span></p></div>
+  <button id="add" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-en="Add application">添加申请</span></button>
+ </section>
+ <p id="warning" role="alert" hidden></p>
+ <div id="demo-panel" hidden><strong data-en="Fictional examples · Changes are discarded when you exit.">虚构示例 · 退出后不保留修改。</strong><button id="exit-demo" data-en="Exit preview">退出示例</button></div>
+ <section class="stats" aria-label="申请概览" data-aria-en="Application overview">
+  <button data-view="active" aria-pressed="false">
+   <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M8 6V3h8v3M3 11c5 3 13 3 18 0M12 12v3"/></svg>
+   <span data-en="Active">正在进行</span><strong id="active-count">0</strong>
+  </button>
+  <button data-view="due" id="due-view" aria-pressed="false">
+   <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18M8 15h3"/></svg>
+   <span data-en="Due in 14 days">两周内截止</span><strong id="due-count">0</strong>
+  </button>
+  <button data-view="materials" aria-pressed="false">
+   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M9 15l2 2 4-5"/></svg>
+   <span data-en="Pending materials">待准备材料</span><strong id="material-count">0</strong>
+  </button>
+  <button data-view="interviews" aria-pressed="false">
+   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 18l-5 3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3zM8 10l3 3 5-5"/></svg>
+   <span data-en="Interviews &amp; offers">面试与录取</span><strong id="interview-count">0</strong>
+  </button>
+ </section>
+ <section class="workspace" id="applications" aria-labelledby="list-title" tabindex="-1">
+  <div class="section-head">
+   <div><h2 id="list-title" data-en="All applications">全部申请</h2><span id="result-count" role="status"></span></div>
+   <button id="all-view" data-en="Clear filters">清除筛选</button>
+  </div>
+  <div class="filters">
+   <label class="search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span class="sr" data-en="Search">搜索</span><input id="query" type="search" placeholder="搜索岗位、机构或笔记" data-placeholder-en="Search role, institution or notes"></label>
+   <label><span class="sr" data-en="Stage">进度</span><select id="stage"><option value="all" data-en="All stages">全部进度</option></select></label>
+   <label><span class="sr" data-en="Country or region">国家或地区</span><select id="country"><option value="all" data-en="All countries">全部国家</option></select></label>
+   <label><span class="sr" data-en="Sort">排序</span><select id="order">
+    <option value="upcoming" data-en="Upcoming deadlines">临近截止优先</option>
+    <option value="latest" data-en="Recently updated">最近更新优先</option>
+    <option value="pending" data-en="Most items pending">待准备材料最多</option>
+    <option value="past" data-en="Past dates first">已过期优先</option>
+   </select></label>
+  </div>
+  <div id="board" class="board"></div>
+  <p class="fine" data-en="Stages are entered manually. Dates use Beijing time. Check the official local deadline before submitting.">进度由你手动记录。倒计时按北京时间计算，提交前请核对官网当地截止时间。</p>
+ </section>
+ <details class="settings" id="backup-tools">
+  <summary data-en="Backups &amp; spreadsheet export">备份与导出</summary>
+  <p data-en="JSON retains materials and history. CSV is a summary only. Both include your notes and are unencrypted.">JSON 备份包含材料和操作记录，CSV 仅用于查看主要字段。两者均包含笔记，请妥善保管未加密的文件。</p>
+  <div class="tools"><button id="export" data-en="Export backup">导出备份</button><button id="csv" data-en="Export CSV">导出表格</button><button id="import" data-en="Import backup">导入备份</button><input id="file" type="file" accept="application/json,.json" hidden></div>
+ </details>
+ <details class="settings">
+  <summary id="subscription-heading" data-en="Preview subscription rules">机会订阅预览</summary>
+  <section id="subscription-preferences" aria-labelledby="subscription-heading">
+   <p data-en="Preview exact field matches in the verified open catalog. Rules are temporary. Email delivery is not enabled.">在已核验开放的机会中按字段精确匹配。规则仅在本页临时预览，邮件推送尚未启用。</p>
+   <div class="rule-fields">
+    <label><span data-en="University">学校</span><input name="institution" maxlength="150"></label>
+    <label><span data-en="Country or region">国家或地区</span><input name="country" maxlength="150"></label>
+    <label><span data-en="Research topic">研究方向</span><input name="direction" maxlength="150"></label>
+    <label><span data-en="Opportunity type">订阅机会类型</span><select name="type">
+     <option value="" data-en="Any opportunity type">不限机会类型</option>
+     <option value="masters-intake|masters-programme" data-en="Master’s">硕士</option>
+     <option value="phd|phd-intake|phd-project|phd-programme" data-en="PhD">博士</option>
+     <option value="postdoc" data-en="Postdoc">博士后</option>
+     <option value="faculty" data-en="Faculty">教职</option>
+     <option value="research|research-fellow|ra|predoc" data-en="Research roles">科研岗位</option>
+    </select></label>
+   </div>
+   <ol></ol>
+   <div class="tools"><button type="button" data-add data-en="Add filter rule">添加筛选规则</button><button type="button" data-preview data-en="Preview matches">预览匹配</button></div>
+   <form data-subscribe method="post" hidden>
+    <label><span data-en="Email">邮箱</span><input name="email" type="email" autocomplete="email" maxlength="254" required disabled></label>
+    <button type="submit" disabled data-en="Send confirmation email">发送确认邮件</button>
+   </form>
+   <p role="status" aria-live="polite"></p>
+  </section>
+ </details>
+ <footer><span data-en="Umami counts anonymous visits and actions. Application details, notes and search terms remain private.">Umami 仅统计匿名访问和操作，不上传申请详情、笔记或搜索词。</span><a href="./" data-en="Back to Discover">返回发现岗位</a></footer>
+ <div id="status" role="status" aria-live="polite" hidden></div>
+</main>
+<dialog id="editor" aria-labelledby="editor-title">
+ <form id="form">
+  <div class="dialog-head"><h2 id="editor-title" data-en="Add application">添加申请</h2><button type="button" id="cancel" aria-label="关闭" data-aria-en="Close">×</button></div>
+  <input name="id" type="hidden">
+  <div class="form-grid">
+   <label><span data-en="Role title *">岗位名称 *</span><input name="title" required maxlength="180" placeholder="例如：地理学博士研究员" data-placeholder-en="e.g. Doctoral researcher in geography" autofocus></label>
+   <label><span data-en="Institution *">机构 *</span><input name="institution" required maxlength="180"></label>
+   <label><span data-en="Country or region">国家或地区</span><input name="country" maxlength="80"></label>
+   <label><span data-en="Role type">岗位类别</span><select name="type">
+    <option value="硕士" data-en="Master’s">硕士</option><option value="PhD" data-en="PhD">博士</option><option value="博士后" data-en="Postdoc">博士后</option><option value="教职" data-en="Faculty">教职</option>
+    <option value="Doctoral researcher" data-en="Doctoral researcher">博士研究员</option><option value="RA" data-en="Research assistant">科研助理</option><option value="Predoc" data-en="Pre-doctoral role">预博士岗位</option><option value="Other" data-en="Other">其他</option>
+   </select></label>
+   <label><span data-en="Deadline">截止日期</span><input name="deadline" type="date"></label>
+   <label><span data-en="Stage">进度</span><select name="stage"></select></label>
+   <label class="wide"><span data-en="Official source URL">官方岗位链接</span><input name="url" type="url" maxlength="1500" placeholder="https://…"></label>
+   <label class="check wide"><input name="verified" type="checkbox"><span data-en="I checked the official source myself.">我已自行核对官方来源。</span></label>
+   <label class="wide"><span data-en="Materials · one per line, up to 30">所需材料（每行一项，最多 30 项）</span><textarea name="materialLabels" rows="3" placeholder="简历&#10;动机信&#10;成绩单" data-placeholder-en="CV&#10;Motivation letter&#10;Transcript"></textarea></label>
+   <label class="wide"><span data-en="My notes">我的笔记</span><textarea name="notes" rows="3" maxlength="6000" placeholder="请勿填写密码、证件号码或未公开论文内容。" data-placeholder-en="Keep passwords, ID numbers and confidential material out of your notes."></textarea></label>
+  </div>
+  <p class="dialog-error" role="alert" hidden></p>
+  <div class="dialog-actions"><span data-en="Saving does not submit an application.">保存只记录进度，不会提交申请。</span><button class="primary" type="submit" data-en="Save application">保存申请</button></div>
+ </form>
+</dialog>
+<dialog id="details" aria-labelledby="detail-title">
+ <div class="dialog-head"><h2 id="detail-title"></h2><button id="close-details" aria-label="关闭详情" data-aria-en="Close details">×</button></div>
+ <p class="dialog-error" role="alert" hidden></p><div id="detail-content"></div>
+</dialog>
+</body>
+</html>

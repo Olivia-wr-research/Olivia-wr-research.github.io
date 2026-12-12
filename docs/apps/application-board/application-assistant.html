@@ -4,32 +4,77 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
+  <meta name="description" content="在浏览器中对照岗位公告和个人经历，整理申请条件、材料与待核实项。">
   <title>申请准备助手 · 远境 TERRAFAR</title>
-  <link rel="stylesheet" href="./application-assistant.css">
-  <script type="module" src="./application-assistant.mjs?v=20261206-local-model"></script>
+  <link rel="icon" type="image/svg+xml" href="./terrafar.svg">
+  <link rel="stylesheet" href="./application-assistant.css?v=20261213">
+  <script type="module" src="./application-assistant.mjs?v=20261213"></script>
 </head>
 <body>
+  <header>
+    <nav>
+      <a class="brand" href="./"><img src="./terrafar.svg" width="36" height="36" alt=""><span>远境<small>TERRAFAR</small></span></a>
+      <a class="back" href="./" id="back">返回远境</a>
+    </nav>
+  </header>
   <main>
-    <a id="back" href="./">返回远境</a>
-    <h1 id="title">申请准备助手</h1>
-    <p id="privacy">简历和分析在当前浏览器中处理。AI 模式首次使用需要下载模型。</p>
-    <p><a id="source" target="_blank" rel="noopener noreferrer" hidden>查看官方来源</a></p>
-    <p id="snapshot-note" hidden>以下是目录摘录。可以粘贴官方公告全文补充最新条件。</p>
-    <form id="form">
-      <div class="inputs">
-        <label><span id="job-label">岗位公告</span><textarea id="job" required minlength="30" maxlength="22000" rows="9"></textarea></label>
-        <label><span id="cv-label">简历文字或研究方向</span><textarea id="cv" required minlength="15" maxlength="16000" rows="9"></textarea></label>
+    <div class="intro">
+      <div>
+        <h1 id="title">申请准备助手</h1>
+        <p id="purpose">对照公告与个人经历，找出需要补充的证据，整理申请材料。</p>
       </div>
-      <label class="file"><span id="file-label">或读取本机 PDF / TXT</span><input id="file" type="file" accept=".pdf,.txt,application/pdf,text/plain"></label>
-      <div class="buttons">
-        <button id="rules" type="submit">整理条件</button>
-        <button id="ai" type="submit">运行浏览器 AI</button>
-        <button id="demo" type="button">载入测试样例</button>
-        <button id="clear" type="button">清空简历和结果</button>
-      </div>
+      <button id="demo" type="button" disabled>载入虚构样例</button>
+    </div>
+    <div class="context">
+      <span id="snapshot-note" hidden>已带入目录摘录。请核对最新公告，必要时粘贴全文。</span>
+      <a id="source" target="_blank" rel="noopener noreferrer" hidden>查看官方来源 ↗</a>
+    </div>
+    <form id="form" autocomplete="off">
+      <fieldset id="input-fields" disabled>
+        <legend class="sr">TERRAFAR</legend>
+        <div class="inputs">
+          <div>
+            <label for="job">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h5"/></svg>
+              <span id="job-label">岗位公告</span>
+            </label>
+            <textarea id="job" required minlength="30" maxlength="22000" aria-describedby="job-hint job-count" rows="9" spellcheck="false"></textarea>
+            <div class="hint"><span id="job-hint">至少 30 个字符</span><span id="job-count"></span></div>
+          </div>
+          <div>
+            <label for="cv">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0Z"/></svg>
+              <span id="cv-label">简历文字或研究方向</span>
+            </label>
+            <textarea id="cv" required minlength="15" maxlength="16000" aria-describedby="cv-hint cv-count" rows="9" spellcheck="false"></textarea>
+            <div class="hint"><span id="cv-hint">至少 15 个字符</span><span id="cv-count"></span></div>
+            <div class="upload">
+              <label class="file">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16v4h14v-4M12 16V4M7 9l5-5 5 5"/></svg>
+                <span id="file-label">读取 PDF / TXT</span>
+                <input id="file" type="file" accept=".pdf,.txt,application/pdf,text/plain" aria-describedby="file-hint">
+              </label>
+              <span id="file-hint">限 5 MB，文字版 PDF 最多 20 页</span>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <div class="buttons">
+            <button id="rules" type="submit">整理条件</button>
+            <button id="ai" type="submit">运行浏览器 AI</button>
+            <button id="stop" type="button" hidden>停止分析</button>
+            <button id="clear" type="button">清空简历和结果</button>
+          </div>
+          <div class="privacy">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5zM9 12l2 2 4-5"/></svg>
+            <span id="privacy">简历和分析留在当前浏览器。首次使用 AI 需联网下载模型。</span>
+          </div>
+        </div>
+      </fieldset>
     </form>
-    <p id="message" role="status" aria-live="polite"></p>
-    <section id="result"></section>
+    <p id="message" role="status" aria-live="polite" tabindex="-1">正在加载助手… / Loading assistant…</p>
+    <noscript>请启用 JavaScript 后重新加载本页。 / Please enable JavaScript and reload.</noscript>
+    <section id="result" aria-label="分析结果"></section>
   </main>
 </body>
 </html>
