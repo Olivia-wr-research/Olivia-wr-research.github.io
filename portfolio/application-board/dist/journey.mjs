@@ -24,7 +24,7 @@ export function setupJourney({getJobs,getOfficialJobs,applyProfile,showJob,match
  file.onchange=async()=>{const f=file.files[0];if(!f)return;const serial=++readSerial;status.textContent='正在本机读取…';try{const text=await cvFileText(f);if(serial!==readSerial||!dialog.open)return;raw.value=text;extract();}catch(e){if(serial===readSerial&&dialog.open)status.textContent=e.message;}finally{if(serial===readSerial)file.value='';}};
  dialog.addEventListener('close',()=>{readSerial++;raw.value='';file.value='';custom.value='';evidence.replaceChildren();for(const label of dialog.querySelectorAll('.suggested'))label.classList.remove('suggested');for(const c of dialog.querySelectorAll('input[data-kind]')){c.checked=false;c.closest('label').hidden=false;}status.textContent='原文已从当前表单清空。仅经你确认的概括标签会写入本地匹配档案。';});
  function guide(withCV=false){if(!CV_MATCH_ENABLED)return;dialog.showModal();if(withCV)file.focus();}
- $('#guide-start')?.addEventListener('click',()=>guide());$('#cv-start')?.addEventListener('click',()=>guide(true));$('#profile-guide').onclick=()=>{$('#profile-dialog').close();guide();};
+ $('#cv-start')?.addEventListener('click',()=>guide(true));$('#profile-guide').onclick=()=>{$('#profile-dialog').close();guide();};
  function groups(){
   view('groups','研究组与研究单位','认识研究团队，找到让你好奇的问题。');
   const searchLabel=node('label','搜索名称、大学或主题'),search=node('input');search.type='search';search.placeholder='例如：治理、传播、UvA';searchLabel.append(search);extra.append(searchLabel);const list=node('div',undefined,'unit-grid');extra.append(list);

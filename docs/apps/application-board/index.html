@@ -59,6 +59,7 @@
     <button id="filter-done" class="primary"></button>
    </aside>
    <details class="utility-drawer"><summary data-en="Data &amp; tools">数据与工具</summary><div class="utilities">
+    <button id="guide-start" data-en="Choose interests">设置研究兴趣</button>
     <button id="data-info" data-en="About these records">收录与核验说明</button>
     <button id="import-jobs" data-en="Import local JSON">导入本地岗位 JSON</button><input id="jobs-file" type="file" accept=".json,application/json" hidden>
     <button id="export-jobs" data-en="Export catalogue JSON">导出目录 JSON</button>
@@ -82,7 +83,7 @@
    </div>
    <div class="active-filters"></div>
    <section id="current-direction" hidden></section>
-   <div class="result-context"><h2 id="results-title" tabindex="-1" role="status"></h2><p id="coverage-note"></p></div>
+   <div class="result-context"><h2 id="results-title" tabindex="-1" aria-live="polite" aria-atomic="true"></h2><p id="coverage-note"></p></div>
    <p id="results-note" hidden></p>
    <div class="geo-table-wrap" tabindex="0" hidden></div>
    <div id="list" aria-label="岗位搜索结果"></div>

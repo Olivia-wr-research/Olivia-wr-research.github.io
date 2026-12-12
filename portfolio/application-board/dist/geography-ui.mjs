@@ -1,3 +1,4 @@
+import './community-entry.mjs?v=feishu-20261018';
 import {setupCoverage} from './geography-coverage-ui.mjs?v=20261213';
 import {matchesGeo} from './geography-filters.mjs?v=20261213';
 import {setupCommunity} from './geography-community.mjs?v=product-ready-20261106';

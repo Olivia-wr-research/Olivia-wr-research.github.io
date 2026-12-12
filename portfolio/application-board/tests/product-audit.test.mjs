@@ -5,8 +5,12 @@ import {field} from '../dist/i18n.mjs';
 import {applicationEntryLabel,opportunityStatusLabel,opportunityState} from '../dist/opportunity.mjs';
 const read=n=>readFileSync(new URL('../dist/'+n,import.meta.url),'utf8');
 const records=JSON.parse(read('public-dataset.json')).records;
-test('final ocean styles block initial rendering before application modules',()=>{
- const html=read('index.html');assert(html.indexOf('geography-ui.css')<html.indexOf('src="bootstrap'));assert(html.indexOf('terrafar.css')<html.indexOf('src="bootstrap'));assert(html.includes('html{background:#081521}'));
+test('atlas styles block initial rendering before application modules',()=>{
+ const html=read('index.html');
+ const style=html.indexOf('rel="stylesheet" href="atlas.css?v=');
+ assert(style>=0 && style<html.indexOf('src="bootstrap'));
+ assert.match(read('atlas.css'),/html:not\(\[data-terrafar-boot="ready"\]\) body>:not\(#boot-status\)\{visibility:hidden/);
+ assert.match(read('atlas.css'),/background:#f5f7fa/);
 });
 test('all public titles and institutions have explicit Chinese presentation without changing originals',()=>{
  for(const job of records){const before=JSON.stringify(job);assert.match(field(job,'title'),/[\u4e00-\u9fff]/,job.id);assert.match(field(job,'institution'),/[\u4e00-\u9fff]/,job.id);assert.equal(JSON.stringify(job),before);}
@@ -27,7 +31,9 @@ test('untranslated requirements link readers to the original in Chinese',()=>{
  assert.equal(field({id:'unknown',requirements:'An advanced degree is required'},'requirements'),'中文整理待补，请查官方原文。');
 });
 test('tracker initial markup is Chinese and remains visible when scripts fail',()=>{
- const html=read('tracker.html');assert.match(html,/<html lang="zh-CN"/);assert.match(html,/让下一站，有条不紊/);assert(!html.includes('visibility:hidden'));assert.match(html,/terrafar.css\?v=[^" ]+/);
+ const html=read('tracker.html');assert.match(html,/<html lang="zh-CN"/);assert.match(html,/<h1[^>]*>我的申请<\/h1>/);
+ assert(!html.includes('visibility:hidden'));assert.match(html,/tracker-workspace\.css\?v=[^" ]+/);
+ assert.match(html,/<noscript>请启用 JavaScript/);assert.match(html,/仅保存在当前浏览器/);
 });
 test('salary units retain per-credit and nine-month boundaries',()=>{
  assert.match(field(records.find(j=>j.id==='geo-tcand-5174d20615e6d71eceb73678'),'salary'),/每 DCE 学分/);

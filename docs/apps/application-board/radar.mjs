@@ -200,7 +200,7 @@ function show(j){window.terrafarAnalytics?.track('terrafar_job_detail_open');nav
 function openProfile(){const f=$('#profile-form').elements;for(const k of ['topics','methods','degree','english'])f[k].value=p[k];f.countries.value=p.countries.join(', ');$('#profile-dialog').showModal();}
 $('#profile-close').onclick=()=>$('#profile-dialog').close();$('#profile-form').onsubmit=e=>{e.preventDefault();if(blocked)return toast('需要先恢复本地数据');try{const f=e.currentTarget.elements,next=profile({topics:f.topics.value,methods:f.methods.value,degree:f.degree.value,english:f.english.value,countries:terms(f.countries.value)});localStorage.setItem(PROFILE_KEY,JSON.stringify(next));p=next;window.terrafarAnalytics?.track('terrafar_profile_saved');$('#profile-dialog').close();$('#sort').value='match';render();toast('档案只保存在本浏览器；未上传。');}catch(err){toast('未保存：'+err.message);}};
 $('#clear-profile').onclick=()=>{if(!confirm('清空本浏览器的匹配档案？不会删除申请清单。'))return;try{localStorage.removeItem(PROFILE_KEY);p=profile({});$('#sort').value='default';$('#profile-dialog').close();render();}catch{toast('无法清空浏览器存储');}};
-$('#import-jobs').onclick=()=>$('#jobs-file').click();$('#jobs-file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(blocked||file.size>1500000)throw Error('无法导入：存储异常或文件超过 1.5 MB');const rows=checkJobs(JSON.parse(await file.text()));if(!confirm('将用导入快照替换当前浏览岗位列表。匹配档案与申请清单不受影响；请先导出原快照。继续？'))return;localStorage.setItem(JOBS_KEY,JSON.stringify(rows));jobs=rows;reset();}catch(err){toast(err.message);}finally{e.target.value='';}};
+$('#import-jobs').onclick=()=>$('#jobs-file').click();$('#jobs-file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(blocked||file.size>1500000)throw Error('无法导入：存储异常或文件超过 1.5 MB');const rows=checkJobs(JSON.parse(await file.text()));if(!confirm('将用导入快照替换当前浏览岗位列表。匹配档案与申请清单不受影响；请先导出原快照。继续？'))return;localStorage.setItem(JOBS_KEY,JSON.stringify(rows));jobs=rows;location.reload();}catch(err){toast(err.message);}finally{e.target.value='';}};
 $('#export-jobs').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(jobs.map(j=>({...j,statusLabel:opportunityStatusLabel(j,'zh'),statusLabelEn:opportunityStatusLabel(j,'en')})),null,2)],{type:'application/json'})),a=el('a');a.href=u;a.download='nextposition-positions.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 function change(resetLimit=true){if(resetLimit)visibleLimit=20;render();}
 function reset(defaultView=false){
@@ -212,6 +212,7 @@ function switchList(savedView){
 }
 setupShell();setupCollectionSort($('#sort'));
 $('#profile-open').onclick=openProfile;
+$('#guide-start').onclick=openProfile;
 $('#sort').onchange=()=>change();
 $('#search').oninput=e=>{if(!e.isComposing)change();};
 $('#search').oncompositionend=()=>change();
