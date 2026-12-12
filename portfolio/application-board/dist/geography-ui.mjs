@@ -1,9 +1,9 @@
 import './community-entry.mjs?v=20261213';
 import {setupCoverage} from './geography-coverage-ui.mjs?v=20261213eu';
-import {matchesGeo} from './geography-filters.mjs?v=20261213eu';
+import {matchesGeo} from './geography-filters.mjs?v=20261213qa';
 import {setupCommunity} from './geography-community.mjs?v=product-ready-20261106';
 import {fieldForLanguage,field,language,t} from './i18n.mjs?v=product-ready-20261106';
-import {publicOpportunityLabel as opportunityStatusLabel,applicationTimingLabel,effectiveDeadline} from './opportunity.mjs?v=public-copy-20261107';
+import {applicationTimingLabel,effectiveDeadline} from './opportunity.mjs?v=20261213qa';
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 export function typeLabel(type,lang='zh'){
  const labels={'masters-intake':['硕士当期招生','Master’s intake'],'phd-programme':['博士学位项目','Doctoral programme'],'masters-programme':['硕士学位项目','Master’s programme'],'phd-intake':['博士当期招生','Doctoral intake'],'phd-project':['博士研究项目','Doctoral project'],phd:['博士机会','Doctoral opportunity'],PhD:['博士机会','Doctoral opportunity'],postdoc:['博士后','Postdoctoral role'],faculty:['教职','Faculty position'],research:['研究岗位','Research role'],'research-fellow':['研究员','Research fellow'],learning:['学习资源','Learning resource']};
@@ -19,16 +19,16 @@ export function tableTopics(topics,lang=language){
 export function sheetRow(j,i,lang='zh'){
  const unknown=lang==='en'?'Not stated':'未说明',f=k=>value(j,k,lang)||unknown;
  const route=value(j,'applicationProcess',lang)||value(j,'applicationSteps',lang);
- return [i+1,j.checkedAt||'',f('country'),f('institution'),f('title'),typeLabel(j.type,lang),f('duration'),f('summary'),[...new Set([...(j.topics||[]),...(j.methods||[])])].join('; '),effectiveDeadline(j)||unknown,j.url,f('funding'),f('requirements'),f('language'),opportunityStatusLabel(j,lang),j.fundingDeadline||unknown,Array.isArray(route)?route.join(' → '):route||unknown,j.opensAt||unknown,j.referenceDeadline||unknown,j.startDate||unknown,f('materials'),value(j,'deadlineNote',lang)||unknown,j.mainRoundDeadline||unknown,j.clearingDeadline||unknown,j.applicationUrl||j.url];
+ return [i+1,j.checkedAt||'',f('country'),f('institution'),f('title'),typeLabel(j.type,lang),f('duration'),f('summary'),[...new Set([...(j.topics||[]),...(j.methods||[])])].join('; '),effectiveDeadline(j)||unknown,j.url,f('funding'),f('requirements'),f('language'),availabilityLabel(j,lang),j.fundingDeadline||unknown,Array.isArray(route)?route.join(' → '):route||unknown,j.opensAt||unknown,j.referenceDeadline||unknown,j.startDate||unknown,f('materials'),value(j,'deadlineNote',lang)||unknown,j.mainRoundDeadline||unknown,j.clearingDeadline||unknown,j.applicationUrl||j.url];
 }
 export function applicationNotes(j,lang='zh'){
  const items=[['checkedAt','信息核对日期','Last checked'],['deadline','申请截止','Application deadline'],['deadlineNote','截止说明','Deadline notes'],['mainRoundDeadline','主轮截止','Main-round deadline'],['clearingDeadline','补录截止','Clearing deadline'],['applicationUrl','申请入口','Admissions link'],['fundingDeadline','资助截止','Funding deadline'],['opensAt','申请开放','Applications open'],['referenceDeadline','推荐信截止','References deadline'],['applicationProcess','申请路径','Application route'],['applicationSteps','申请步骤','Application steps'],['materials','官方材料说明','Documents stated by source'],['language','语言要求','Language requirements'],['requirements','申请要求','Requirements'],['caution','申请前核对','Before applying']];
  return items.flatMap(([k,zh,en])=>{const v=k==='deadline'?effectiveDeadline(j):value(j,k,lang);return v?[(lang==='en'?en:zh)+': '+(Array.isArray(v)?v.join(' → '):v)]:[];}).join('\n').slice(0,6000);
 }
 export function toTSV(rows,lang='zh'){const clean=v=>{const s=String(v??'').replace(/[\t\r\n]+/g,' ');return /^[=+@-]/.test(s)?"'"+s:s;};return '\ufeff'+[lang==='en'?sheetHeadersEn:sheetHeaders,...rows.map((j,i)=>sheetRow(j,i,lang))].map(row=>row.map(clean).join('\t')).join('\r\n');}
-import {$,tr,availability,checkCaption,saveControl} from './atlas.mjs?v=20261213eu';
+import {$,tr,availability,availabilityLabel,checkCaption,saveControl} from './atlas.mjs?v=20261213qa';
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
-import {opportunityState} from './opportunity.mjs?v=zh-visibility-20261201';
+import {opportunityState} from './opportunity.mjs?v=20261213qa';
 export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachComparison}){
  const cards=$('#cards'),tableButton=$('#table'),download=$('#download'),sourcesButton=$('#sources-tab');
  const tableWrap=$('.geo-table-wrap'),list=$('#list'),active=$('.active-filters');
@@ -62,7 +62,7 @@ export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachC
   sourceDialog.replaceChildren(head,panel);
   sourceDialog.showModal();
   try{
-   const directory=await import('./source-directory.mjs?v=20261213');
+   const directory=await import('./source-directory.mjs?v=20261213qa');
    if(panel.isConnected&&sourceDialog.open)await directory.showSources(sourceDialog,panel,scope);
   }catch{
    if(!panel.isConnected||!sourceDialog.open)return;

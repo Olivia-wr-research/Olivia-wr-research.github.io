@@ -549,3 +549,34 @@ dd{white-space:pre-line;color:var(--text)}
 @media(max-width:360px){.focus-tools{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px}}
 @media print{.focus-tools{display:none}}
 
+
+/* Keep identical fields on the same row, including on narrow touch screens. */
+.compare-dialog{width:min(1110px,96vw);padding:0;overflow:hidden}
+.compare-dialog[open]{display:flex;flex-direction:column}
+.compare-dialog .dialog-header{position:static;padding:17px 23px 0;margin:0}
+.compare-dialog .compare-lead{margin:5px 23px 16px;font-size:.87rem}
+.compare-scroll{overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;border-top:1px solid var(--line)}
+.compare-scroll:focus-visible{outline-offset:-3px}
+.compare-scroll table{table-layout:fixed;font-size:.93rem}
+.compare-scroll table[data-columns="3"]{min-width:825px}
+.compare-scroll th,.compare-scroll td{padding:14px 20px;line-height:1.65;border-inline-end:1px solid var(--line)}
+.compare-scroll th{background:var(--soft);color:var(--text)}
+.compare-scroll tr>:first-child{width:132px;position:sticky;left:0;z-index:1}
+.compare-scroll thead th{position:sticky;top:0;z-index:2;background:var(--wash)}
+.compare-scroll thead th:first-child{z-index:3}
+.compare-title{display:block;width:100%;text-align:left;font-size:1rem;color:var(--brand);font-weight:650;line-height:1.45;overflow-wrap:anywhere}
+.compare-title:hover,.compare-links a:hover{text-decoration:underline}
+.compare-remove{font-size:.81rem;font-weight:500;color:var(--muted);padding:5px 0}
+.compare-links{display:flex;flex-wrap:wrap;gap:10px 20px}
+.opportunity-facts-row span.funding-tag{background:var(--mint);color:var(--teal)}
+@media(max-width:700px){
+ .compare-dialog .dialog-header{padding:10px 13px 0}
+ .compare-dialog .compare-lead{font-size:.81rem;margin:3px 13px 10px}
+ .compare-scroll{scrollbar-gutter:auto}
+ .compare-scroll table[data-columns="3"]{min-width:150%}
+ .compare-scroll th,.compare-scroll td{font-size:.84rem;padding:10px 9px}
+ .compare-scroll tr>:first-child{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0;white-space:nowrap}
+ .compare-scroll td:before{content:attr(data-caption);display:block;font-size:.78rem;font-weight:600;margin-bottom:4px;color:var(--muted)}
+ .compare-scroll .compare-title{font-size:.88rem}
+ .compare-remove{min-height:32px;padding:3px 0}
+}

@@ -1,4 +1,4 @@
-import {axes,evidence,baseline,forModel,validate,coverage} from './application-assistant-core.mjs';
+import {axes,evidence,baseline,forModel,validate,coverage} from './application-assistant-core.mjs?v=20261213qa';
 
 const $ = id=>document.getElementById(id);
 const english = new URLSearchParams(location.search).get('lang')==='en';
