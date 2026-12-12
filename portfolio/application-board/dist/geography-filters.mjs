@@ -1,7 +1,8 @@
+import {gisTerm} from './matching.mjs?v=20261213qa';
 import {noticeCategory} from './reviewed-catalogue.mjs';
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {opportunityCategory} from './opportunity-category.mjs';
-import {fundingKind,opportunityState,opportunityDeadlineInfo,isConcreteOpportunity} from './opportunity.mjs?v=public-copy-20261107';
+import {opportunityState,opportunityDeadlineInfo,isConcreteOpportunity} from './opportunity.mjs?v=20261213qa';
 export function trackOf(j){return ['programme','intake','study'].includes(opportunityCategory(j))?'study':'work';}
 export function levelOf(j){
  if(j.degreeType==='masters'||/^masters?[-_]/i.test(j.type||''))return 'masters';
@@ -22,7 +23,7 @@ export function regionOf(j){
 export function disciplineOf(j){
  const s=[j.field,j.fieldEn,...j.topics||[]].join(' ');
  const tags=[];
- if(/GIS|spatial data|geospatial|GeoAI|地理信息|空间数据|遥感|remote sensing|earth observation|地球观测/i.test(s))tags.push('gis');
+ if(gisTerm.test(s)||(j.methods||[]).some(v=>gisTerm.test(v))||/spatial data|geospatial|GeoAI|地理信息|空间数据|遥感|remote sensing|earth observation|地球观测/i.test(s))tags.push('gis');
  if(/human|urban|social|economic|politic|mobility|人文|城市|社会|经济|政治|规划|移民|人口|创新|旅游|交通|住房|治理|区域|迁移|劳工|民族志|政策/i.test(s))tags.push('human');
  if(/physical|climate|environment|hydro|glaci|自然|气候|环境|水文|冰川|地球系统|生态|气象|降水|洪水|海洋|可持续|森林|碳储|农业|能源/i.test(s))tags.push('physical');
  return tags.length?tags:['general'];

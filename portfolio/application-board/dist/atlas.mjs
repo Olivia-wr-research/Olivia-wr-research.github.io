@@ -1,8 +1,8 @@
 import {noticeCategory} from './reviewed-catalogue.mjs';
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
-import {canonicalTerm,searchAliases} from './matching.mjs?v=20261213';
-import {opportunityState,effectiveDeadline,sourceName,applicationTimingLabel,opportunityStatusLabel} from './opportunity.mjs?v=zh-visibility-20261201';
-import {language,field,fieldForLanguage} from './i18n.mjs?v=product-ready-20261106';
+export {searchText,queryFor} from './search-query.mjs?v=20261213qa';
+import {opportunityState,effectiveDeadline,applicationTimingLabel,opportunityStatusLabel} from './opportunity.mjs?v=20261213qa';
+import {language,field} from './i18n.mjs?v=product-ready-20261106';
 
 export const tr=(zh,en)=>language==='en'?en:zh;
 export const $=s=>document.querySelector(s);
@@ -38,24 +38,6 @@ export function icon(name){
  p.setAttribute('d',paths[name]);svg.append(p);return svg;
 }
 export const namedPlace=x=>x&&!/^(未核实|未知|待核实|unknown|unverified|not verified|not stated)$/i.test(x.trim());
-const fold=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
-const indices=new WeakMap();
-export function searchText(j){
- if(indices.has(j))return indices.get(j);
- const parts=['title','institution','summary','country','city','field','researchTasks','department','supervisor'].flatMap(k=>[j[k],j[k+'En'],fieldForLanguage(j,k,'zh'),fieldForLanguage(j,k,'en')]);
- const s=fold([...parts,j.short,j.type,sourceName(j),...j.topics||[],...j.methods||[],...j.analysisKeywords||[]].join(' '));
- indices.set(j,s);return s;
-}
-export function queryFor(input){
- const q=fold(input);if(!q)return ()=>true;
- const synonyms=word=>[...new Set([word,canonicalTerm(word),...searchAliases(word)])].map(fold);
- const phrase=synonyms(q),split=q.split(/[\s,，、;；]+/).filter(Boolean).map(synonyms);
- const contains=(s,v)=>v.length<=2&&/^[a-z]+$/.test(v)?new RegExp('\\b'+v+'\\b').test(s):s.includes(v);
- return job=>{
-  const s=searchText(job);
-  return phrase.some(v=>contains(s,v))||(split.length>1&&split.every(group=>group.some(v=>contains(s,v))));
- };
-}
 // The listing can predate the last check of the application portal. Use only
 // evidence that independently qualifies under the same public status rules.
 export function verifiedOn(job,today=calendarDate()){
@@ -77,21 +59,22 @@ export function checkCaption(job,today){
  if(job.review?.date)return tr('公告核对 ','Notice checked ')+job.review.date;
  return job.checkedAt?tr('资料核对 ','Listing checked ')+job.checkedAt:'';
 }
-export function availability(j,today){
- const s=opportunityState(j,today);
- const tags={
-  open:tr('近期核实在招','Verified open'),programme:tr('常设项目','Programme'),
-  conflict:tr('信息有冲突','Conflicting information'),closed:tr('已关闭','Closed'),
-  past:tr('已截止','Deadline passed'),not_yet_open:tr('尚未开放','Not yet open'),
-  unknown:tr('受理待核实','Check availability')
+// One label for the card, detail view, side-by-side comparison and exports.
+export function availabilityLabel(j,lang='zh',today=calendarDate()){
+ const labels={
+  open:['近期核实在招','Verified open'],programme:['常设项目','Programme'],
+  conflict:['信息有冲突','Conflicting information'],closed:['申请已结束','Applications closed'],
+  past:['截止日期已过','Deadline passed'],not_yet_open:['尚未开放','Not yet open'],
+  unknown:['受理待核实','Check availability'],
+  notice:['公告已查 · 受理待确认','Notice reviewed · check portal'],
+  uncertain:['受理信息不足','Insufficient evidence'],
+  redirect:['原帖已跳转','Original link redirects'],
+  changed:['公告需复查','Recheck notice']
  };
- const kind=noticeCategory(j,today);
- const badge=el('span',({
-  notice:tr('公告已查 · 受理待确认','Notice reviewed · check portal'),
-  uncertain:tr('受理信息不足','Insufficient evidence'),
-  redirect:tr('原帖已跳转','Original link redirects'),
-  changed:tr('公告需复查','Recheck notice')
- })[kind]||tags[s.state],'status-tag '+kind);
+ return (labels[noticeCategory(j,today)]||labels.unknown)[lang==='en'?1:0];
+}
+export function availability(j,today){
+ const badge=el('span',availabilityLabel(j,language,today),'status-tag '+noticeCategory(j,today));
  badge.title=opportunityStatusLabel(j,language,today);
  return badge;
 }
@@ -152,7 +135,7 @@ export function setupShell(){
    n.textContent=tr(n.dataset.zh,n.dataset.en);
   }
   $('#assistant-link').href='application-assistant.html'+(language==='en'?'?lang=en':'');
-  $('#search').placeholder=tr('搜索项目、学校、研究方向或城市','Search programmes, institutions, topics or cities');
+  $('#search').placeholder=tr('试试“欧洲 岗位制博士”或学校、研究方向','Try “Europe PhD”, a school or a research topic');
  }
  labels();window.addEventListener('languagechange',labels);
 }

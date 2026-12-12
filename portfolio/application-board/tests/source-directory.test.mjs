@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {sourceChecks,sourceEntries,matchingSources,sourceLeads} from '../dist/source-directory.mjs';
 const today='2026-12-13';
 const rows={sources:[
@@ -47,4 +48,48 @@ test('Leads are date-bound, source-bound and separate from verified jobs',()=>{
  assert.equal(sourceLeads(report,links,'2026-12-14').length,0);
  assert.equal(sourceLeads(report,links,'2026-12-10').length,0);
  assert.equal(sourceLeads(null,links,today).length,0);
+});
+
+const read=file=>JSON.parse(readFileSync(new URL('../dist/'+file,import.meta.url),'utf8'));
+const index=read('source-index.json');
+
+test('Prior institutional records retain their source IDs with countries and role categories from the catalogue',()=>{
+ const catalogue=new Map(read('public-dataset.json').records.map(j=>[j.id,j]));
+ const matched=index.sources.filter(s=>s.layer==='registry'&&catalogue.has(s.id));
+ assert.equal(matched.length,122);
+ for(const s of matched){
+  const j=catalogue.get(s.id);
+  assert.equal(s.country,j.country,s.name);
+  assert.equal(s.kind,['faculty','research','research-fellow','postdoc'].includes(j.type)?'jobs':'projects',s.id);
+ }
+ const entries=sourceEntries(index);
+ assert.equal(matchingSources(entries,{country:'新加坡',q:'新加坡国立大学 博士后',kind:'jobs'})[0].id,'geo-nus-34273');
+ const wsl=entries.find(s=>s.id==='geo-wsl-1903');
+ const packet=read('europe-reviewed.json');
+ assert.ok(packet.reviews.some(r=>r.id===wsl.id&&r.result==='closed'&&r.url===wsl.url));
+ assert.equal(wsl.withdrawn,packet.date);
+ assert.equal(entries.find(s=>s.id==='jobbnorge-uio').place,'挪威');
+ assert.equal(entries.find(s=>s.url==='https://su.varbi.com/en/').place,'瑞典');
+});
+
+test('Lead titles and locations are distinct from source topics and coverage, with one global deadline order',()=>{
+ const entries=sourceEntries(index);
+ const egu=entries.find(s=>s.domain==='egu.eu'&&s.feed);
+ const kth=entries.find(s=>s.domain==='kth.varbi.com'&&s.adapter);
+ const checks=[egu,kth].map(({id})=>({id,status:'partial',count:2,rawCount:8}));
+ const report={date:today,checks,leads:[
+  {id:egu.id,title:'Postdoctoral Fellow in Environmental Mass Spectrometry | Canada | Full time',url:egu.url+'1'},
+  {id:egu.id,title:'Post-doctoral researcher in urban climate | Switzerland | Full time',deadline:'2026-12-19',url:egu.url+'2'},
+  {id:kth.id,title:'Doctoral student in sustainable environment measures for hydro power',deadline:'2026-12-14',url:kth.url+'3'},
+  {id:kth.id,title:'Doktorand inom samhällsplanering för rättvis klimatomställning',deadline:'2026-12-17',url:kth.url+'4'}
+ ]};
+ const leads=sourceLeads(report,entries,today);
+ assert.deepEqual(leads.map(l=>l.deadline),['2026-12-14','2026-12-17','2026-12-19','']);
+ assert.deepEqual(leads.map(l=>l.fromSource),[true,true,false,false]);
+ assert.deepEqual(matchingSources(leads,{country:'加拿大',role:'postdoc'}),[leads[3]]);
+ assert.deepEqual(matchingSources(leads,{q:'瑞士 城市 博士后'}),[leads[2]]);
+ assert.deepEqual(matchingSources(leads,{q:'环境 博士'}),[leads[0]]);
+ assert.deepEqual(matchingSources(leads,{q:'规划 phd',role:'phd'}),[leads[1]]);
+ assert.deepEqual(matchingSources(leads,{q:'交通'}),[]);
+ assert.ok(matchingSources(entries,{q:'交通'}).includes(kth));
 });

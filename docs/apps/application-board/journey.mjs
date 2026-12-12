@@ -1,11 +1,12 @@
 import {CV_MATCH_ENABLED} from "./features.mjs";
 import {field,language,t} from './i18n.mjs?v=product-ready-20261106';
-import {publicOpportunityLabel as opportunityStatusLabel,applicationTimingLabel,opportunityDeadlineLabel,effectiveDeadline} from './opportunity.mjs?v=public-copy-20261107';
+import {availability,availabilityLabel,tr} from './atlas.mjs?v=20261213qa';
+import {applicationTimingLabel} from './opportunity.mjs?v=20261213qa';
 import {researchUnits,sourcePortals,topicChoices,methodChoices,suggestFromText,cvFileText} from './explore.mjs?v=06';
 const $=s=>document.querySelector(s),node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const button=(text,fn,cls)=>{const n=node('button',text,cls);n.type='button';n.onclick=fn;return n;};
 const link=(text,url)=>{const n=node('a',text,'external-link');n.href=url;n.target='_blank';n.rel='noopener noreferrer';return n;};
-export function comparisonStatusFields(job,lang='zh',today){return {deadline:applicationTimingLabel(job,lang,today),status:opportunityStatusLabel(job,lang,today)};}
+export function comparisonStatusFields(job,lang='zh',today){return {deadline:applicationTimingLabel(job,lang,today),status:availabilityLabel(job,lang,today)};}
 export function setupJourney({getJobs,getOfficialJobs,applyProfile,showJob,matchJob}){
  let mode='jobs',readSerial=0;const compare=new Set(),extra=$('#extra-view'),layout=$('.layout');
  function leave(){mode='jobs';extra.hidden=true;layout.hidden=false;for(const id of ['groups-tab','sources-tab'])$('#'+id).classList.remove('current');}
@@ -33,13 +34,84 @@ export function setupJourney({getJobs,getOfficialJobs,applyProfile,showJob,match
  }
  function sources(){view('sources','扩大搜索，不靠虚增数字','本库没有覆盖的方向，可直接去官方入口。外部岗位不计入本库数量；打开原站后，适用对方的隐私政策。');for(const source of sourcePortals){const card=node('article',undefined,'unit-card');card.append(node('h3',language==='en'?({ '哥本哈根大学博士招聘':'University of Copenhagen','UvA 官方招聘':'University of Amsterdam','TU Delft 官方招聘':'TU Delft','维也纳大学博士岗位':'University of Vienna'}[source.name]||source.name):source.name),node('p',language==='en'?'Official research careers portal':source.region),node('p',language==='en'?'Browse current opportunities and full application requirements on the official website.':source.note),link('去官方入口 ↗',source.url));extra.append(card);}}
  $('#groups-tab').onclick=groups;$('#sources-tab').onclick=sources;
- function compareJobs(){const selected=getJobs().filter(j=>compare.has(j.id));if(!selected.length)return;const d=node('dialog');const heading=node('div',undefined,'dialog-header');heading.append(node('h2','岗位并排核对'),button('×',()=>d.close()));heading.lastChild.setAttribute('aria-label','关闭对比');d.append(heading,node('p','这是证据对照，不是申请资格判断。未编码和未填写都不会被视为不符合。','form-note'));const grid=node('div',undefined,'compare-grid');for(const j of selected){const c=node('article',undefined,'unit-card');c.append(node('h3',field(j,'title')));for(const [key,value] of [['机构',field(j,'institution')],['截止日期',comparisonStatusFields(j,language).deadline],[language==='en'?'Notes':'备注',comparisonStatusFields(j,language).status],[language==='en'?'Funding':'资助',field(j,'funding')],['经费／薪资',field(j,'salary')],['语言',field(j,'language')],['要求',field(j,'requirements')],['特别限制',field(j,'caution')]]){if(value)c.append(node('strong',key),node('p',value));}const m=matchJob(j);c.append(node('strong','主题／方法交集'),node('p',m.overlap.join('、')||'未设置或暂无关键词命中'),link('核对官方原帖 ↗',j.url));grid.append(c);}d.setAttribute('aria-label',language==='en'?'Compare':'岗位并排核对');d.append(grid);d.style.width='min(1100px,96vw)';document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal();}
+ function compareJobs(){
+  const selected=[...compare].map(id=>getJobs().find(j=>j.id===id)).filter(Boolean);
+  if(!selected.length)return;
+  const d=node('dialog',undefined,'compare-dialog');
+  const caption=tr('岗位并排核对','Compare opportunities');
+  d.setAttribute('aria-label',caption);
+  const heading=node('div',undefined,'dialog-header');
+  heading.append(node('h2',caption),button('×',()=>d.close()));
+  heading.lastChild.setAttribute('aria-label',tr('关闭对比','Close comparison'));
+  const lead=node('p',tr('点击标题查看详情。受理状态与申请资格请以官网为准。','Select a title for details. Check availability and eligibility at the source.'),'compare-lead');
+  d.append(heading,lead);
+  const wrap=node('div',undefined,'compare-scroll');
+  wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',caption);
+  const table=node('table'),head=node('thead'),header=node('tr'),body=node('tbody');
+  const first=node('th',tr('对比项目','Compare'));first.scope='col';header.append(first);
+  const draw=()=>{
+   header.replaceChildren(first);
+   table.dataset.columns=selected.length;
+   for(const j of selected){
+    const th=node('th'),title=field(j,'title');th.scope='col';
+    const remove=button(tr('移除','Remove'),()=>{
+     compare.delete(j.id);
+     selected.splice(selected.indexOf(j),1);
+     for(const input of document.querySelectorAll('.compare-choice input')){
+      if(input.dataset.compareId===j.id)input.checked=false;
+     }
+     updateComparison();
+     if(!selected.length){d.close();return;}
+     draw();wrap.focus();
+    },'compare-remove');
+    remove.setAttribute('aria-label',tr('移除 ','Remove ')+title);
+    th.append(button(title,()=>{d.close();showJob(j);},'compare-title'),remove);
+    header.append(th);
+   }
+   body.replaceChildren();
+   const row=(label,get,required=false)=>{
+    const values=selected.map(get);
+    if(!required&&values.every(v=>!v))return;
+    const r=node('tr'),th=node('th',label);th.scope='row';r.append(th);
+    for(const v of values){
+     const td=node('td');td.dataset.caption=label;
+     if(v instanceof Node)td.append(v);
+     else td.textContent=(Array.isArray(v)?v.join(' · '):v)||tr('未说明','Not stated');
+     r.append(td);
+    }
+    body.append(r);
+   };
+   const f=k=>j=>field(j,k);
+   row(tr('机构','Institution'),j=>[field(j,'institution'),field(j,'country')].filter(Boolean).join(' · '),true);
+   row(tr('受理状态','Status'),j=>availability(j),true);
+   row(tr('截止日期','Deadline'),j=>comparisonStatusFields(j,language).deadline,true);
+   row(tr('截止说明','Deadline notes'),f('deadlineNote'));
+   row(tr('资助截止','Funding deadline'),f('fundingDeadline'));
+   row(tr('推荐信截止','References due'),f('referenceDeadline'));
+   row(tr('资助','Funding'),f('funding'),true);
+   row(tr('经费／薪资','Salary or stipend'),f('salary'));
+   row(tr('申请要求','Requirements'),f('requirements'),true);
+   row(tr('语言','Language'),j=>j.europeIssue?'':field(j,'language'));
+   row(tr('材料清单','Documents'),f('materials'));
+   row(tr('年限','Duration'),f('duration'));
+   row(tr('申请提示','Application notes'),f('caution'));
+   row(tr('主题／方法交集','Shared tags'),j=>matchJob(j).overlap.join(' · '));
+   row(tr('来源','Source'),j=>{
+    const links=node('div',undefined,'compare-links');
+    links.append(link(j.localImport?tr('导入来源 ↗','Imported source ↗'):tr('核对官方原帖 ↗','Official notice ↗'),j.url));
+    if(j.applicationUrl&&j.applicationUrl!==j.url)links.append(link(tr('申请入口 ↗','Application portal ↗'),j.applicationUrl));
+    return links;
+   });
+  };
+  draw();head.append(header);table.append(head,body);wrap.append(table);d.append(wrap);
+  d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
+ }
  $('#compare-open').onclick=compareJobs;
- function updateComparison(){const available=new Set(getJobs().map(j=>j.id));for(const id of compare)if(!available.has(id))compare.delete(id);$('#compare-open').textContent='对比已选（'+compare.size+'/3）';$('#compare-open').disabled=!compare.size;
+ function updateComparison(){const available=new Set(getJobs().map(j=>j.id));for(const id of compare)if(!available.has(id))compare.delete(id);$('#compare-open').textContent=tr('对比已选（'+compare.size+'/3）','Compare ('+compare.size+'/3)');$('#compare-open').disabled=!compare.size;
   $('.compare-toolbar').hidden=!compare.size;
   $('#compare-status').textContent=language==='en'?'Select up to 3 records':'最多选择 3 条';
  }
- function attachComparison(card,j){const label=node('label',undefined,'compare-choice'),c=node('input');c.type='checkbox';c.setAttribute('aria-label',(language==='en'?'Compare ':'加入对比 ')+field(j,'title'));c.checked=compare.has(j.id);c.onchange=()=>{if(c.checked&&compare.size>=3){c.checked=false;$('#compare-status').textContent='最多对比 3 条，请先取消一条。';return;}if(c.checked)compare.add(j.id);else compare.delete(j.id);$('#compare-status').textContent='对比选择只保留在当前页面，不上传。';updateComparison();};label.append(c,document.createTextNode('加入对比'));(card.querySelector('.job-side')||card).append(label);}
+ function attachComparison(card,j){const label=node('label',undefined,'compare-choice'),c=node('input');c.type='checkbox';c.dataset.compareId=j.id;c.setAttribute('aria-label',(language==='en'?'Compare ':'加入对比 ')+field(j,'title'));c.checked=compare.has(j.id);c.onchange=()=>{if(c.checked&&compare.size>=3){c.checked=false;$('#compare-status').textContent=tr('已选满，请先移除一条。','Remove one to compare another.');return;}if(c.checked)compare.add(j.id);else compare.delete(j.id);$('#compare-status').textContent='对比选择只保留在当前页面，不上传。';updateComparison();};label.append(c,document.createTextNode(tr('加入对比','Compare')));(card.querySelector('.job-side')||card).append(label);}
  window.addEventListener('languagechange',()=>{if(mode==='groups')groups();else if(mode==='sources')sources();});$('#compare-clear').onclick=()=>{
   compare.clear();
   for(const check of document.querySelectorAll('.compare-choice input'))check.checked=false;

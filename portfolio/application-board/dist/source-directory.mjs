@@ -34,6 +34,45 @@ for(const [alias,key] of [['UK','GB'],['USA','US'],['中国香港','HK'],['Holla
 for(const pair of [['欧洲','Europe'],['欧洲多国','Several European countries'],['全球','Global'],['跨国','International'],['未标注','Unspecified']])
  for(const v of pair)names.set(fold(v),pair);
 
+// Keywords belong to the title. A university's other research areas say
+// nothing about this particular job. Keep doctoral and postdoctoral roles apart.
+const leadRoles=[
+ ['postdoc',/\bpost[- ]?(?:doc\w*|doktor\w*)\b/,'博士后','Postdoc'],
+ ['phd',/\b(?:ph\.?d|doctoral|doctorant\w*|doktorand\w*|stipendiat\w*)\b/,'博士','PhD'],
+ ['faculty',/\b(?:professor\w*|lecturer\w*)\b/,'教职','Faculty']
+];
+const leadAliases=[
+ [/\b(?:research\w*|forskare|chercheur\w*)\b/,'研究'],
+ [/\b(?:geograph\w*|geograf\w*)\b/,'地理'],
+ [/\b(?:gis|geospatial|geoinform\w*|geomati\w*)\b/,'地理信息 gis'],
+ [/\b(?:remote sensing|teledetection|fjarranalys)\b/,'遥感'],
+ [/\b(?:urban\w*|urbain\w*|cities|city)\b/,'城市'],
+ [/\b(?:spatial planning|samhallsplanering)\b/,'空间规划'],
+ [/\b(?:climat\w*|klimat\w*)\b/,'气候'],
+ [/\b(?:environment\w*|environnement\w*|miljo\w*)\b/,'环境'],
+ [/\b(?:transport\w*|traffic|trafik\w*)\b/,'交通'],
+ [/\b(?:mobilit\w*|migration\w*)\b/,'流动 迁移'],
+ [/\b(?:housing|logement\w*|bostad\w*)\b/,'住房'],
+ [/\b(?:sustainab\w*|hallbar\w*)\b/,'可持续'],
+ [/\bhydrolog\w*\b/,'水文'],
+ [/\b(?:glaci\w*|glaciar\w*)\b/,'冰川'],
+ [/\b(?:energy|energi\w*)\b/,'能源'],
+ [/\b(?:ecolog\w*|ekolog\w*)\b/,'生态'],
+ [/\bmeteorolog\w*\b/,'气象']
+];
+function leadDetails(title,s){
+ // EGU titles end with "| country | contract". An aggregator's scope is
+ // not the location of its vacancies. Never guess it from free text.
+ const parts=title.split('|');
+ const location=s.domain==='egu.eu'&&parts.length>=3?names.get(fold(parts.at(-2))):null;
+ const unknown=names.get('unspecified');
+ const pair=location||(['Several European countries','Europe','Global','International'].includes(s.region[1])?unknown:s.region);
+ const normalized=fold(title),role=leadRoles.find(([,re])=>re.test(normalized));
+ const tags=leadAliases.filter(([re])=>re.test(normalized)).map(([,tag])=>tag);
+ const terms=fold([normalized,s.institution,s.domain,...pair,...tags,role?.[2],role?.[3]].join(' '));
+ return {place:label(pair),fromSource:!location&&pair!==unknown,terms,role:role?.[0]||'other'};
+}
+
 function validDay(date){
  return /^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date;
 }
@@ -69,8 +108,10 @@ export function sourceEntries(data,checks=new Map()){
   const name=text(s.name)||domain,focus=text(s.focus),feed=linkURL(s.feed);
   const adapter=['utrecht','varbi'].includes(s.adapter)?s.adapter:'';
   const observation=checks.get(id),status=observation?.status||'missing';
-  rows.push({id,url,name,domain,feed,adapter,focus,kind,place:label(pair),layer:s.layer,status,observation,
-   terms:fold([name,focus,url,feed,country,...pair,...kinds[kind]].join(' '))});
+  const institution=[name,text(s.nameZh),text(s.nameEn)].filter(Boolean).join(' ');
+  const withdrawn=validDay(s.withdrawnAsOf)?s.withdrawnAsOf:'';
+  rows.push({id,url,name,domain,feed,adapter,focus,kind,place:label(pair),region:pair,layer:s.layer,status,observation,institution,withdrawn,
+   terms:fold([institution,focus,url,feed,country,...pair,...kinds[kind],withdrawn?'已撤下 withdrawn':''].join(' '))});
  }
  return rows.sort((a,b)=>Number(b.layer==='europe')-Number(a.layer==='europe')||
   Number(!['jobs','projects'].includes(a.kind))-Number(!['jobs','projects'].includes(b.kind)));
@@ -92,17 +133,15 @@ export function sourceLeads(report,rows,today=calendarDate()){
  }
  const leads=[];
  for(const s of rows){
-  const items=bySource.get(s.id)||[];
-  items.sort((a,b)=>(a.deadline||'z').localeCompare(b.deadline||'z'));
-  for(const l of items)leads.push({...l,source:s,place:s.place,kind:s.kind,terms:s.terms+' '+fold(l.title+' '+l.url)});
+  for(const l of bySource.get(s.id)||[])leads.push({...l,source:s,kind:s.kind,...leadDetails(l.title,s)});
  }
- return leads;
+ return leads.sort((a,b)=>(a.deadline||'9999').localeCompare(b.deadline||'9999'));
 }
-export function matchingSources(rows,{scope='all',q='',kind='',country='',status=''}={}){
+export function matchingSources(rows,{scope='all',q='',kind='',country='',status='',role=''}={}){
  const words=fold(q).split(/[\s,，、]+/).filter(Boolean);
  return rows.filter(s=>(scope==='all'||(scope==='feeds'?s.feed||s.adapter||s.observation:s.layer===scope))&&
-  (!country||s.place===country)&&(!kind||s.kind===kind)&&(!status||s.status===status)&&
-  words.every(w=>s.terms.includes(w)));
+  (!country||s.place===country)&&(!kind||s.kind===kind)&&(!status||s.status===status)&&(!role||s.role===role)&&
+  words.every(w=>s.source&&w==='博士'?/博士(?!后)/.test(s.terms):s.terms.includes(w)));
 }
 async function loadFile(name){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
@@ -141,6 +180,11 @@ function sourceCard(s,date,n,view){
  item.append(meta,heading,host);
  if(s.focus&&s.focus!==s.name)item.append(make('p',s.focus,'source-focus'));
  const bottom=make('div',null,'source-check'),check=s.observation;
+ if(s.withdrawn){
+  const warning=make('span',tr('公告已撤下 · ','Notice withdrawn · ')+s.withdrawn);
+  warning.dataset.status='blocked';
+  bottom.append(warning);
+ }
  const result=make('span',label(statuses[s.status]));result.dataset.status=s.status;
  bottom.append(result);
  if(check){
@@ -160,7 +204,8 @@ function sourceCard(s,date,n,view){
 function leadCard(lead){
  const s=lead.source,item=make('article',null,'source-entry source-lead');
  const meta=make('div',null,'source-meta');
- meta.append(make('span',tr('待查线索','Unverified lead')),make('span',s.place));
+ const where=lead.fromSource?tr('机构所在地 · ','Institution · ')+lead.place:lead.place;
+ meta.append(make('span',tr('待查线索','Unverified lead')),make('span',where));
  const heading=make('h3');heading.append(outbound(lead.title,lead.url));
  const origin=make('p',null,'source-host');
  origin.append(outbound(s.name,s.url));
@@ -209,7 +254,15 @@ export async function showSources(dialog,panel,initial='all'){
   fields.append(el);return el;
  }
  const kind=select(tr('全部类别','All types'),Object.entries(kinds).map(([k,v])=>[k,label(v)]));
- const country=select(tr('全部国家或地区','All regions'),[...new Set(rows.map(s=>s.place))].sort((a,b)=>a.localeCompare(b,language)).map(p=>[p,p]));
+ const role=select(tr('全部岗位','All roles'),[
+  ...leadRoles.map(([id,,zh,en])=>[id,tr(zh,en)]),['other',tr('其他线索','Other leads')]
+ ]);
+ const country=select(tr('全部国家或地区','All regions'),[]);
+ function setPlaces(items){
+  country.length=1;
+  const places=[...new Set(items.map(s=>s.place))].sort((a,b)=>a.localeCompare(b,language));
+  for(const place of places)country.add(new Option(place,place));
+ }
  const status=select(tr('全部采集状态','All checks'),Object.entries(statuses).map(([k,v])=>[k,label(v)]));
  const source=select(tr('全部来源','All sources'),rows.filter(s=>leadCounts.has(s.id)).map(s=>[s.id,s.name]));
  const reset=make('button',tr('重置','Reset'),'source-reset');fields.append(reset);
@@ -242,7 +295,8 @@ export async function showSources(dialog,panel,initial='all'){
   panel.scrollTop=0;
  }
  function view(id,sourceId=''){
-  if(scope==='leads'||id==='leads')search.value=kind.value=country.value=status.value='';
+  if(scope==='leads'||id==='leads')search.value=kind.value=country.value=status.value=role.value='';
+  if((scope==='leads')!==(id==='leads'))setPlaces(id==='leads'?leads:rows);
   scope=id;source.value=sourceId;filter();
   if(sourceId)source.focus({preventScroll:true});
  }
@@ -251,11 +305,11 @@ export async function showSources(dialog,panel,initial='all'){
   for(const b of scopes.children)b.setAttribute('aria-pressed',String(b.dataset.scope===scope));
   search.placeholder=isLead?tr('搜索线索标题、机构或方向','Search title, source or topic'):tr('搜索机构、域名或研究方向','Search institution, domain or topic');
   search.setAttribute('aria-label',isLead?tr('搜索待查线索','Search unverified leads'):tr('查找机构或来源','Find an institution or source'));
-  status.hidden=legacy||isLead;source.hidden=!isLead;
+  status.hidden=legacy||isLead;source.hidden=role.hidden=!isLead;kind.hidden=isLead;
   intro.textContent=isLead?
-   tr('只展示近三天报告中匹配地理关键词的线索，已排除明确过期项。受理状态待查，不计入正式岗位。','Geography keywords from reports in the last three calendar days, excluding known past deadlines. Availability is unverified. Leads do not count as listed jobs.'):
+   tr('近三天的最新报告，按截止日期排序，日期不明的排在最后。机构所在地仅供参考，岗位地点和受理状态请查原文。线索不计入正式岗位。','Latest report within three days, sorted by deadline with unknown dates last. Confirm the work location and availability at the source. Leads are separate from listings.'):
    tr('这里列出查找岗位和项目的入口，线索数不代表在招数量。','These links help you find jobs and programmes. Leads are not verified openings.');
-  const criteria={q:search.value,kind:kind.value,country:country.value};
+  const criteria={q:search.value,kind:kind.value,country:country.value,role:role.value};
   current=isLead?matchingSources(leads,criteria).filter(l=>!source.value||l.source.id===source.value):
    matchingSources(rows,{...criteria,scope,status:status.value});
   showPage(0);
@@ -268,10 +322,11 @@ export async function showSources(dialog,panel,initial='all'){
   if(id==='feeds')b.title=tr('已配置订阅源、官方列表或有检查记录的入口','Configured feeds, official lists and checked sources');
   b.onclick=()=>view(id);scopes.append(b);
  }
- reset.onclick=()=>{search.value=kind.value=country.value=status.value=source.value='';filter();};
- search.oninput=filter;kind.onchange=country.onchange=status.onchange=source.onchange=filter;
+ reset.onclick=()=>{search.value=kind.value=role.value=country.value=status.value=source.value='';filter();};
+ search.oninput=filter;kind.onchange=role.onchange=country.onchange=status.onchange=source.onchange=filter;
  prev.onclick=()=>showPage(page-1);next.onclick=()=>showPage(page+1);jump.onchange=()=>showPage(Number(jump.value));
  panel.replaceChildren(intro,notes(rows,date,legacy),scopes,fields,list);
+ setPlaces(scope==='leads'?leads:rows);
  dialog.append(pager);filter();
  if(matchMedia('(pointer:fine)').matches)search.focus({preventScroll:true});
 }

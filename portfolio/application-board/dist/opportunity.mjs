@@ -1,14 +1,16 @@
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {isArchivedStatus} from './chinese-display.mjs';
 // Conservative facets: never infer eligibility from missing requirements.
-export function fundingKind(job){
- if(job.status==='resource'||job.status==='programme')return 'unspecified';
+export function fundingKinds(job){
+ if(job.status==='resource'||job.status==='programme')return ['unspecified'];
  const text=String(job.funding||'');
- if(/雇佣制|受薪|雇佣合同/.test(text))return 'employment';
- if(/津贴|stipend/i.test(text)&&!/不提供|无津贴|no stipend/i.test(text))return 'stipend';
- if(/奖学金/.test(text)&&!/雇佣|工资|不是奖学金|非奖学金|未说明|不提供/.test(text))return 'scholarship';
- return 'unspecified';
+ const kinds=[];
+ if(/雇佣制|受薪|雇佣合同/.test(text)&&!/(?:无|非|不是|不含|不提供)(?:雇佣制|受薪|雇佣合同)/.test(text))kinds.push('employment');
+ if(/津贴|stipend/i.test(text)&&!/不提供|无津贴|no stipend/i.test(text))kinds.push('stipend');
+ if(/奖学金/.test(text)&&!/雇佣|工资|不是奖学金|非奖学金|无奖学金|未说明|不提供/.test(text))kinds.push('scholarship');
+ return kinds.length?kinds:['unspecified'];
 }
+export function fundingKind(job){return fundingKinds(job)[0];}
 // Explicitly reviewed relationships only; never merge by university name.
 export const programmeRounds={'geo-programme-cambridge-geography':'geo-intake-cambridge-2027'};
 export function collapseProgrammeRows(rows){const ids=new Set(rows.map(r=>r.j.id));return rows.filter(r=>!ids.has(programmeRounds[r.j.id]));}
