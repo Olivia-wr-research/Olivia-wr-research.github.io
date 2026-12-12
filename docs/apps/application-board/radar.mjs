@@ -103,6 +103,7 @@ function cardFor({j,m},today){
  if(contract&&!/未核实|未注明|unknown|not specified/i.test(contract))factsRow.append(el('span',contract,'contract'));
  factsRow.append(availability(j,today));
  if(jobs!==geographyOpportunities)factsRow.append(el('span',tr('本地导入','Local import')));
+ if(j.checkedAt)factsRow.append(el('small',tr('核对于 ','Checked ')+j.checkedAt,'checked-date'));
  card.append(factsRow);
  if(m.score!==null){
   const topicHits=m.components.find(c=>c.label==='研究兴趣')?.hits||[];
@@ -258,7 +259,7 @@ window.addEventListener('storage',e=>{
 });
 function refreshDay(){
  if(document.hidden||cache?.today===calendarDate())return;
- const wasOpen=$('#geo-time').value==='open';
+ const wasOpen=$('#geo-time').value==='open'&&!savedOnly;
  if(wasOpen)geographyUI.defaultTime();
  render();window.dispatchEvent(new Event('terrafar-data-change'));
 }

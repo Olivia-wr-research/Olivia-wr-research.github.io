@@ -108,7 +108,7 @@ export function setupShell(){
  const toggle=$('#filter-toggle');
  function filters(open){
   toggle.setAttribute('aria-expanded',String(open));$('.layout').classList.toggle('show-filters',open);
-  if(open)$('#filters').scrollIntoView({block:'nearest'});
+  if(open){$('#country').focus({preventScroll:true});$('#filters').scrollIntoView({block:'nearest'});}
  }
  toggle.onclick=()=>filters(toggle.getAttribute('aria-expanded')!=='true');
  $('#filter-done').onclick=()=>{filters(false);toggle.focus();$('.results-head').scrollIntoView({block:'start'});};
@@ -122,6 +122,7 @@ export function setupShell(){
    n.dataset.zh??=n.textContent;
    n.textContent=tr(n.dataset.zh,n.dataset.en);
   }
+  $('#assistant-link').href='application-assistant.html'+(language==='en'?'?lang=en':'');
   $('#search').placeholder=tr('搜索项目、学校、研究方向或城市','Search programmes, institutions, topics or cities');
  }
  labels();window.addEventListener('languagechange',labels);
