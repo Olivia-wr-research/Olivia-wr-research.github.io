@@ -24,3 +24,8 @@ export function match(job,input,today){
  checks.push({label:'地区偏好',state:!p.countries.length?'unknown':preferred?'preference':'gap',text:!p.countries.length?'未设地区偏好':preferred?'符合你选择的地区':'不在你的地区偏好中（不是资格不符）'});
  return {score,components,checks,expired:left!==null&&left<0,overlap:[...th,...mh],label:score===null?'未设置匹配':score>=65?'较高关键词重合':score>=30?'部分关键词重合':'关键词重合较少'};
 }
+
+// Keep original keywords searchable even when they have a bilingual alias.
+export function searchAliases(term){
+ return equivalentGroups.find(group=>group.includes(term))||[];
+}

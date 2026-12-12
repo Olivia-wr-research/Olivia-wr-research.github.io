@@ -1,9 +1,6 @@
-import {CV_MATCH_ENABLED} from "./features.mjs";
-import {geographyDepartments} from './geography-departments.mjs';
-import {setupCoverage} from './geography-coverage-ui.mjs?v=product-ready-20261106';
-import {matchesGeo} from './geography-filters.mjs?v=product-ready-20261106';
+import {setupCoverage} from './geography-coverage-ui.mjs?v=20261213';
+import {matchesGeo} from './geography-filters.mjs?v=20261213';
 import {setupCommunity} from './geography-community.mjs?v=product-ready-20261106';
-import {opportunityCategory,catalogCounts} from './geography-catalog.mjs?v=product-ready-20261106';
 import {fieldForLanguage,field,language,t} from './i18n.mjs?v=product-ready-20261106';
 import {publicOpportunityLabel as opportunityStatusLabel,applicationTimingLabel,effectiveDeadline} from './opportunity.mjs?v=public-copy-20261107';
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -28,48 +25,116 @@ export function applicationNotes(j,lang='zh'){
  return items.flatMap(([k,zh,en])=>{const v=k==='deadline'?effectiveDeadline(j):value(j,k,lang);return v?[(lang==='en'?en:zh)+': '+(Array.isArray(v)?v.join(' → '):v)]:[];}).join('\n').slice(0,6000);
 }
 export function toTSV(rows,lang='zh'){const clean=v=>{const s=String(v??'').replace(/[\t\r\n]+/g,' ');return /^[=+@-]/.test(s)?"'"+s:s;};return '\ufeff'+[lang==='en'?sheetHeadersEn:sheetHeaders,...rows.map((j,i)=>sheetRow(j,i,lang))].map(row=>row.map(clean).join('\t')).join('\r\n');}
-export function setupGeographyUI({getJobs,onChange,onOpen,onSave,onScope,onCountry}){
- const results=document.querySelector('.results'),list=document.querySelector('#list');for(const id of ['field','source','deadline'])document.querySelector('#'+id).closest('label').hidden=true;
- const css=node('link');css.rel='stylesheet';css.href=new URL('./geography-ui.css?v=geo12',import.meta.url).href;if(!document.querySelector('link[href*="geography-ui.css"]'))document.head.append(css);
- let rows=[],mode='cards',sourcesData=[],sourceQuery='',scope='geo',track='all';
- const panel=node('section',undefined,'geo-atlas');panel.setAttribute('aria-label','Opportunity introduction / 机会介绍');panel.hidden=true;
- const heading=node('div',undefined,'geo-heading'),eyebrow=node('span','GEOGRAPHY · PEOPLE · PLANET','geo-eyebrow'),title=node('h2'),description=node('p');heading.append(eyebrow,title,description);panel.append(heading);
- results.prepend(panel);
- const tracks=node('div',undefined,'geo-tracks');tracks.setAttribute('aria-label','Study or work / 读书或工作');const study=node('button'),work=node('button');tracks.append(study,work);panel.before(tracks);study.onclick=()=>{track='study';type.value='all';level.value='all';onChange();};work.onclick=()=>{track='work';type.value='all';level.value='all';onChange();};
- const facets=node('div',undefined,'geo-toolbar');const facet=(id,choices)=>{const select=node('select');select.id=id;for(const [v,zh,en]of choices){const o=node('option',zh);o.value=v;o.dataset.zh=zh;o.dataset.en=en;select.append(o);}select.onchange=onChange;facets.append(select);return select;};
+import {$,tr,availability,saveControl} from './atlas.mjs';
+import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
+import {opportunityState} from './opportunity.mjs?v=zh-visibility-20261201';
+export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachComparison}){
+ const cards=$('#cards'),tableButton=$('#table'),download=$('#download'),sourcesButton=$('#sources-tab');
+ const tableWrap=$('.geo-table-wrap'),list=$('#list'),active=$('.active-filters');
+ let rows=[],mode='cards',sourcesData=[],sourceQuery='';
+ function facet(id,choices){
+  const select=$('#'+id);
+  for(const [v,zh,en] of choices){
+   const o=node('option',zh);o.value=v;o.dataset.zh=zh;o.dataset.en=en;select.append(o);
+  }
+  return select;
+ }
  const level=facet('geo-level',[['all','全部学历／岗位','All degrees / roles'],['masters','硕士 · MA / MSc / MRes','Master’s · MA / MSc / MRes'],['phd','博士 · PhD / DPhil','Doctorate · PhD / DPhil'],['postdoc','博士后','Postdoctoral roles'],['faculty','教职','Faculty positions'],['research','研究员及其他工作','Research & other jobs']]);
  const region=facet('geo-region',[['all','全部地区','All regions'],['europe','欧洲','Europe'],['americas','美洲','Americas'],['seasia','东南亚','Southeast Asia'],['oceania','澳洲及新西兰','Australia & New Zealand'],['easia','东亚','East Asia'],['other','其他地区','Other regions']]);
  const discipline=facet('geo-discipline',[['all','全部地理方向','All geography fields'],['human','人文 · 城市 · 经济','Human · urban · economic'],['physical','自然 · 环境 · 气候','Physical · environment · climate'],['gis','GIS · 遥感 · 空间数据','GIS · remote sensing · spatial data'],['general','综合地理','General geography']]);
- const time=facet('geo-time',[['all','全部收录','All listings'],['open','精选机会','Featured opportunities'],['14','14天内截止','Due within 14 days'],['30','30天内截止','Due within 30 days'],['90','90天内截止','Due within 90 days'],['rolling','滚动评审','Rolling review'],['unknown','其他收录','Other listings']]);
- time.value='open';
- const toolbar=node('div',undefined,'geo-toolbar'),kindLabel=node('label'),type=node('select');type.id='geo-kind';for(const [value,label] of [['all','所有机会'],['programme','常设学位项目'],['intake','当期招生 · 资助'],['study','具体硕博项目'],['work','工作 · 科研']]){const o=node('option',label);o.value=value;type.append(o);}kindLabel.append(type);
- const scopeSelect=node('select');scopeSelect.setAttribute('aria-label','Catalog / 目录');for(const [value,label] of [['geo','地理学专题'],['legacy','原有跨学科博士目录']]){const o=node('option',label);o.value=value;scopeSelect.append(o);}
- const cards=node('button'),tableButton=node('button'),download=node('button'),sourcesButton=node('button');toolbar.append(kindLabel,cards,tableButton,download,sourcesButton);panel.after(facets,toolbar);setupCommunity(toolbar);setupCoverage(toolbar);
- const tableWrap=node('div',undefined,'geo-table-wrap');tableWrap.hidden=true;list.before(tableWrap);
- const status=node('p',undefined,'geo-status');toolbar.after(status);
- const searchRow=document.querySelector('.search-row');results.prepend(searchRow);const cvEntry=node('button',undefined,'cv-entry');cvEntry.onclick=()=>document.querySelector('#cv-start').click();if(CV_MATCH_ENABLED)searchRow.append(cvEntry);searchRow.after(tracks);tracks.after(document.querySelector('.filters'));
- const resetVisible=node('button');resetVisible.type='button';resetVisible.onclick=()=>document.querySelector('#reset').click();facets.append(resetVisible);
- const advanced=node('details',undefined,'advanced-filters'),advancedTitle=node('summary'),advancedBody=node('div',undefined,'geo-toolbar');advanced.append(advancedTitle,advancedBody);facets.after(advanced);advancedBody.append(document.querySelector('.filters'),discipline,kindLabel);const active=node('div',undefined,'active-filters');active.setAttribute('aria-live','polite');advanced.after(active);const utilities=node('details',undefined,'utility-drawer'),utilityTitle=node('summary');utilities.append(utilityTitle,toolbar);document.querySelector('.top nav').insertBefore(document.querySelector('#groups-tab'),document.querySelector('#saved-tab'));list.after(utilities);const viewSwitch=node('div',undefined,'view-switch');viewSwitch.append(cards,tableButton);document.querySelector('.results-head').append(viewSwitch);
- const quick=node('div',undefined,'quick-filters');searchRow.after(quick);const countryLabel=document.querySelector('#country').closest('label'),sourceLabel=document.querySelector('#source').closest('label');sourceLabel.hidden=false;quick.append(discipline,countryLabel);advancedBody.append(sourceLabel,region);const purpose=node('p',undefined,'product-purpose');searchRow.before(purpose);const taskButtons=node('div',undefined,'task-shortcuts');for(const [zh,en,v] of [['硕士','Master’s','masters'],['博士','PhD','phd'],['科研工作','Research jobs','work']]){const b=node('button',zh);b.dataset.zh=zh;b.dataset.en=en;b.dataset.task=v;b.onclick=()=>{track=v==='work'?'work':'study';level.value=v==='work'?'all':v;type.value='all';onChange();};taskButtons.append(b);}purpose.after(taskButtons);const masthead=node('span',undefined,'radar-name');document.querySelector('.brand').after(masthead);const theme=node('button',undefined,'theme-switch');theme.type='button';theme.setAttribute('aria-label','Toggle dark appearance / 切换深色外观');theme.textContent='◐';theme.onclick=()=>{document.body.classList.toggle('night-mode');theme.setAttribute('aria-pressed',String(document.body.classList.contains('night-mode')));};document.querySelector('.top').append(theme);
- const extras=node('details',undefined,'explore-extras'),extrasSummary=node('summary');extras.append(extrasSummary,document.querySelector('.entry-paths'));document.querySelector('.hero').after(extras);extras.hidden=true;document.querySelector('.hero').hidden=true;
+ const time=facet('geo-time',[['all','全部收录','All listings'],['open','近期核实在招','Verified open'],['14','14天内截止','Due within 14 days'],['30','30天内截止','Due within 30 days'],['90','90天内截止','Due within 90 days'],['rolling','滚动评审','Rolling review'],['unknown','待核实或有冲突','Unverified or conflicting']]);
  const sourceDialog=node('dialog');sourceDialog.id='geo-sources-dialog';const sourceHead=node('div',undefined,'dialog-header'),sourceTitle=node('h2'),close=node('button','×');close.setAttribute('aria-label','Close / 关闭');close.onclick=()=>sourceDialog.close();sourceHead.append(sourceTitle,close);const sourceNote=node('p'),search=node('input');search.type='search';search.setAttribute('aria-label','Find an institution or source / 查找机构或来源');const sourceList=node('div');sourceDialog.append(sourceHead,sourceNote,search,sourceList);document.body.append(sourceDialog);
- function drawSources(){const en=language==='en';sourceTitle.textContent=en?'Expand your search':'沿着机构，继续寻找';sourceNote.textContent=en?'Checked official pages, followed by historical source domains. A programme page is not an open vacancy. Historical leads still need checking.':'先列出已核对的官方页面，再列出待核验的历史来源。项目页不等于在招岗位；历史线索仍需逐站核验。';search.placeholder=en?'Search institution or domain':'搜索机构或网站';sourceList.replaceChildren();const filtered=sourcesData.filter(s=>(s.domain+' '+s.institutions.join(' ')).toLowerCase().includes(sourceQuery));for(const s of filtered){const card=node('article',undefined,'geo-source-card'),a=node('a',s.institutions[0]+' · '+s.domain);a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';card.append(a,node('p',s.institutions.slice(0,5).join(' · ')),node('small',s.verificationStatus==='official_verified'?(en?'Official page checked · see record status':'官方页面已核对 · 招生状态见对应记录'):(en?'Historical lead · verify at the institution':'历史来源线索 · 请回到机构核验')));sourceList.append(card);}if(!filtered.length)sourceList.append(node('p',en?'No matching sources.':'未找到匹配来源。'));}
- search.oninput=()=>{sourceQuery=search.value.trim().toLowerCase();drawSources();};sourcesButton.onclick=async()=>{drawSources();sourceDialog.showModal();if(!sourcesData.length)try{const response=await fetch(new URL('./geography-sources.json',import.meta.url));if(!response.ok)throw Error();const historical=(await response.json()).sources;const official=await fetch(new URL('./geography-official-sources.json',import.meta.url));if(!official.ok)throw Error();sourcesData=[...(await official.json()).sources,...historical];drawSources();}catch{sourceList.replaceChildren(node('p',language==='en'?'Source directory could not load. Please retry.':'来源目录加载失败，请重试。'));}};
- document.querySelector('#sources-tab').onclick=()=>sourcesButton.click();
- function display(){list.hidden=mode==='table';tableWrap.hidden=mode!=='table';cards.setAttribute('aria-pressed',String(mode==='cards'));tableButton.setAttribute('aria-pressed',String(mode==='table'));}
- cards.onclick=()=>{mode='cards';display();};tableButton.onclick=()=>{mode='table';display();};type.onchange=onChange;scopeSelect.onchange=()=>{scope=scopeSelect.value;type.value='all';onScope(scope);};
- document.querySelector('#reset').addEventListener('click',()=>{type.value='all';region.value='all';discipline.value='all';time.value='all';level.value='all';onChange();});
- download.onclick=()=>{const url=URL.createObjectURL(new Blob([toTSV(rows,language)],{type:'text/tab-separated-values;charset=utf-8'}));const a=node('a');a.href=url;a.download='nextposition-geography.tsv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-
- const mentors=node('dialog');mentors.id='geo-mentors';document.body.append(mentors);function showMentors(){mentors.replaceChildren();const en=language==='en',close=node('button','×');close.setAttribute('aria-label','Close / 关闭');close.onclick=()=>mentors.close();mentors.append(close,node('h2',en?'Researchers':'认识研究者'),node('p',en?'Official faculty and group directories, not ratings or confirmation of available supervision. Read recent work and check availability before contacting.':'这里是已核对的官方教师与研究组入口，不是导师评分，也不代表有招生名额。先看研究主题与近期成果，再核实是否接收学生。'));for(const d of geographyDepartments){const card=node('article',undefined,'geo-source-card'),link=node('a',field(d,'institution')+' ↗');link.href=d.url;link.target='_blank';link.rel='noopener noreferrer';card.append(link,node('p',field(d,'summary')));mentors.append(card);}mentors.showModal();}document.querySelector('#groups-tab').onclick=showMentors;document.querySelector('#groups-start').onclick=showMentors;
- const category=opportunityCategory;
- function update(next,lang){rows=next;const en=lang==='en';for(const o of document.querySelector('#country').options)o.textContent=o.textContent.replace(/ \(\d+\)$/,'');document.querySelector('#sort').options[0].textContent=en?'Featured first':'精选优先';purpose.textContent=en?'Curated overseas study and research opportunities for geography applicants. Public beta; coverage is expanding. Check official requirements and deadlines before applying.':'为地理及相关专业整理海外升学与科研机会。公开试用，覆盖持续扩展；申请前请核对官方条件与截止时间。';for(const b of taskButtons.children)b.textContent=b.dataset[en?'en':'zh'];extrasSummary.textContent=en?'Not sure where to start? Explore interests and research teams':'还没确定方向？从兴趣与研究团队开始';resetVisible.textContent=en?'Reset filters':'清除筛选';cvEntry.textContent=en?'CV match':'简历匹配';masthead.textContent=en?'Geography Radar':'地理学雷达';advancedTitle.textContent=en?'More filters · counts refer to full catalogue':'高级筛选 · 数字为全库收录量';utilityTitle.textContent=en?'Export, sources & feedback':'导出、来源与反馈';for(const [select,label]of [[level,en?'Degree / role':'学历／岗位'],[region,en?'Region':'地区'],[discipline,en?'Discipline':'研究方向'],[time,en?'Deadline / review':'截止时间']]){select.setAttribute('aria-label',label);for(const o of select.options)o.textContent=o.dataset[en?'en':'zh'];}['All opportunities','Degree programmes','Current intakes · Funding','Specific Master’s / PhD projects','Work · Research'].forEach((v,i)=>{type.options[i].textContent=en?v:['所有机会','常设学位项目','当期招生 · 资助','具体硕博项目','工作 · 科研'][i];});active.replaceChildren();for(const select of [level,region,time,discipline,type,document.querySelector('#country'),document.querySelector('#funding')]){if(select.value!=='all'){const chip=node('button',(select.selectedOptions[0]?.textContent||select.value)+' ×');chip.type='button';chip.setAttribute('aria-label',(en?'Remove filter: ':'取消筛选：')+(select.selectedOptions[0]?.textContent||select.value));chip.onclick=()=>{select.value='all';onChange();};active.append(chip);}}resetVisible.hidden=!active.children.length&&!document.querySelector('#search').value;study.textContent=en?'Study opportunities':'留学资讯';work.textContent=en?'Jobs & careers':'工作机会';study.setAttribute('aria-pressed',String(track==='study'));work.setAttribute('aria-pressed',String(track==='work'));title.textContent=en?'A world of possibilities.':'从地理出发，走向世界。';description.textContent=en?'Explore places, research and your next direction. Free to explore. No paywalls.':'看看不同地方正在发生的研究，发现你的下一种可能。所有功能免费，无付费解锁。';
- document.querySelector('.hero-copy h1').textContent=en?'Your world. Your next chapter.':'下一站，世界很大。';document.querySelector('.hero-copy>p').textContent=en?'Find your next degree or research role. All features are free.':'发现地理学的读书与工作机会。免费探索，自由选择。';document.querySelector('#groups-tab').textContent=en?'Researchers':'认识研究者';document.querySelector('#discover').textContent=en?'Opportunities':'机会';document.querySelector('.filter-heading h2').textContent=en?'Refine your search':'进一步筛选';document.querySelector('#results-title').firstChild.textContent=en?'Explore your next step ':'发现你的下一站 ';document.querySelector('.snapshot strong').textContent=en?'Geography opportunities':'地理学机会';
- cards.textContent=en?'Cards':'卡片';tableButton.textContent=en?'Table':'表格';download.textContent=en?'Export table':'导出表格';sourcesButton.textContent=en?'Explore source directory ↗':'更多机构与来源 ↗';
- scopeSelect.options[0].textContent=en?'Geography collection':'地理学专题';scopeSelect.options[1].textContent=en?'Original doctoral collection':'原有跨学科博士目录';type.setAttribute('aria-label',en?'Opportunity type':'机会类型');for(const option of level.options)option.hidden=track==='all'?false:track==='study'?['postdoc','faculty','research'].includes(option.value):['masters'].includes(option.value);for(const option of type.options)option.hidden=(track==='work'&&['programme','intake','study'].includes(option.value))||(track==='study'&&option.value==='work');
- const counts=catalogCounts(rows);status.textContent=en?`${rows.length} results: ${counts.programme} programmes, ${counts.intake} intakes, ${counts.study} study projects, ${counts.work} jobs. Source deadlines take precedence.`:`当前${rows.length}条：常设项目${counts.programme}／当期招生${counts.intake}／具体硕博项目${counts.study}／工作${counts.work}。截止时间以官方说明为准。`;
- if(scope==='legacy')status.textContent=en?`${rows.length} original catalogue records; not newly checked in this geography release.`:`${rows.length} 条原目录记录；本次地理学版本没有重新核验这些岗位。`;tableWrap.replaceChildren();const table=node('table'),thead=node('thead'),tr=node('tr');const labels=en?['Collected','Country / region','Institution','Opportunity','Type','Duration','Summary','Keywords','Deadline','Notes','Source','Details']:['收集时间','国家或地区','学校／机构','项目名称／岗位','类型','年限','简介','研究方向／关键词','截止日期','备注','网址链接','操作'];for(const h of labels){const th=node('th',h);th.scope='col';tr.append(th);}thead.append(tr);table.append(thead);const tbody=node('tbody');for(const j of rows){const row=node('tr');for(const value of [j.checkedAt||'—',field(j,'country'),field(j,'institution'),field(j,'title'),typeLabel(j.type,lang),field(j,'duration')||(en?'Not stated':'未说明'),field(j,'summary'),tableTopics(j.topics,lang),applicationTimingLabel(j,lang),opportunityStatusLabel(j,lang)])row.append(node('td',value));const source=node('td'),link=node('a',en?'Original ↗':'原帖 ↗');link.href=j.url;link.target='_blank';link.rel='noopener noreferrer';source.append(link);const action=node('td'),open=node('button',en?'Details':'详情'),save=node('button',en?'Save':'收藏');open.onclick=()=>onOpen(j);save.onclick=()=>onSave(j);action.append(open,save);row.append(source,action);tbody.append(row);}table.append(tbody);tableWrap.append(table);display();if(sourceDialog.open)drawSources();
+ function drawSources(){const en=language==='en';sourceTitle.textContent=en?'Source directory':'来源目录';sourceNote.textContent=en?'Checked official pages, followed by historical source domains. A programme page is not an open vacancy. Historical leads still need checking.':'先列出已核对的官方页面，再列出待核验的历史来源。项目页不等于在招岗位；历史线索仍需逐站核验。';search.placeholder=en?'Search institution or domain':'搜索机构或网站';sourceList.replaceChildren();const filtered=sourcesData.filter(s=>(s.domain+' '+s.institutions.join(' ')).toLowerCase().includes(sourceQuery));for(const s of filtered){const card=node('article',undefined,'geo-source-card'),a=node('a',s.institutions[0]+' · '+s.domain);a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';card.append(a,node('p',s.institutions.slice(0,5).join(' · ')),node('small',s.verificationStatus==='official_verified'?(en?'Official page checked · see record status':'官方页面已核对 · 招生状态见对应记录'):(en?'Historical lead · verify at the institution':'历史来源线索 · 请回到机构核验')));sourceList.append(card);}if(!filtered.length)sourceList.append(node('p',en?'No matching sources.':'未找到匹配来源。'));}
+ search.oninput=()=>{sourceQuery=search.value.trim().toLowerCase();drawSources();};sourcesButton.onclick=async()=>{drawSources();sourceDialog.showModal();search.focus();if(!sourcesData.length)try{sourceList.replaceChildren(node('p',tr('正在加载来源…','Loading sources…')));const response=await fetch(new URL('./geography-sources.json',import.meta.url));if(!response.ok)throw Error();const historical=(await response.json()).sources;const official=await fetch(new URL('./geography-official-sources.json',import.meta.url));if(!official.ok)throw Error();sourcesData=[...(await official.json()).sources,...historical];drawSources();}catch{sourceList.replaceChildren(node('p',language==='en'?'Source directory could not load. Please retry.':'来源目录加载失败，请重试。'));}};
+ const type=facet('geo-kind',[
+  ['all','全部类型','All listing types'],['programme','常设学位项目','Degree programmes'],
+  ['intake','当期招生','Current intakes'],['study','具体硕博项目','Specific projects'],['work','工作与科研','Research jobs']
+ ]);
+ const selects=[level,region,time,discipline,type,$('#country'),$('#funding'),$('#source')];
+ for(const select of selects)select.onchange=()=>{
+  if(select===level){
+   if(['masters','phd'].includes(level.value)&&type.value==='work')type.value='all';
+   if(['faculty','postdoc','research'].includes(level.value)&&type.value!=='work')type.value='all';
+  }
+  if(select===type&&type.value!=='all'){
+   if(type.value==='work'&&['masters','phd'].includes(level.value))level.value='all';
+   if(type.value!=='work'&&['faculty','postdoc','research'].includes(level.value))level.value='all';
+  }
+  onChange();
+ };
+ // Keep the category in visible selects. Never leave a second hidden track filter.
+ const buttons=[...document.querySelectorAll('[data-task]')];
+ for(const b of buttons)b.onclick=()=>{
+  const v=b.dataset.task;
+  type.value=v==='work'?'work':'all';
+  level.value=['masters','phd'].includes(v)?v:'all';
+  onChange();
+ };
+ const toolbar=$('.utilities');setupCommunity(toolbar);setupCoverage(toolbar);
+ function setMode(next){
+  mode=next;
+  try{localStorage.setItem('terrafar-view',mode);}catch{}
+  onChange(false);
  }
- return {getState:()=>({track,mode}),restoreState:s=>{track=s?.track||'study';mode=s?.mode||'cards';},resetTrack:(next='all')=>{track=next;type.value=region.value=discipline.value=level.value='all';time.value='open';},accepts:j=>scope==='legacy'||matchesGeo(j,{track,level:level.value,region:region.value,discipline:discipline.value,time:time.value,kind:type.value}),update};
+ try{if(localStorage.getItem('terrafar-view')==='table')mode='table';}catch{}
+ cards.onclick=()=>setMode('cards');tableButton.onclick=()=>setMode('table');
+ download.onclick=()=>{
+  const url=URL.createObjectURL(new Blob([toTSV(rows,language)],{type:'text/tab-separated-values;charset=utf-8'}));
+  const a=node('a');a.href=url;a.download='terrafar-'+calendarDate()+'.tsv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ };
+ function renderTable(today){
+  const table=node('table'),thead=node('thead'),trh=node('tr');
+  const labels=language==='en'?['Opportunity','Institution','Country / region','Type','Deadline','Status','Actions','Duration','Summary','Keywords','Last checked']:['项目或岗位','学校或机构','国家或地区','类型','截止时间','状态','操作','年限','简介','研究方向与关键词','核对日期'];
+  for(const h of labels){const th=node('th',h);th.scope='col';trh.append(th);}
+  thead.append(trh);table.append(thead);const tbody=node('tbody');
+  for(const j of rows){
+   const row=node('tr'),title=node('th'),open=node('button',field(j,'title'),'detail');
+   open.onclick=()=>onOpen(j);title.scope='row';title.append(open);row.append(title);
+   for(const v of [field(j,'institution'),field(j,'country'),typeLabel(j.type,language),applicationTimingLabel(j,language,today)])row.append(node('td',v));
+   const status=node('td');status.append(availability(j,today));row.append(status);
+   const action=node('td'),source=node('a',tr('原帖','Source'));source.href=j.url;source.target='_blank';source.rel='noopener noreferrer';
+   action.append(saveControl(j,isSaved(j),onSave),source);attachComparison(action,j);row.append(action);
+   for(const v of [field(j,'duration'),field(j,'summary'),tableTopics(j.topics,language),j.checkedAt])row.append(node('td',v||'—'));
+   tbody.append(row);
+  }
+  table.append(tbody);tableWrap.append(table);
+ }
+ function update(next,lang,today){
+  rows=next;const en=lang==='en';
+  for(const select of [level,region,time,discipline,type])for(const o of select.options)o.textContent=o.dataset[en?'en':'zh'];
+  const task=['masters','phd'].includes(level.value)?level.value:type.value==='work'||['faculty','postdoc','research'].includes(level.value)?'work':'all';
+  for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.task===task));
+  active.replaceChildren();
+  for(const select of selects){
+   if(select.value==='all')continue;
+   const name=select.selectedOptions[0]?.textContent||select.value;
+   const chip=node('button',name+' ×');chip.setAttribute('aria-label',tr('取消筛选：','Remove filter: ')+name);
+   chip.onclick=()=>{select.value='all';onChange();(active.firstElementChild||$('#results-title')).focus({preventScroll:true});};
+   active.append(chip);
+  }
+  if(active.childElementCount||$('#search').value){
+   const clear=node('button',tr('清空筛选','Clear filters'),'clear-filters');
+   clear.onclick=()=>$('#reset').click();active.append(clear);
+  }
+  $('#filter-done').textContent=tr('查看结果（'+rows.length+'）','Show results ('+rows.length+')');
+  const table=mode==='table'&&!!rows.length;
+  cards.setAttribute('aria-pressed',String(mode==='cards'));tableButton.setAttribute('aria-pressed',String(mode==='table'));
+  download.disabled=!rows.length;
+  list.hidden=table;tableWrap.hidden=!table;
+  const x=tableWrap.scrollLeft,y=tableWrap.scrollTop;
+  tableWrap.replaceChildren();
+  if(table){renderTable(today);tableWrap.scrollLeft=x;tableWrap.scrollTop=y;}
+  if(sourceDialog.open)drawSources();
+ }
+ function resetTrack(){for(const s of selects)s.value='all';}
+ function defaultTime(today=calendarDate()){
+  time.value=getJobs().some(j=>opportunityState(j,today).eligibleForOpenRecommendation)?'open':'all';
+ }
+ defaultTime();
+ return {
+  getState:()=>({track:'all',mode}),restoreState:s=>{
+   mode=s?.mode==='table'?'table':'cards';
+  },resetTrack,defaultTime,update,
+  accepts:(j,today)=>matchesGeo(j,{track:'all',level:level.value,region:region.value,discipline:discipline.value,time:time.value,kind:type.value},today)
+ };
 }
-import './community-entry.mjs?v=feishu-20261018';
