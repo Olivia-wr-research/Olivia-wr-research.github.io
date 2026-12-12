@@ -430,6 +430,13 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
-        print(json.dumps(refresh(args.app, args.output)))
+        result = refresh(args.app, args.output)
+        print(json.dumps(result))
+        # Additional public observations stay separate from portal verification.
+        # No private ledger, applicant information, or response bodies are included.
+        from terrafar_europe_feed import scan
+        from terrafar_notice_watch import watch
+        print(json.dumps({"source_scan": scan(args.app, args.output, result["date"])}))
+        print(json.dumps({"notice_review": watch(args.app, args.output, result["date"])}))
     except URLError as error:
         raise SystemExit(f"Official request failed ({type(error).__name__}); previous deployment retained")

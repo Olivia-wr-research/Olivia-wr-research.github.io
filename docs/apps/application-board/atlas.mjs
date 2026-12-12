@@ -1,3 +1,4 @@
+import {noticeCategory} from './reviewed-catalogue.mjs';
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {canonicalTerm,searchAliases} from './matching.mjs?v=20261213';
 import {opportunityState,effectiveDeadline,sourceName,applicationTimingLabel,opportunityStatusLabel} from './opportunity.mjs?v=zh-visibility-20261201';
@@ -72,6 +73,8 @@ export function verifiedOn(job,today=calendarDate()){
 export function checkCaption(job,today){
  const date=verifiedOn(job,today);
  if(date)return tr('在招复核 ','Availability verified ')+date;
+ if(job.review?.signal==='confirmed')return tr('截止依据复查 ','Deadline rechecked ')+job.review.observed;
+ if(job.review?.date)return tr('公告核对 ','Notice checked ')+job.review.date;
  return job.checkedAt?tr('资料核对 ','Listing checked ')+job.checkedAt:'';
 }
 export function availability(j,today){
@@ -82,7 +85,13 @@ export function availability(j,today){
   past:tr('已截止','Deadline passed'),not_yet_open:tr('尚未开放','Not yet open'),
   unknown:tr('受理待核实','Check availability')
  };
- const badge=el('span',tags[s.state],'status-tag '+s.state);
+ const kind=noticeCategory(j,today);
+ const badge=el('span',({
+  notice:tr('公告已查 · 受理待确认','Notice reviewed · check portal'),
+  uncertain:tr('受理信息不足','Insufficient evidence'),
+  redirect:tr('原帖已跳转','Original link redirects'),
+  changed:tr('公告需复查','Recheck notice')
+ })[kind]||tags[s.state],'status-tag '+kind);
  badge.title=opportunityStatusLabel(j,language,today);
  return badge;
 }
