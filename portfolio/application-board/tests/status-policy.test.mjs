@@ -1,3 +1,4 @@
+import {availabilityLabel} from '../dist/atlas.mjs';
 import {comparisonStatusFields} from '../dist/journey.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -36,7 +37,7 @@ test('counts use the same eligibility predicate as filters',()=>{
 });
 
 test('comparison uses the same localized status and conservative deadline as detail and export',()=>{
- const j=job({currentOpenStatus:'unknown',deadlineType:'rolling',reviewDate:'2026-11-15'}),v=comparisonStatusFields(j,'en',today);assert.equal(v.status,publicOpportunityLabel(j,'en',today));assert.match(v.deadline,/Until filled/);assert.match(v.deadline,/no fixed deadline/);assert.doesNotMatch(v.deadline,/days to/);
+ const j=job({currentOpenStatus:'unknown',deadlineType:'rolling',reviewDate:'2026-11-15'}),v=comparisonStatusFields(j,'en',today);assert.equal(v.status,availabilityLabel(j,'en',today));assert.equal(v.status,'Check availability');assert.equal(v.status,sheetRow(j,0,'en')[14]);assert.match(v.deadline,/Until filled/);assert.match(v.deadline,/no fixed deadline/);assert.doesNotMatch(v.deadline,/days to/);
  const c=comparisonStatusFields(job({deadlineConflict:true}),'en',today);assert.match(c.deadline,/Conflicting/);assert.match(c.status,/Conflicting/);
 });
 
