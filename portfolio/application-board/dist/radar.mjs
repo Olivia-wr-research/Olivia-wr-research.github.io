@@ -1,16 +1,22 @@
+import {readSupplement,noticeText,noticeCategory} from './reviewed-catalogue.mjs';
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {publicReleaseDataset} from './public-data.mjs';
 import {newestCollected,setupCollectionSort} from './opportunity-sort.mjs?v=product-ready-20261106';
-import {initRoutes,navigate} from './routes.mjs?v=20261213b';
+import {initRoutes,navigate} from './routes.mjs?v=20261213eu';
 import {fundingKind,sourceName,publicOpportunityLabel as opportunityStatusLabel,opportunityState,effectiveDeadline,isPublicOpportunity,collapseProgrammeRows,programmeRounds} from './opportunity.mjs?v=zh-visibility-20261201';
-import {setupGeographyUI,typeLabel,applicationNotes} from './geography-ui.mjs?v=20261213b';
+import {setupGeographyUI,typeLabel,applicationNotes} from './geography-ui.mjs?v=20261213eu';
 import {initLanguage,field,language,t} from './i18n.mjs?v=product-ready-20261106';
 import {setupJourney} from './journey.mjs?v=20261213';
 import {PROFILE_KEY,profile,terms,match} from './matching.mjs?v=20261213';
 import {KEY,parseBackup,backup,validateRecord,safeUrl,validDate} from './core.mjs?v=product-ready-20261106';
-import {tr,$,el,icon,setupShell,availability,checkCaption,queryFor,namedPlace,deadlineView,saveControl} from './atlas.mjs?v=20261213b';
+import {tr,$,el,icon,setupShell,availability,checkCaption,queryFor,namedPlace,deadlineView,saveControl} from './atlas.mjs?v=20261213eu';
 
-const geographyOpportunities=publicReleaseDataset.records;
+const supplement=await readSupplement(publicReleaseDataset.records).catch(()=>null);
+const geographyOpportunities=supplement?.records||publicReleaseDataset.records;
+if(!supplement){
+ const warning=el('p','欧洲专题暂时无法加载，正在显示基础目录。请刷新重试。 / European supplement unavailable. Showing the base catalogue.','warning');
+ $('.focus-tools').before(warning);
+}
 let jobs=geographyOpportunities,p=profile({}),saved=[],savedOnly=false,blocked=false;
 let geographyUI,journey,visibleLimit=20,toastTimer,cache;
 const JOBS_KEY='nextposition-geography-imported-v1';
@@ -106,6 +112,8 @@ function cardFor({j,m},today){
  const check=checkCaption(j,today);
  if(check)factsRow.append(el('small',check,'checked-date'));
  card.append(factsRow);
+ const guidance=field(j,'fit')||noticeText(j,language);
+ if(guidance)card.append(el('p',guidance,'geo-guidance'));
  if(m.score!==null){
   const topicHits=m.components.find(c=>c.label==='研究兴趣')?.hits||[];
   const prefix=topicHits.length?tr('主题匹配','Shared topics'):tr('仅方法匹配','Shared methods only');
@@ -117,6 +125,7 @@ function cardFor({j,m},today){
  for(const [label,key] of [[tr('简介','Overview'),'summary'],[tr('申请要求','Entry requirements'),'requirements'],[tr('语言','Language'),'language'],[tr('经验与年限','Experience & time limits'),'experienceYearsText'],[tr('导师','Supervisor'),'supervisor'],[tr('材料','Documents'),'materials'],[tr('资助','Funding'),'funding'],[tr('薪资','Salary'),'salary'],[tr('资助截止','Funding deadline'),'fundingDeadline'],[tr('截止说明','Deadline notes'),'deadlineNote'],[tr('核对日期','Last checked'),'checkedAt']]){
   const value=field(j,key);if(value)essentials.append(el('dt',label),el('dd',value));
  }
+ if(j.europeIssue&&noticeText(j,language))essentials.append(el('dt',tr('公告复查','Notice check')),el('dd',noticeText(j,language)));
  overview.append(essentials);card.append(overview);
  const programmeId=Object.keys(programmeRounds).find(id=>programmeRounds[id]===j.id);
  if(programmeId){
@@ -164,12 +173,16 @@ function render(){
  journey.updateComparison();
  $('#results-count').textContent=savedOnly?savedCount:count;
  $('#results-title').textContent=tr((savedOnly?'已收藏 ':'共 ')+rows.length+' 条',rows.length+(savedOnly?' saved':' results'));
+ $('.focus-tools').hidden=savedOnly||jobs!==geographyOpportunities||!supplement;
+ $('#focus-europe b').textContent=all.filter(({j})=>j.europeIssue).length;
+ $('#focus-europe').setAttribute('aria-pressed',String($('#geo-time').value==='europe-issue'));
+ $('#focus-work').setAttribute('aria-pressed',String($('#geo-region').value==='europe'&&$('#geo-kind').value==='work'));
  const coverage=$('#coverage-note');coverage.replaceChildren();
  if(savedOnly){
   const tracker=el('a',tr('在申请清单查看全部记录与笔记','All records and notes in Applications'));tracker.href='tracker.html';coverage.append(tracker);
  }else{
   const verified=$('#geo-time').value==='open';
-  const noteText=geographyUI.isFeatured()?tr('先看近期核实在招的机会，搜索和筛选可查全部收录。','Showing verified openings first. Search or filter the full catalogue.'):!confirmedOpen?tr('暂无近期核实在招的机会，请到官网确认受理状态。','No recently verified openings. Check availability at the source.'):verified?tr('仅显示近期核实在招的机会。','Only recently verified openings are shown.'):tr('收录不代表正在招生或招聘。','Check current availability with the institution.');
+  const noteText=$('#geo-time').value==='europe-issue'?tr('按地理相关性选入，请核对专业、语言和资助限制。','Check field, language and funding restrictions.'):geographyUI.isFeatured()?tr('先看近期核实在招的机会，搜索和筛选可查全部收录。','Showing verified openings first. Search or filter the full catalogue.'):!confirmedOpen?tr('暂无近期核实在招的机会，请到官网确认受理状态。','No recently verified openings. Check availability at the source.'):verified?tr('仅显示近期核实在招的机会。','Only recently verified openings are shown.'):tr('收录不代表正在招生或招聘。','Check current availability with the institution.');
   const about=el('button',verified?tr('浏览全部收录','Browse all records'):tr('核验说明','How we check'));
   about.onclick=()=>{if(verified){geographyUI.exploreCatalogue();$('#geo-time').value='all';render();}else $('#data-info').click();};
   coverage.append(document.createTextNode(noteText),about);
@@ -215,6 +228,39 @@ function switchList(savedView){
 setupShell();setupCollectionSort($('#sort'));
 $('#profile-open').onclick=openProfile;
 $('#guide-start').onclick=openProfile;
+function collection(time,work=false){
+ geographyUI.resetTrack();$('#search').value='';$('#sort').value='default';$('#geo-time').value=time;
+ if(work){$('#geo-kind').value='work';$('#geo-region').value='europe';}
+ change();$('#results-title').focus({preventScroll:true});
+}
+$('#focus-europe').onclick=()=>collection($('#geo-time').value==='europe-issue'?'all':'europe-issue');
+$('#focus-work').onclick=()=>collection('all',$('#focus-work').getAttribute('aria-pressed')!=='true');
+$('#daily-leads').onclick=()=>window.dispatchEvent(new Event('terrafar-open-leads'));
+$('#focus-reviews').onclick=()=>{
+ const d=el('dialog',null,'notice-dialog'),bar=el('div',null,'dialog-header'),close=el('button','×');
+ close.setAttribute('aria-label',tr('关闭','Close'));close.onclick=()=>d.close();
+ bar.append(el('h2',tr('受理状态复核','Availability review')),close);d.append(bar);
+ const data=supplement?.packet;
+ if(!data)return;
+ d.append(el('p',tr(data.date+' 对照公告核对了 '+data.reviews.length+' 条旧记录。下方按当日可见目录分类，点击查看详情。','On '+data.date+' we checked '+data.reviews.length+' earlier records. Browse today’s visible catalogue by status.')));
+ const rows=publicJobs(),counts=new Map();
+ for(const row of rows){const k=noticeCategory(row);counts.set(k,(counts.get(k)||0)+1);}
+ const count=(...keys)=>keys.reduce((n,k)=>n+(counts.get(k)||0),0);
+ for(const [key,caption,n,hint] of [
+  ['open',tr('近期核实在招','Verified open'),count('open'),tr('有近期受理证据。仍须在官网确认资格。','Recent acceptance evidence. Check eligibility with the institution.')],
+  ['notice',tr('公告已查，受理待确认','Notice reviewed'),count('notice'),tr('已有公告信息。未确认系统是否仍接受材料。','The notice was reviewed. Current submission availability is unconfirmed.')],
+  ['manual',tr('需进一步复核','Needs follow-up'),count('unknown','redirect','uncertain','conflict','changed'),tr('包含跳转、日期冲突、材料不足或页面变动。','Includes redirects, conflicting dates, page changes and incomplete evidence.')]
+ ]){
+  const go=el('button',caption+' · '+n+'  →','notice-go');go.onclick=()=>{d.close();collection(key);};
+  d.append(go,el('p',hint));
+ }
+ const withdrawn=supplement.records.filter(j=>j.review?.result==='closed');
+ if(withdrawn.length){
+  d.append(el('h3',tr('已撤下的公告','Withdrawn notices')));
+  for(const j of withdrawn){const a=el('a',field(j,'title')+' ↗');a.href=j.review.url;a.rel='noopener noreferrer';a.target='_blank';d.append(a,el('p',j.review.note||tr('原公告已明确撤下。','Original notice withdrawn.')));}
+ }
+ d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
+};
 $('#sort').onchange=()=>{geographyUI.exploreCatalogue();change();};
 function searchCatalogue(){
  if($('#search').value.trim())geographyUI.exploreCatalogue();

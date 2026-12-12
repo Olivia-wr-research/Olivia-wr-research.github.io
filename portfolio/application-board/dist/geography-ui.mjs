@@ -1,6 +1,6 @@
 import './community-entry.mjs?v=20261213';
-import {setupCoverage} from './geography-coverage-ui.mjs?v=20261213';
-import {matchesGeo} from './geography-filters.mjs?v=20261213';
+import {setupCoverage} from './geography-coverage-ui.mjs?v=20261213eu';
+import {matchesGeo} from './geography-filters.mjs?v=20261213eu';
 import {setupCommunity} from './geography-community.mjs?v=product-ready-20261106';
 import {fieldForLanguage,field,language,t} from './i18n.mjs?v=product-ready-20261106';
 import {publicOpportunityLabel as opportunityStatusLabel,applicationTimingLabel,effectiveDeadline} from './opportunity.mjs?v=public-copy-20261107';
@@ -26,13 +26,13 @@ export function applicationNotes(j,lang='zh'){
  return items.flatMap(([k,zh,en])=>{const v=k==='deadline'?effectiveDeadline(j):value(j,k,lang);return v?[(lang==='en'?en:zh)+': '+(Array.isArray(v)?v.join(' → '):v)]:[];}).join('\n').slice(0,6000);
 }
 export function toTSV(rows,lang='zh'){const clean=v=>{const s=String(v??'').replace(/[\t\r\n]+/g,' ');return /^[=+@-]/.test(s)?"'"+s:s;};return '\ufeff'+[lang==='en'?sheetHeadersEn:sheetHeaders,...rows.map((j,i)=>sheetRow(j,i,lang))].map(row=>row.map(clean).join('\t')).join('\r\n');}
-import {$,tr,availability,checkCaption,saveControl} from './atlas.mjs?v=20261213b';
+import {$,tr,availability,checkCaption,saveControl} from './atlas.mjs?v=20261213eu';
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {opportunityState} from './opportunity.mjs?v=zh-visibility-20261201';
 export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachComparison}){
  const cards=$('#cards'),tableButton=$('#table'),download=$('#download'),sourcesButton=$('#sources-tab');
  const tableWrap=$('.geo-table-wrap'),list=$('#list'),active=$('.active-filters');
- let rows=[],mode='cards',sourcesData=[],sourceQuery='';
+ let rows=[],mode='cards';
  function facet(id,choices){
   const select=$('#'+id);
   for(const [v,zh,en] of choices){
@@ -43,10 +43,34 @@ export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachC
  const level=facet('geo-level',[['all','全部学历／岗位','All degrees / roles'],['masters','硕士 · MA / MSc / MRes','Master’s · MA / MSc / MRes'],['phd','博士 · PhD / DPhil','Doctorate · PhD / DPhil'],['postdoc','博士后','Postdoctoral roles'],['faculty','教职','Faculty positions'],['research','研究员及其他工作','Research & other jobs']]);
  const region=facet('geo-region',[['all','全部地区','All regions'],['europe','欧洲','Europe'],['americas','美洲','Americas'],['seasia','东南亚','Southeast Asia'],['oceania','澳洲及新西兰','Australia & New Zealand'],['easia','东亚','East Asia'],['other','其他地区','Other regions']]);
  const discipline=facet('geo-discipline',[['all','全部地理方向','All geography fields'],['human','人文 · 城市 · 经济','Human · urban · economic'],['physical','自然 · 环境 · 气候','Physical · environment · climate'],['gis','GIS · 遥感 · 空间数据','GIS · remote sensing · spatial data'],['general','综合地理','General geography']]);
- const time=facet('geo-time',[['all','全部收录','All listings'],['open','近期核实在招','Verified open'],['14','14天内截止','Due within 14 days'],['30','30天内截止','Due within 30 days'],['90','90天内截止','Due within 90 days'],['rolling','滚动评审','Rolling review'],['unknown','待核实或有冲突','Unverified or conflicting']]);
- const sourceDialog=node('dialog');sourceDialog.id='geo-sources-dialog';const sourceHead=node('div',undefined,'dialog-header'),sourceTitle=node('h2'),close=node('button','×');close.setAttribute('aria-label','Close / 关闭');close.onclick=()=>sourceDialog.close();sourceHead.append(sourceTitle,close);const sourceNote=node('p'),search=node('input');search.type='search';search.setAttribute('aria-label','Find an institution or source / 查找机构或来源');const sourceList=node('div');sourceDialog.append(sourceHead,sourceNote,search,sourceList);document.body.append(sourceDialog);
- function drawSources(){const en=language==='en';sourceTitle.textContent=en?'Source directory':'来源目录';sourceNote.textContent=en?'Checked official pages, followed by historical source domains. A programme page is not an open vacancy. Historical leads still need checking.':'先列出已核对的官方页面，再列出待核验的历史来源。项目页不等于在招岗位；历史线索仍需逐站核验。';search.placeholder=en?'Search institution or domain':'搜索机构或网站';sourceList.replaceChildren();const filtered=sourcesData.filter(s=>(s.domain+' '+s.institutions.join(' ')).toLowerCase().includes(sourceQuery));for(const s of filtered){const card=node('article',undefined,'geo-source-card'),a=node('a',s.institutions[0]+' · '+s.domain);a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';card.append(a,node('p',s.institutions.slice(0,5).join(' · ')),node('small',s.verificationStatus==='official_verified'?(en?'Official page checked · see record status':'官方页面已核对 · 招生状态见对应记录'):(en?'Historical lead · verify at the institution':'历史来源线索 · 请回到机构核验')));sourceList.append(card);}if(!filtered.length)sourceList.append(node('p',en?'No matching sources.':'未找到匹配来源。'));}
- search.oninput=()=>{sourceQuery=search.value.trim().toLowerCase();drawSources();};sourcesButton.onclick=async()=>{drawSources();sourceDialog.showModal();search.focus();if(!sourcesData.length)try{sourceList.replaceChildren(node('p',tr('正在加载来源…','Loading sources…')));const response=await fetch(new URL('./geography-sources.json',import.meta.url));if(!response.ok)throw Error();const historical=(await response.json()).sources;const official=await fetch(new URL('./geography-official-sources.json',import.meta.url));if(!official.ok)throw Error();sourcesData=[...(await official.json()).sources,...historical];drawSources();}catch{sourceList.replaceChildren(node('p',language==='en'?'Source directory could not load. Please retry.':'来源目录加载失败，请重试。'));}};
+ const time=facet('geo-time',[['all','全部收录','All listings'],['open','近期核实在招','Verified open'],['europe-issue','欧洲专题','Europe selection'],['notice','公告已查，受理未确认','Notice reviewed, portal unconfirmed'],['manual','需进一步复核','Needs follow-up'],['14','14天内截止','Due within 14 days'],['30','30天内截止','Due within 30 days'],['90','90天内截止','Due within 90 days'],['rolling','滚动评审','Rolling review'],['unknown','待核实或有冲突','Unverified or conflicting']]);
+ // Keep the directory outside main so it also opens over details and researchers.
+ const sourceDialog=node('dialog');sourceDialog.id='geo-sources-dialog';
+ sourceDialog.setAttribute('aria-labelledby','source-title');
+ document.body.append(sourceDialog);
+ sourcesButton.onclick=()=>openDirectory('all');
+ window.addEventListener('terrafar-open-leads',()=>openDirectory('leads'));
+ async function openDirectory(scope){
+  if(sourceDialog.open)return;
+  const close=node('button','×'),title=node('h2',tr('来源目录','Source directory'));
+  title.id='source-title';
+  close.setAttribute('aria-label',tr('关闭来源目录','Close directory'));
+  close.onclick=()=>sourceDialog.close();
+  const head=node('header',undefined,'source-header'),panel=node('div',undefined,'source-panel');
+  head.append(title,close);
+  panel.append(node('p',tr('正在读取来源…','Loading sources…')));
+  sourceDialog.replaceChildren(head,panel);
+  sourceDialog.showModal();
+  try{
+   const directory=await import('./source-directory.mjs?v=20261213');
+   if(panel.isConnected&&sourceDialog.open)await directory.showSources(sourceDialog,panel,scope);
+  }catch{
+   if(!panel.isConnected||!sourceDialog.open)return;
+   const retry=node('button',tr('重试','Retry'),'primary');
+   retry.onclick=()=>{sourceDialog.close();openDirectory(scope);};
+   panel.replaceChildren(node('p',tr('暂时无法读取目录，请检查网络。','Unable to load the directory. Check your connection.')),retry);
+  }
+ }
  const type=facet('geo-kind',[
   ['all','全部类型','All listing types'],['programme','常设学位项目','Degree programmes'],
   ['intake','当期招生','Current intakes'],['study','具体硕博项目','Specific projects'],['work','工作与科研','Research jobs']
@@ -74,7 +98,7 @@ export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachC
   level.value=['masters','phd'].includes(v)?v:'all';
   onChange();
  };
- const toolbar=$('.utilities');setupCommunity(toolbar);setupCoverage(toolbar);
+ const toolbar=$('.utilities');setupCommunity(toolbar);setupCoverage(toolbar,getJobs);
  function setMode(next){
   mode=next;
   try{localStorage.setItem('terrafar-view',mode);}catch{}
@@ -128,7 +152,6 @@ export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachC
   const x=tableWrap.scrollLeft,y=tableWrap.scrollTop;
   tableWrap.replaceChildren();
   if(table){renderTable(today);tableWrap.scrollLeft=x;tableWrap.scrollTop=y;}
-  if(sourceDialog.open)drawSources();
  }
  function resetTrack(){automaticTime=false;for(const s of selects)s.value='all';}
  // An initial featured subset must never constrain a catalogue query.
