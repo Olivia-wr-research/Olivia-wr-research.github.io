@@ -6,7 +6,7 @@ import {field,language,t,localizedResearch} from './i18n.mjs?v=product-ready-202
 import {chineseRole,chineseSchool,chineseText,cleanDisplay} from './chinese-display.mjs';
 import {profileStats} from './mentor-core.mjs';
 import {pilotOpportunityEvidence,pilotApplicationLinks} from './research-opportunity-evidence.mjs';
-import {availability} from './atlas.mjs';
+import {availability,verifiedOn} from './atlas.mjs?v=20261213b';
 let app,host,listState=null,serial=0,dataPromise,researchPromise;
 function linkedResearch(){
  if(!researchPromise)researchPromise=fetch('research-pilot.json').then(response=>{
@@ -62,7 +62,9 @@ function opportunity(record,d,from){const j={...record,deadline:effectiveDeadlin
  const roundId=programmeRounds[j.id];if(roundId&&app.getJobs().some(x=>x.id===roundId)){host.append(section('当前申请轮次',E('p','本页是常设项目介绍；当期受理状态与截止时间请查看关联轮次。'),local('查看当前申请轮次 →','opportunity',roundId)));}
  const status=E('div',null,'detail-status');
  status.append(availability(record,calendarDate()),E('span',applicationTimingLabel(record,language)));
- if(record.checkedAt)status.append(E('span',text('资料核对 ','Last checked ')+record.checkedAt));
+ const latest=verifiedOn(record);
+ if(latest)status.append(E('span',text('在招复核 ','Availability verified ')+latest));
+ if(record.checkedAt)status.append(E('span',text('资料核对 ','Listing checked ')+record.checkedAt));
  host.append(status);
  const actions=E('div',null,'route-actions'),save=E('button',app.isSaved(j)?'已收藏到申请清单':'收藏到申请清单');save.setAttribute('aria-pressed',String(app.isSaved(record)));
  save.onclick=()=>{app.save(record);save.textContent=t(app.isSaved(record)?'已收藏到申请清单':'收藏到申请清单');save.setAttribute('aria-pressed',String(app.isSaved(record)));};const original=link('官方原帖 ↗',j.url);original.className='action-link';actions.append(original);if(j.applicationUrl&&j.applicationUrl!==j.url){const apply=link('申请入口 ↗',j.applicationUrl);apply.className='action-link primary';actions.append(apply);}actions.append(save,fitEntry(j,language),feedback('opportunity:'+j.id));host.append(actions);

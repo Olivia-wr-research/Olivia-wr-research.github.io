@@ -26,7 +26,7 @@ export function applicationNotes(j,lang='zh'){
  return items.flatMap(([k,zh,en])=>{const v=k==='deadline'?effectiveDeadline(j):value(j,k,lang);return v?[(lang==='en'?en:zh)+': '+(Array.isArray(v)?v.join(' → '):v)]:[];}).join('\n').slice(0,6000);
 }
 export function toTSV(rows,lang='zh'){const clean=v=>{const s=String(v??'').replace(/[\t\r\n]+/g,' ');return /^[=+@-]/.test(s)?"'"+s:s;};return '\ufeff'+[lang==='en'?sheetHeadersEn:sheetHeaders,...rows.map((j,i)=>sheetRow(j,i,lang))].map(row=>row.map(clean).join('\t')).join('\r\n');}
-import {$,tr,availability,saveControl} from './atlas.mjs';
+import {$,tr,availability,checkCaption,saveControl} from './atlas.mjs?v=20261213b';
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {opportunityState} from './opportunity.mjs?v=zh-visibility-20261201';
 export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachComparison}){
@@ -53,6 +53,8 @@ export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachC
  ]);
  const selects=[level,region,time,discipline,type,$('#country'),$('#funding'),$('#source')];
  for(const select of selects)select.onchange=()=>{
+  if(select===time)automaticTime=false;
+  else exploreCatalogue();
   if(select===level){
    if(['masters','phd'].includes(level.value)&&type.value==='work')type.value='all';
    if(['faculty','postdoc','research'].includes(level.value)&&type.value!=='work')type.value='all';
@@ -67,6 +69,7 @@ export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachC
  const buttons=[...document.querySelectorAll('[data-task]')];
  for(const b of buttons)b.onclick=()=>{
   const v=b.dataset.task;
+  exploreCatalogue();
   type.value=v==='work'?'work':'all';
   level.value=['masters','phd'].includes(v)?v:'all';
   onChange();
@@ -95,7 +98,7 @@ export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachC
    const status=node('td');status.append(availability(j,today));row.append(status);
    const action=node('td'),source=node('a',tr('原帖','Source'));source.href=j.url;source.target='_blank';source.rel='noopener noreferrer';
    action.append(saveControl(j,isSaved(j),onSave),source);attachComparison(action,j);row.append(action);
-   for(const v of [field(j,'duration'),field(j,'summary'),tableTopics(j.topics,language),j.checkedAt])row.append(node('td',v||'—'));
+   for(const v of [field(j,'duration'),field(j,'summary'),tableTopics(j.topics,language),checkCaption(j,today)])row.append(node('td',v||'—'));
    tbody.append(row);
   }
   table.append(tbody);tableWrap.append(table);
@@ -127,15 +130,25 @@ export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachC
   if(table){renderTable(today);tableWrap.scrollLeft=x;tableWrap.scrollTop=y;}
   if(sourceDialog.open)drawSources();
  }
- function resetTrack(){for(const s of selects)s.value='all';}
+ function resetTrack(){automaticTime=false;for(const s of selects)s.value='all';}
+ // An initial featured subset must never constrain a catalogue query.
+ // Keep an explicitly chosen status or deadline when other facets change.
+ let automaticTime=false;
+ function exploreCatalogue(){
+  if(automaticTime&&time.value==='open')time.value='all';
+  automaticTime=false;
+ }
+ function isFeatured(){return automaticTime&&time.value==='open';}
  function defaultTime(today=calendarDate()){
   time.value=getJobs().some(j=>opportunityState(j,today).eligibleForOpenRecommendation)?'open':'all';
+  automaticTime=time.value==='open';
  }
  defaultTime();
  return {
-  getState:()=>({track:'all',mode}),restoreState:s=>{
+  getState:()=>({track:'all',mode,automaticTime:isFeatured()}),restoreState:s=>{
+   automaticTime=s?.automaticTime===true;
    mode=s?.mode==='table'?'table':'cards';
-  },resetTrack,defaultTime,update,
+  },resetTrack,defaultTime,exploreCatalogue,isFeatured,update,
   accepts:(j,today)=>matchesGeo(j,{track:'all',level:level.value,region:region.value,discipline:discipline.value,time:time.value,kind:type.value},today)
  };
 }
