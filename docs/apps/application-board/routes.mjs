@@ -1,4 +1,4 @@
-import {attachPeriods,periodRows,lookupPeriods} from './research-periods.mjs?v=20261213period';
+import {attachPeriods,periodRows,lookupPeriods} from './research-periods.mjs?v=20261213period2';
 import {readingType,attachReadings,displayedTopics,readingLabel,readingShortcuts,readingIdentity,researchIndex,indexPapers,queryTerms,hasWords,readingFor,relatedReadings,articleSearch} from './research-reading.mjs?v=20261213read2';
 import {sourceWorld,worldRank,worldLabel,acceptsRanks,extendWorld,sourceQS,comparableRank,rankLabel,fold,scholarHits,scholarQuery,scholarProfile,topicalArea,relatedToSchool,extendScholars} from './scholars.mjs?v=20261213read';
 import {termLabel} from './matching.mjs?v=20261213guide2';
@@ -214,7 +214,7 @@ function periodView(p,detail=false){
   block.append(E('small',text('近三年、五年发文量和主题待核实','3- and 5-year records unavailable'),'period-gap'));
   if(detail){
    const run=E('button',text('查询 OpenAlex 发文记录','Check OpenAlex'),'period-lookup');
-   const status=E('small',text('仅查询公开姓名或 ORCID，并在本页核对作者身份。','Only the public name or ORCID is sent. Author matching runs locally.'));
+   const status=E('small',text('仅使用公开姓名或作者标识。数据库归属需要复核。','Only the public name or author ID is sent. Verify the database attribution.'));
    status.setAttribute('role','status');
    run.onclick=async()=>{
     run.disabled=true;status.textContent=text('正在核对作者及发文年份…','Checking author and years…');
@@ -222,7 +222,8 @@ function periodView(p,detail=false){
      const result=await lookupPeriods(p);sessionStats.set(p.id,result);
      block.replaceChildren(periodView(p,true));
     }catch(err){
-     status.textContent=err.message==='identity'?text('姓名和机构不足以唯一确认作者，未采用数据。','No unique author match.'):
+     status.textContent=err.message==='limit'?text('OpenAlex 当前查询额度已用完，请稍后再试。','OpenAlex rate limit reached. Please try later.'):
+      err.message==='identity'?text('姓名和机构不足以唯一确认作者，未采用数据。','No unique author match.'):
       err.message==='empty'?text('未检索到符合条件的记录，无法确认发文量。','No qualifying records. Count unconfirmed.'):
       text('未取得完整数据，请稍后重试或查阅校方记录。','Incomplete result. Retry later or see the university profile.');
      run.disabled=false;
@@ -555,14 +556,16 @@ function researcherDirectory(d,from){
 function researcher(p,d,from,host,preferred=null,openRelated=null){
  const detail=d.researchers.find(x=>x.id===p.id)||{};
  host.append(E('h1',cleanDisplay(p.name)),E('p',[institutionLabel(p),unitLabel(p)||researchDiscipline(p.department),roleCaption(p)].filter(Boolean).join(' · '),'profile-byline'));
- const subjects=researchTopics(p).length?researchTopics(p):keyTopics(p),topicLine=subjects.join(' · ');
+ const subjects=researchTopics(p),topicLine=subjects.join(' · ');
  const bio=credential(p);
  if(bio)host.append(p.period?.background?link(bio+' ↗',p.period.background[2]):E('p',bio,'academic-line'));
  const content=section(text('研究方向','Research topics'));
  if(subjects.length)content.append(tagsLine(subjects));
  if(p.summary&&p.summary!==topicLine&&!p.summary.includes(' · '))content.append(E('p',text(chineseText(p.summary),p.summary)));
  if(!subjects.length&&!p.summary){
-  if(p.readings?.length){
+  if(p.period){
+   content.append(E('p',text('根据所列期刊文章概括','Based on listed journal items')),tagsLine(keyTopics(p)));
+  }else if(p.readings?.length){
    content.append(E('p',text('从以上作品提取的主题','Topics from the selected works')),
     tagsLine([...new Set(p.readings.flatMap(w=>w.tags).map(k=>readingLabel(k,language)))]));
   }else content.append(E('p',text('暂未查到个人研究方向说明。','Individual research interests are unconfirmed.')));

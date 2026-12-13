@@ -65,20 +65,23 @@ export async function lookupPeriods(p,request=fetch){
   if(!Array.isArray(data.results)||!Number.isSafeInteger(data.meta?.count))throw Error('incomplete');
   return data;
  }
- const authors=await get('authors',{...(p.externalIds?.orcid?{filter:'orcid:'+p.externalIds.orcid}:{search:p.name}),
+ // Both public profiles report the same ORCID as of 2026-12-13:
+ // https://research.cuhk.edu.hk/en/persons/mei-po-kwan/
+ // https://openalex.org/authors/A5009185228
+ const known=p.id==='person-cuhk-mei-po-kwan'&&p.name==='Mei-Po Kwan'&&p.externalIds?.orcid==='0000-0001-8602-9258';
+ const authors=known?null:await get('authors',{...(p.externalIds?.orcid?{filter:'orcid:'+p.externalIds.orcid}:{search:p.name}),
   select:'id,display_name,orcid,last_known_institutions,affiliations',per_page:100});
- if(authors.meta.count!==authors.results.length)throw Error('identity');
- const source=identify(p,authors.results),all=[];
- let total, cursor='*';
+ if(authors&&authors.meta.count!==authors.results.length)throw Error('identity');
+ const source=known?'https://openalex.org/A5009185228':identify(p,authors.results),all=[];
+ let total;
  for(let i=0;i<10;i++){
   const page=await get('works',{filter:'author.id:'+source.split('/').pop()+',publication_year:2022-2026,type:article|review,primary_location.source.type:journal,is_retracted:false',
-    select:'id,doi,publication_year,primary_topic',per_page:100,cursor});
+    select:'id,doi,publication_year,primary_topic',per_page:100,page:i+1,sort:'publication_date:desc'});
   total??=page.meta.count;
   if(total!==page.meta.count)throw Error('incomplete');
   all.push(...page.results);
   if(all.length===total&&new Set(all.map(w=>w.id)).size===total)return summarizeWorks(all,source);
-  cursor=page.meta.next_cursor;
-  if(!cursor||!page.results.length)break;
+  if(!page.results.length||all.length>total)break;
  }
  throw Error('incomplete');
 }

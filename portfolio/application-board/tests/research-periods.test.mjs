@@ -65,3 +65,16 @@ test('Live metadata is counted only after complete pagination and DOI deduplicat
  await assert.rejects(lookupPeriods(p,async()=>({ok:false,status:429})),/limit/);
  await assert.rejects(lookupPeriods(p,async()=>({ok:true,json:async()=>({meta:{count:2},results:[a]})})),/identity/);
 });
+test('A verified ORCID mapping skips ambiguous author search and still requires complete pages',async()=>{
+ const person=get('Mei-Po Kwan');
+ const fetchPage=async url=>{
+  const q=new URL(url).searchParams;
+  assert.ok(q.get('filter').startsWith('author.id:A5009185228,'));
+  const page=Number(q.get('page'));
+  const results=page===1?Array.from({length:100},(_,i)=>work('id'+i,2026,'Topic')):[work('other',2023,'Older')];
+  return {ok:true,json:async()=>({meta:{count:101},results})};
+ };
+ const record=await lookupPeriods(person,fetchPage);
+ assert.deepEqual(periodRows(record).map(w=>w.count),[100,101]);
+ await assert.rejects(lookupPeriods(person,async()=>({ok:true,json:async()=>({meta:{count:101},results:[]})})),/incomplete/);
+});
