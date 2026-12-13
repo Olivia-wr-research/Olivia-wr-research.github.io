@@ -1,4 +1,4 @@
-import {sourceQS,comparableRank,rankLabel,scopeIncludes,fold,topicIndex,scholarHits,scholarQuery,scholarProfile,scholarTopics,topicalArea,relatedToSchool,extendScholars} from './scholars.mjs?v=20261213guide2';
+import {sourceWorld,worldRank,worldLabel,acceptsRanks,extendWorld,sourceQS,comparableRank,rankLabel,fold,topicIndex,scholarHits,scholarQuery,scholarProfile,scholarTopics,topicalArea,relatedToSchool,extendScholars} from './scholars.mjs?v=20261213world';
 import {termLabel} from './matching.mjs?v=20261213guide2';
 import {hasProfile} from './decision.mjs?v=20261213guide2';
 import {fitEntry} from './fit-entry.mjs?v=20261213qa';
@@ -58,12 +58,14 @@ export async function loadRouteData(fetcher=fetch){
 async function data(){
  if(!dataPromise)dataPromise=Promise.all([
   loadRouteData(),import('./role-directory.mjs?v=20261213').catch(()=>null),
-  fetch('geography-scholars.json?v=20261213guide',{signal:AbortSignal.timeout?.(12000)}).then(r=>r.ok?r.json():null).catch(()=>null)
- ]).then(([base,roles,packet])=>{
-  const people=roles?roles.extendPeople(base.people):base.people;
-  const initial={...base,people,roleSupplementMissing:!roles};
-  if(packet)try{return {...initial,people:extendScholars(people,packet)};}catch{/* Keep legacy profiles usable. */}
-  return {...initial,schoolsMissing:true};
+  ...['geography-scholars.json?v=20261213guide','world-scholars.json?v=20261213world'].map(file=>
+   fetch(file,{signal:AbortSignal.timeout?.(12000)}).then(r=>r.ok?r.json():null).catch(()=>null))
+ ]).then(([base,roles,packet,world])=>{
+  let people=roles?roles.extendPeople(base.people):base.people;
+  let schoolsMissing=false,worldMissing=false;
+  try{people=extendScholars(people,packet);}catch{schoolsMissing=true;}
+  try{people=extendWorld(people,world);}catch{worldMissing=true;}
+  return {...base,people,roleSupplementMissing:!roles,schoolsMissing,worldMissing};
  }).catch(e=>{dataPromise=null;throw e;});
  return dataPromise;
 }
@@ -96,7 +98,7 @@ function opportunity(record,d,from){const j={...record,deadline:effectiveDeadlin
  tools.append(profileButton);
  if(record.topics?.length||record.methods?.length){
   const people=local(text('按此机会查研究者 →','Find researchers by these tags →'),'researchers','',j.id);
-  people.href+='&focus=opportunity&scope=all';tools.append(people);
+  people.dataset.linkedTopics='true';tools.append(people);
  }
  advice.append(tools);host.append(advice);
  host.append(section('中文速览',E('p',j.summary),facts([['项目／岗位类型',({'masters-intake':'硕士当期招生','phd-intake':'博士当期招生','phd-programme':'博士学位项目','masters-programme':'硕士学位项目','phd-project':'博士研究项目',phd:'博士',postdoc:'博士后',research:'科研工作',faculty:'教职'}[j.type]||j.type)],[text('研究任务','Research responsibilities'),field(record,'researchTasks')],[text('必备资格','Required qualifications'),j.requirements],[text('地理学关联','Geography connection'),field(record,'fit')],[text('经验与年限','Experience & time limits'),field(record,'experienceYearsText')],[text('合同性质','Contract type'),field(record,'contractNature')],['语言要求',j.europeIssue?'':j.language],['材料清单',j.materials],['申请方式',j.applicationProcess||j.applicationSteps],['期限／学制',j.duration]])));
@@ -189,9 +191,16 @@ function researcherDirectory(d,from){
  const theirs=scholarQuery([...(reference?.topics||[]),...(reference?.methods||[])].join(','));
  const query=new URLSearchParams(location.search);
  const last=directoryFilters?.language===language&&directoryFilters.from===from?directoryFilters:null;
- let scope=query.get('scope')||last?.scope||'all';
- if(!['all','10','50','band','100'].includes(scope))scope='all';
- let mode=query.get('focus')||last?.mode||(theirs.length?'opportunity':'all');
+ // Old bookmarks become initial filter selections. From here on, filters
+ // and previews stay in this directory and never create a new history entry.
+ const oldScope=query.get('scope'),oldFocus=query.get('focus');
+ if(oldScope||oldFocus){
+  const url=new URL(location.href);
+  url.searchParams.delete('scope');url.searchParams.delete('focus');
+  history.replaceState(history.state,'',url);
+ }
+ let mode=oldFocus==='signals'?'all':oldFocus||last?.mode||(theirs.length?'opportunity':'all');
+ let signals=oldFocus?oldFocus==='signals':last?.signals||false;
  let visible=last?.visible||36;
  const country=p=>field(p,'country')||'',school=institutionLabel;
  const reviewed=text('本轮更新的院系与职务','Recent affiliation updates');
@@ -199,8 +208,8 @@ function researcherDirectory(d,from){
  const roles=p=>[text(...roleLabels[roleGroup(p)]),...(p.roleDate?[reviewed]:[]),...(p.positionConflict?[notes]:[])];
  const meta=d.people.map(p=>{
   const index=topicIndex(p),area=researchDiscipline(topicalArea(p));
-  return {p,area,rank:comparableRank(p),values:[[country(p)],[school(p)],[area],roles(p)],
-   who:fold([p.name,p.nameZh,officialTitle(p),roleCaption(p),p.institution,p.institutionEn,school(p),unitLabel(p),p.unitEn].join(' ')),
+  return {p,area,rank:comparableRank(p),world:worldRank(p),values:[[country(p)],[school(p)],[area],roles(p)],
+   who:fold([p.name,p.nameZh,officialTitle(p),roleCaption(p),p.institution,p.institutionEn,p.institutionZh,p.qsWorldSchool,school(p),unitLabel(p),p.unitEn].join(' ')),
    what:index.join(' '),mine:scholarHits(index,mine),opportunity:scholarHits(index,theirs)};
  });
  const selectBox=(label,options,value='')=>{
@@ -215,84 +224,112 @@ function researcherDirectory(d,from){
  };
  const nameSearch=search(text('姓名、学校或职务','Name, university or title'),text('输入校名、院系或姓名','University, department or name'),last?.name);
  nameSearch.className='researcher-name-search';
+ const topicSearch=search(text('细分研究方向','Research topic'),text('如 经济地理、GIS、迁移','e.g. GIS, migration'),last?.topic);
  const options=[text('国家或地区','Country or region'),text('学校','University'),text('方向分类（按标签）','Field based on tags'),text('职务类别','Appointment type')];
  const selects=options.map((label,i)=>{
-  const map=new Map();
-  for(const row of meta)for(const key of row.values[i])if(key&&!map.has(key))map.set(key,row);
-  const values=[...map.keys()].sort((a,b)=>(i===1?map.get(a).rank-map.get(b).rank:0)||a.localeCompare(b));
-  return selectBox(label,[['',text('全部','All')],...values.map(key=>{
-   const row=map.get(key);
-   return [key,i===1&&Number.isFinite(row.rank)?'QS '+rankLabel(row.p)+' · '+key:key];
-  })],last?.selects[i]);
+  const sorted=[...new Set(meta.flatMap(r=>r.values[i]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  return selectBox(label,[['',text('全部','All')],...sorted.map(key=>[key,key])],last?.selects[i]);
  });
- const topicSearch=search(text('细分研究方向','Research topic'),text('如 经济地理、GIS、迁移','e.g. GIS, migration'),last?.topic);
+ const limit=n=>text('前 '+n,'Top '+n);
+ const all=[['all',text('不限','Any')]];
+ const world=selectBox(text('QS 综合排名 · 2027','QS overall · 2027'),[...all,...[50,100,200].map(n=>[String(n),limit(n)])],last?.world);
+ const geo=selectBox(text('QS 地理学 · 2026','QS geography · 2026'),[...all,...[10,50,100].map(n=>[String(n),limit(n)]),['band','51–100']],oldScope||last?.geo);
+ // Keep related ranking choices together both visually and in tab order.
+ filters.insertBefore(world.parentElement,selects[2].parentElement);
+ filters.insertBefore(geo.parentElement,selects[2].parentElement);
  const heading=E('div',null,'scholar-summary');
  const schoolCount=arr=>new Set(arr.map(row=>school(row.p))).size;
- const covered=schoolCount(meta.filter(row=>row.rank<=51));
- heading.append(E('strong',text('QS 地理学 2026','QS Geography 2026')),
-  E('span',text('前 100 所已覆盖 '+covered+' 所','Coverage of top 100 · '+covered)),
-  E('span',text('全库 '+schoolCount(meta)+' 所学校 · '+d.people.length+' 条任职档案',schoolCount(meta)+' universities · '+d.people.length+' profiles')),
-  link(text('排名依据 ↗','Ranking source ↗'),sourceQS));
- const scopes=E('div',null,'decision-filters'),controls=E('div',null,'decision-filters scholar-modes');
+ const subjectCount=schoolCount(meta.filter(row=>Number.isFinite(row.rank)));
+ const worldCount=schoolCount(meta.filter(row=>Number.isFinite(row.world)));
+ const tallies=E('strong',text(schoolCount(meta)+' 所学校 · '+d.people.length+' 条任职档案',schoolCount(meta)+' universities · '+d.people.length+' profiles'));
+ heading.append(tallies,
+  link(text('QS 综合 2027 · '+worldCount+' 所 ↗','QS overall 2027 · '+worldCount+' universities ↗'),sourceWorld),
+  link(text('QS 地理 2026 · '+subjectCount+' 所 ↗','QS geography 2026 · '+subjectCount+' universities ↗'),sourceQS));
+ const controls=E('div',null,'decision-filters scholar-modes');
+ const rankText=p=>[
+  worldLabel(p)?text('综合 ','Overall ')+worldLabel(p):'',
+  Number.isFinite(comparableRank(p))?text('地理 ','Geography ')+rankLabel(p):''
+ ].filter(Boolean);
+ function refreshSchools(){
+  const chosen=selects[1].value;
+  const matches=meta.filter(r=>acceptsRanks(r.p,world.value,geo.value)&&(!selects[0].value||r.values[0].includes(selects[0].value)));
+  const unique=new Map(matches.map(r=>[school(r.p),r]));
+  const entries=[...unique.entries()].sort(([a,ra],[b,rb])=>
+   (world.value!=='all'?ra.world-rb.world:geo.value!=='all'?ra.rank-rb.rank:0)||a.localeCompare(b,language==='en'?'en':'zh'));
+  const first=E('option',text('全部学校','All universities')+' · '+entries.length);first.value='';
+  selects[1].replaceChildren(first);
+  for(const [name,row] of entries){
+   const option=E('option',[name,...rankText(row.p)].join(' · '));
+   option.value=name;selects[1].append(option);
+  }
+  if(unique.has(chosen))selects[1].value=chosen;
+ }
+ refreshSchools();
  const quick=E('div',null,'topic-quick');
  quick.append(E('span',text('试试相关方向','Explore topics')));
  for(const term of ['经济地理','创新网络','知识网络','人才流动','科学计量','社会网络','城市地理','GIS']){
   const b=E('button',termLabel(term,language));
-  b.onclick=()=>{topicSearch.value=b.textContent;mode='all';visible=36;draw();};
+  b.onclick=()=>{topicSearch.value=b.textContent;visible=36;draw();};
   quick.append(b);
  }
  const action=E('div',null,'route-actions scholar-tools');
  const edit=E('button',text('编辑匹配档案','Edit interests'));edit.onclick=()=>app.openProfile();
  const clear=E('button',text('清空筛选','Clear filters'));
- const recent=E('button',text('查看本轮更新','View updated profiles')+' · '+d.people.filter(p=>p.roleDate).length);
- if(!d.roleSupplementMissing)action.append(recent);
  action.append(edit,clear);
- const switcher=(box,key,caption,type)=>{
+ const switcher=(key,caption)=>{
   const b=E('button',caption);b.dataset.key=key;
   b.onclick=()=>{
-   if(type==='scope'){scope=key;selects[1].value='';}
-   else{if(key==='mine'&&!mine.length){mode=key;save();const u=new URL(location.href);u.searchParams.set('focus','mine');history.replaceState(history.state,'',u);app.openProfile();return;}mode=key;}
+   if(key==='signals')signals=!signals;
+   else if(key==='mine'&&!mine.length){save();directoryFilters.mode='mine';app.openProfile();return;}
+   else mode=key;
    visible=36;draw();
-  };box.append(b);
+  };controls.append(b);
  };
- for(const [key,label] of [['all',text('所有学校','All schools')],['10',text('前 10','Top 10')],['50',text('前 50','Top 50')],['band','51–100'],['100',text('前 100','Top 100')]])switcher(scopes,key,label,'scope');
- const modes=[['all',text('全部研究者','All profiles')],['mine',text('与我方向相交','My interests')],['signals',text('有指导意向说明','Supervision statements')],['topics',text('有方向记录','Topics available')],['saved',text('我关注的','Following')]];
+ const modes=[['all',text('全部研究者','All profiles')],['mine',text('与我方向相交','My interests')],['topics',text('有方向记录','Topics available')],['saved',text('我关注的','Following')]];
  if(reference)modes.splice(1,0,['opportunity',text('与此机会同方向','Shared listing topics')],['school',text('同校研究者','Same university')]);
  if(!modes.some(([k])=>k===mode)||mode==='mine'&&!mine.length)mode='all';
- for(const [key,label] of modes)switcher(controls,key,label,'mode');
+ for(const [key,label] of modes)switcher(key,label);
+ const signalLabel=text('只看有指导意向','Supervision statements only');
+ switcher('signals',signalLabel);
+ const signalFilter=controls.lastElementChild;
  function save(){
-  directoryFilters={language,from,scope,mode,visible,name:nameSearch.value,topic:topicSearch.value,selects:selects.map(s=>s.value)};
+  directoryFilters={language,from,world:world.value,geo:geo.value,signals,mode,visible,name:nameSearch.value,topic:topicSearch.value,selects:selects.map(s=>s.value)};
  }
  const matches=(key,q)=>!q||fold(q).split(/[\s,，、]+/).every(word=>key.includes(word));
  function draw(){
   save();results.replaceChildren();
-  const url=new URL(location.href);
-  url.searchParams.set('scope',scope);url.searchParams.set('focus',mode);
-  if(url.href!==location.href)history.replaceState(history.state,'',url);
-  for(const [box,active] of [[scopes,scope],[controls,mode]])for(const b of box.children)b.setAttribute('aria-pressed',String(b.dataset.key===active));
+  for(const b of controls.children)b.setAttribute('aria-pressed',String(b===signalFilter?signals:b.dataset.key===mode));
   let followed;
   try{followed=new Set(JSON.parse(localStorage.getItem('np-mentors')||'[]'));}catch{followed=new Set();}
   const hits=row=>mode==='opportunity'?row.opportunity:row.mine;
   const accept={all:()=>true,mine:r=>r.mine.length,opportunity:r=>r.opportunity.length,school:r=>relatedToSchool(r.p,reference),
    topics:r=>!!r.what,saved:r=>followed.has(r.p.id),signals:r=>!!r.p.statement};
-  const filtered=meta.filter(r=>scopeIncludes(r.p,scope)&&selects.every((sel,i)=>!sel.value||r.values[i].includes(sel.value))
+  const ranked=meta.filter(r=>acceptsRanks(r.p,world.value,geo.value)&&selects.every((sel,i)=>!sel.value||r.values[i].includes(sel.value))
    &&matches(r.what,topicSearch.value)&&matches(r.who,nameSearch.value));
+  const filtered=signals?ranked.filter(accept.signals):ranked;
+  signalFilter.textContent=signalLabel+' · '+ranked.filter(accept[mode]).filter(accept.signals).length;
   const list=filtered.filter(accept[mode]);
   for(const [i,[key,label]] of modes.entries())controls.children[i].textContent=label+' · '+filtered.filter(accept[key]).length;
   // Interleave schools so that a long single roster cannot fill the first page.
   const order=new Map();
+  list.sort((a,b)=>Number(!!b.p.statement)-Number(!!a.p.statement)||Number(!!b.what)-Number(!!a.what));
   for(const r of list){r.order=order.get(school(r.p))||0;order.set(school(r.p),r.order+1);}
-  list.sort((a,b)=>(['mine','opportunity'].includes(mode)?hits(b).length-hits(a).length:0)||a.order-b.order||a.rank-b.rank);
+  const byRank=(a,b)=>world.value!=='all'?a.world-b.world:geo.value!=='all'?a.rank-b.rank:0;
+  list.sort((a,b)=>(['mine','opportunity'].includes(mode)?hits(b).length-hits(a).length:0)||
+   a.order-b.order||byRank(a,b)||Number(!!b.p.statement)-Number(!!a.p.statement)||Number(!!b.what)-Number(!!a.what));
   const n=list.length,shown=Math.min(visible,n);
   summary.textContent=text('当前 '+schoolCount(list)+' 所学校 · 显示 '+shown+' / '+n+' 条 · '+list.filter(r=>r.what).length+' 条有研究方向记录。',
    schoolCount(list)+' universities · Showing '+shown+' of '+n+' profiles · '+list.filter(r=>r.what).length+' with research topics.');
-  if(mode==='signals')summary.textContent+=text(' 主页表态不保证仍有名额或资助。',' Statements do not guarantee places or funding.');
+  if(signals)summary.textContent+=text(' 主页表态不保证仍有名额或资助。',' Statements do not guarantee places or funding.');
   if(mode==='mine'||mode==='opportunity')summary.textContent+=text(' 仅按已记录的主题与方法排序，不推断导师关系。',' Ordered by documented shared tags. Supervision is unconfirmed.');
   for(const row of list.slice(0,visible)){
-   const person=row.p,card=related(person.name,'','researcher',person.id,from);
+   const person=row.p,card=E('article',null,'related-card');
+   const title=E('h3'),preview=E('button',person.name,'scholar-open');
+   preview.setAttribute('aria-haspopup','dialog');
+   title.append(preview);card.append(title);
    const tags=E('div',null,'researcher-tags');
    const fields=[[country(person),'country'],[school(person),'school']];
-   if(Number.isFinite(row.rank))fields.push(['QS '+rankLabel(person),'school']);
+   for(const rank of rankText(person))fields.push(['QS '+rank,'ranking']);
    for(const [value,kind] of fields)if(value)tags.append(E('span',value,kind));
    const role=E('p',[roleCaption(person),unitLabel(person)].filter(Boolean).join(' · '),'researcher-role');
    if(person.positionConflict)role.append(E('span',text(' · 见任职说明',' · See role notes')));
@@ -305,34 +342,62 @@ function researcherDirectory(d,from){
    const source=E('small',null,'scholar-foot'),date=person.roleDate||person.verifiedAt;
    if(date)source.append(date+' · ');
    source.append(link(text('校方来源 ↗','University source ↗'),roleEvidence(person)));
-   const mark=follow(person.id);mark.addEventListener('click',()=>{if(mode==='saved')draw();else{
+   let mark=follow(person.id);
+   const updateFollow=()=>{if(mode==='saved')draw();else{
     const saved=controls.children[modes.findIndex(([k])=>k==='saved')];
     const count=Number(saved.textContent.split(' · ').pop());
     if(mark.getAttribute('aria-pressed'))saved.textContent=text('我关注的','Following')+' · '+(count+(mark.getAttribute('aria-pressed')==='true'?1:-1));
-   }});
+   }};
+   mark.addEventListener('click',updateFollow);
+   preview.onclick=()=>{
+    const dialog=E('dialog',null,'scholar-preview'),header=E('div',null,'dialog-header');
+    const close=E('button','×'),content=E('div',null,'page-route scholar-content');
+    close.setAttribute('aria-label',text('关闭研究者资料','Close researcher profile'));close.onclick=()=>dialog.close();
+    dialog.setAttribute('aria-label',person.name);
+    header.append(E('strong',text('研究者资料','Researcher profile')),close);dialog.append(header,content);
+    researcher(person,d,from,content);
+    const initial=mark.getAttribute('aria-pressed');
+    dialog.addEventListener('close',()=>{
+     dialog.remove();
+     const fresh=follow(person.id);mark.replaceWith(fresh);mark=fresh;
+     mark.addEventListener('click',updateFollow);
+     if(initial!==mark.getAttribute('aria-pressed'))updateFollow();
+     if(preview.isConnected)preview.focus({preventScroll:true});
+    },{once:true});
+    host.append(dialog);dialog.showModal();
+   };
    source.append(mark);card.append(source);results.append(card);
   }
   if(!n)results.append(E('p',mode==='saved'?text('当前筛选中还没有关注的研究者。','No followed profiles match these filters.'):text('没有同时符合这些条件的记录。可清空筛选，或减少关键词。','No results. Clear filters or try fewer keywords.')));
   more.hidden=n<=visible;
  }
- clear.onclick=()=>{for(const s of selects)s.value='';topicSearch.value=nameSearch.value='';mode=scope='all';visible=36;draw();};
- recent.onclick=()=>{clear.click();selects[3].value=reviewed;draw();};
- for(const s of selects)s.onchange=()=>{visible=36;if(s===selects[1]&&s.value&&!meta.some(r=>school(r.p)===s.value&&scopeIncludes(r.p,scope)))scope='all';draw();};
+ clear.onclick=()=>{
+  for(const s of selects)s.value='';
+  world.value=geo.value=mode='all';signals=false;topicSearch.value=nameSearch.value='';visible=36;
+  refreshSchools();draw();
+ };
+ for(const s of [...selects,world,geo])s.onchange=()=>{
+  visible=36;if(s===world||s===geo||s===selects[0])refreshSchools();draw();
+ };
  for(const input of [nameSearch,topicSearch])input.oninput=()=>{visible=36;draw();};
  more.onclick=()=>{visible+=36;draw();};
  summary.setAttribute('role','status');
  host.append(E('h1',text('认识研究者','Find researchers')),heading,
-  E('p',text('排名按学校和学科列出，51–100 为同一区间。选录地理及跨学科研究者，含荣休、访问及博士阶段成员。同名跨校分列，请另查招生和资助。','QS ranks apply to departments, with a shared 51–100 band. Selected geography and related profiles include emeritus, visiting and doctoral researchers. Affiliations are counted by university. Verify vacancies and funding separately.')),
+  E('p',text('综合与地理排名可同时筛选，地理 51–100 为同一区间。点击姓名原地查看资料。名录含跨学科、访问及荣休成员，同名跨校分列。指导意向和当期名额请分别核对。','Combine the two rankings or search all affiliations. Geography ranks 51–100 share one band. Select a name to preview. Check current places and funding separately.')),
   ...(reference?[E('p',text('关联机会 · ','From listing · ')+field(reference,'title'),'notice')]:[]),
-  ...(d.roleSupplementMissing||d.schoolsMissing?[E('p',text('部分补充资料暂时无法加载，以下为已读取的名录。','Some additional directories failed to load. Showing available records.'),'notice')]:[]),
-  scopes,filters,quick,controls,action,summary,results,more);
+  ...(d.roleSupplementMissing||d.schoolsMissing||d.worldMissing?[E('p',text('部分补充资料暂时无法加载，以下为已读取的名录。','Some additional directories failed to load. Showing available records.'),'notice')]:[]),
+  filters,quick,controls,action,summary,results,more);
  draw();
  const groups=section(text('已收录研究团队','Research groups'));
  for(const group of d.groups)groups.append(related(group.name,group.summary,'group',group.id,from));
  host.append(groups);
 }
 
-function researcher(p,d,from){const detail=d.researchers.find(x=>x.id===p.id)||{};host.append(E('h1',cleanDisplay(p.name)),E('p',[institutionLabel(p),unitLabel(p)||researchDiscipline(p.department),roleCaption(p)].filter(Boolean).join(' · ')));if(language==='en'&&!p.topicsEn)host.append(E('p','Some research topic summaries remain in Chinese while their English wording is being checked.','notice'));const actions=E('div',null,'route-actions');actions.append(link(p.fromDirectory?text('校方来源 ↗','University source ↗'):'官方主页 ↗',p.officialUrl),follow(p.id),feedback('mentor:'+p.id));host.append(actions);
+function researcher(p,d,from,host){const detail=d.researchers.find(x=>x.id===p.id)||{};host.append(E('h1',cleanDisplay(p.name)),E('p',[institutionLabel(p),unitLabel(p)||researchDiscipline(p.department),roleCaption(p)].filter(Boolean).join(' · ')));if(language==='en'&&!p.topicsEn)host.append(E('p','Some research topic summaries remain in Chinese while their English wording is being checked.','notice'));const actions=E('div',null,'route-actions');actions.append(link(p.fromDirectory?text('校方来源 ↗','University source ↗'):'官方主页 ↗',p.officialUrl),follow(p.id),feedback('mentor:'+p.id));host.append(actions);
+ if(worldLabel(p)){
+  const label=text('QS 世界大学综合排名 · 2027 年 · ','QS World University Rankings · 2027 · ')+worldLabel(p)+' ↗';
+  const ranking=E('p');ranking.append(link(label,sourceWorld));host.append(ranking);
+ }
  if(Number.isFinite(comparableRank(p))&&Number.isInteger(p.qsYear)
    &&/^https:\/\/www\.topuniversities\.com\//.test(p.qsEvidenceUrl||'')){
   const label=text(`QS 地理学科排名 · ${p.qsYear} 年 · ${rankLabel(p)} ↗`,
@@ -454,16 +519,16 @@ async function draw(){const generation=++serial,r=parseRoute(location.search);do
  document.body.dataset.route=r.view;
  document.querySelector('#groups-tab').classList.toggle('current',['researcher','researchers','department','group','report'].includes(r.view));
  if(r.view!=='list')for(const selector of ['#discover','#saved-tab'])document.querySelector(selector).classList.remove('current');
- host.hidden=r.view==='list';if(r.view==='list'){restore();document.title='远境 TERRAFAR · 全球地理学升学与科研机会';return;}host.replaceChildren();const crumb=E('nav',null,'breadcrumbs');crumb.setAttribute('aria-label','页面路径');const back=E('button','← 返回机会列表');back.onclick=()=>navigate('list');crumb.append(back,local('认识研究者','researchers'));if(r.from&&r.view!=='opportunity')crumb.append(local('返回关联申请','opportunity',r.from));const share=E('button','复制本页链接');share.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);share.textContent=t('链接已复制');}catch{share.textContent=t('请复制浏览器地址栏链接');}};crumb.append(share);host.append(crumb);host.append(E('p','正在加载…','route-loading'));scrollTo(0,0);
+ host.hidden=r.view==='list';if(r.view==='list'){restore();document.title='远境 TERRAFAR · 全球地理学升学与科研机会';return;}host.replaceChildren();const crumb=E('nav',null,'breadcrumbs');crumb.setAttribute('aria-label','页面路径');const back=E('button','← 返回机会列表');back.onclick=()=>navigate('list');crumb.append(back);if(r.view!=='researchers')crumb.append(local('认识研究者','researchers'));if(r.from&&r.view!=='opportunity')crumb.append(local('返回关联申请','opportunity',r.from));const share=E('button','复制本页链接');share.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);share.textContent=t('链接已复制');}catch{share.textContent=t('请复制浏览器地址栏链接');}};crumb.append(share);host.append(crumb);host.append(E('p','正在加载…','route-loading'));scrollTo(0,0);
  try{const d=r.view==='opportunity'?null:localizedResearch(await data());if(generation!==serial)return;host.querySelector('.route-loading').remove();if(r.view==='opportunity'){const j=app.getJobs().find(x=>x.id===r.id);if(j)opportunity(j,d,r.from);else host.append(E('h1',text('此机会已下架或不在当前目录','This opportunity is not in the current catalogue')));}
  else if(r.view==='researchers'){researcherDirectory(d,r.from);}
- else if(r.view==='researcher'){const p=d.people.find(p=>p.id===r.id);if(!p)throw Error('研究者未收录，不生成虚构档案。');researcher(p,d,r.from);}
+ else if(r.view==='researcher'){const p=d.people.find(p=>p.id===r.id);if(!p)throw Error('研究者未收录，不生成虚构档案。');researcher(p,d,r.from,host);}
  else if(r.view==='group'||r.view==='report'){const g=d.groups.find(g=>g.id===r.id);if(!g)throw Error('课题组未收录');if(r.view==='report')host.append(E('h1',g.name+text(' · 培养报告',' · Doctoral outcomes report')),report(g));else group(g,d,r.from);}
  else if(r.view==='department'){const dep=d.departments.find(x=>x.id===r.id);if(!dep)throw Error('院系未收录');host.append(E('h1',dep.name),E('p',dep.summary),link('院系官网 ↗',dep.url));const opp=section('已收录项目与机会');for(const id of dep.opportunityIds){const j=app.getJobs().find(x=>x.id===id);if(j)opp.append(related(field(j,'title'),field(j,'statusLabel'),'opportunity',id));}host.append(opp,section('官方研究方向',E('p',dep.directions)));const relatedSection=section('院系相关研究者与团队',E('p','未确认参与上述具体招生／招聘。'));for(const g of d.groups.filter(x=>x.departmentIds.includes(dep.id)))relatedSection.append(related(g.name,g.boundary,'group',g.id,r.from));for(const p of d.people.filter(x=>x.departmentId===dep.id))relatedSection.append(related(p.name,p.topics.join(' · '),'researcher',p.id,r.from));host.append(relatedSection,section('收录范围与依据',E('p',dep.coverage),evidence(dep.evidence)),feedback('department:'+dep.id));}
  else throw Error('页面地址无效');document.title=(host.querySelector('h1')?.textContent||'详情')+' · 远境 TERRAFAR';const heading=host.querySelector('h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
  }catch(e){if(generation===serial){host.querySelector('.route-loading')?.remove();host.append(E('h1','页面暂时无法显示'),E('p',e.message),E('p','这不是“没有数据”。返回列表或刷新重试。'));}}
 }
-export function initRoutes(options){app=options;host=E('article',null,'page-route');host.hidden=true;document.body.append(host);try{listState=JSON.parse(sessionStorage.getItem('terrafar-list-state')||'null');}catch{}history.scrollRestoration='manual';document.addEventListener('click',e=>{const a=e.target.closest?.('a[data-route]');if(a&&!a.href.includes('feedback.html')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();const r=parseRoute(new URL(a.href).search);if(r.view==='researchers'&&a.href.includes('focus=opportunity')){
+export function initRoutes(options){app=options;host=E('article',null,'page-route');host.hidden=true;document.body.append(host);try{listState=JSON.parse(sessionStorage.getItem('terrafar-list-state')||'null');}catch{}history.scrollRestoration='manual';document.addEventListener('click',e=>{const a=e.target.closest?.('a[data-route]');if(a&&!a.href.includes('feedback.html')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();const r=parseRoute(new URL(a.href).search);if(r.view==='researchers'&&a.dataset.linkedTopics){
    directoryFilters=null;history.pushState({terrafar:true},'',a.href);draw();
   }else navigate(r.view,r.id,r.from);}});let saveTimer;const persistList=()=>{if(parseRoute(location.search).view==='list')capture();};for(const event of ['input','change','click'])document.addEventListener(event,e=>{if(e.target.closest?.('body>main')||e.target.closest?.('#saved-tab,#discover')){
   if(event==='input'){clearTimeout(saveTimer);saveTimer=setTimeout(persistList,250);}
