@@ -3,7 +3,7 @@ import {readSupplement,noticeText,noticeCategory} from './reviewed-catalogue.mjs
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {publicReleaseDataset} from './public-data.mjs';
 import {newestCollected,setupCollectionSort} from './opportunity-sort.mjs?v=product-ready-20261106';
-import {initRoutes,navigate} from './routes.mjs?v=20261213read2';
+import {initRoutes,navigate} from './routes.mjs?v=20261213period';
 import {checkJobs,exportCatalogue,MAX_CATALOGUE_BYTES} from './catalogue-transfer.mjs?v=20261213touch';
 import {fundingKinds,sourceName,opportunityState,effectiveDeadline,isPublicOpportunity,collapseProgrammeRows,programmeRounds} from './opportunity.mjs?v=20261213qa';
 import {setupGeographyUI,typeLabel,applicationNotes} from './geography-ui.mjs?v=20261213touch';

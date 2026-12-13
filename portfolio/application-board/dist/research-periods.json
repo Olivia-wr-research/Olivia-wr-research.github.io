@@ -1,0 +1,3188 @@
+{
+ "checked": "2026-12-13",
+ "start": 2022,
+ "end": 2026,
+ "records": [
+  {
+   "id": "person-durham-colm-ocofaigh",
+   "name": "Colm O'Cofaigh",
+   "source": "https://dur.ac.uk/staff/colm-ocofaigh/",
+   "annual": [
+    5,
+    4,
+    0,
+    3,
+    1
+   ],
+   "recent": [
+    "格陵兰冰盖",
+    "冰川消退"
+   ],
+   "earlier": [
+    "冰流",
+    "海洋沉积"
+   ]
+  },
+  {
+   "id": "person-durham-louise-amoore",
+   "name": "Louise Amoore",
+   "source": "https://dur.ac.uk/staff/louise-amoore/",
+   "annual": [
+    1,
+    2,
+    2,
+    2,
+    0
+   ],
+   "recent": [
+    "生成式AI",
+    "算法治理"
+   ],
+   "earlier": [
+    "机器学习"
+   ]
+  },
+  {
+   "id": "person-durham-penelope-anthias",
+   "name": "Penelope Anthias",
+   "source": "https://dur.ac.uk/staff/penelope-f-anthias/",
+   "annual": [
+    2,
+    3,
+    2,
+    1,
+    2
+   ],
+   "recent": [
+    "原住民政治",
+    "自然资源治理"
+   ],
+   "earlier": [
+    "去殖民化"
+   ]
+  },
+  {
+   "id": "person-durham-ben-anderson",
+   "name": "Ben Anderson",
+   "source": "https://dur.ac.uk/staff/ben-anderson/",
+   "annual": [
+    2,
+    6,
+    1,
+    1,
+    6
+   ],
+   "recent": [
+    "日常生活",
+    "危机地理"
+   ],
+   "earlier": [
+    "情感地理"
+   ]
+  },
+  {
+   "id": "person-durham-andrew-baldwin",
+   "name": "Andrew Baldwin",
+   "source": "https://dur.ac.uk/staff/w-a-baldwin/",
+   "annual": [
+    3,
+    1,
+    1,
+    3,
+    2
+   ],
+   "recent": [
+    "气候迁移",
+    "饮水治理"
+   ],
+   "earlier": [
+    "种族政治"
+   ]
+  },
+  {
+   "id": "person-durham-michael-bentley",
+   "name": "Michael Bentley",
+   "source": "https://dur.ac.uk/staff/m-j-bentley/",
+   "annual": [
+    6,
+    5,
+    5,
+    12,
+    8
+   ],
+   "recent": [
+    "南极冰盖",
+    "冰下地貌"
+   ],
+   "earlier": [
+    "全新世环境"
+   ]
+  },
+  {
+   "id": "person-durham-isabella-bovolo",
+   "name": "Isabella Bovolo",
+   "source": "https://dur.ac.uk/staff/isabella-bovolo/",
+   "annual": [
+    0,
+    1,
+    0,
+    3,
+    2
+   ],
+   "recent": [
+    "洪水制图",
+    "饮水治理"
+   ],
+   "earlier": [
+    "森林砍伐"
+   ]
+  },
+  {
+   "id": "person-durham-mildred-ajebon",
+   "name": "Mildred Ajebon",
+   "source": "https://dur.ac.uk/staff/m-o-ajebon/",
+   "annual": [
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   "recent": [],
+   "earlier": [
+    "儿童福祉",
+    "风险脆弱性"
+   ]
+  },
+  {
+   "id": "person-durham-matthew-brain",
+   "name": "Matthew Brain",
+   "source": "https://dur.ac.uk/staff/matthew-brain/",
+   "annual": [
+    3,
+    5,
+    0,
+    0,
+    2
+   ],
+   "recent": [
+    "岩壁温度",
+    "岩体稳定性"
+   ],
+   "earlier": [
+    "相对海平面"
+   ]
+  },
+  {
+   "id": "person-durham-gavin-bridge",
+   "name": "Gavin Bridge",
+   "source": "https://dur.ac.uk/staff/g-j-bridge/",
+   "annual": [
+    2,
+    2,
+    2,
+    4,
+    0
+   ],
+   "recent": [
+    "能源安全",
+    "地缘政治"
+   ],
+   "earlier": [
+    "锂电池生产网络"
+   ]
+  },
+  {
+   "id": "person-durham-nick-rosser",
+   "name": "Nick Rosser",
+   "source": "https://dur.ac.uk/staff/n-j-rosser/",
+   "annual": [
+    5,
+    1,
+    4,
+    4,
+    3
+   ],
+   "recent": [
+    "尼泊尔滑坡",
+    "山地灾害"
+   ],
+   "earlier": [
+    "震后风险"
+   ]
+  },
+  {
+   "id": "person-durham-harriet-bulkeley",
+   "name": "Harriet Bulkeley",
+   "source": "https://dur.ac.uk/staff/h-a-bulkeley/",
+   "annual": [
+    4,
+    7,
+    5,
+    4,
+    3
+   ],
+   "recent": [
+    "城市气候",
+    "自然解决方案"
+   ],
+   "earlier": [
+    "生物多样性治理"
+   ]
+  },
+  {
+   "id": "person-durham-patrice-carbonneau",
+   "name": "Patrice Carbonneau",
+   "source": "https://dur.ac.uk/staff/patrice-carbonneau/",
+   "annual": [
+    1,
+    1,
+    3,
+    2,
+    1
+   ],
+   "recent": [
+    "河流遥感",
+    "深度学习"
+   ],
+   "earlier": [
+    "卫星影像解译"
+   ]
+  },
+  {
+   "id": "person-durham-caroline-clason",
+   "name": "Caroline Clason",
+   "source": "https://dur.ac.uk/staff/caroline-clason/",
+   "annual": [
+    4,
+    5,
+    6,
+    2,
+    9
+   ],
+   "recent": [
+    "冰川沉积",
+    "冰面排水"
+   ],
+   "earlier": [
+    "放射性核素"
+   ]
+  },
+  {
+   "id": "person-durham-matthieu-cartigny",
+   "name": "Matthieu Cartigny",
+   "source": "https://dur.ac.uk/staff/matthieu-j-cartigny/",
+   "annual": [
+    8,
+    4,
+    5,
+    2,
+    3
+   ],
+   "recent": [
+    "海底浊流",
+    "沉积输运"
+   ],
+   "earlier": [
+    "海底峡谷"
+   ]
+  },
+  {
+   "id": "person-durham-fiona-clubb",
+   "name": "Fiona Clubb",
+   "source": "https://dur.ac.uk/staff/fiona-j-clubb/",
+   "annual": [
+    1,
+    3,
+    1,
+    2,
+    5
+   ],
+   "recent": [
+    "河流地貌",
+    "河谷演化"
+   ],
+   "earlier": [
+    "有机碳氧化"
+   ]
+  },
+  {
+   "id": "person-durham-rachel-colls",
+   "name": "Rachel Colls",
+   "source": "https://dur.ac.uk/staff/rachel-colls/",
+   "annual": [
+    0,
+    0,
+    1,
+    1,
+    0
+   ],
+   "recent": [
+    "女性主义地理",
+    "无障碍出行"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-durham-nicholas-cox",
+   "name": "Nicholas Cox",
+   "source": "https://dur.ac.uk/staff/n-j-cox/",
+   "annual": [
+    4,
+    3,
+    6,
+    5,
+    3
+   ],
+   "recent": [
+    "Stata",
+    "分位数图"
+   ],
+   "earlier": [
+    "统计可视化"
+   ]
+  },
+  {
+   "id": "person-durham-michael-crang",
+   "name": "Michael Crang",
+   "source": "https://dur.ac.uk/staff/m-a-crang/",
+   "annual": [
+    1,
+    0,
+    0,
+    1,
+    1
+   ],
+   "recent": [
+    "情感氛围",
+    "旅游体验"
+   ],
+   "earlier": [
+    "替代食物网络"
+   ]
+  },
+  {
+   "id": "person-durham-jonathan-darling",
+   "name": "Jonathan Darling",
+   "source": "https://dur.ac.uk/staff/jonathan-m-darling/",
+   "annual": [
+    2,
+    2,
+    3,
+    6,
+    3
+   ],
+   "recent": [
+    "庇护制度",
+    "意大利移民"
+   ],
+   "earlier": [
+    "难民安置"
+   ]
+  },
+  {
+   "id": "person-durham-alexander-densmore",
+   "name": "Alexander Densmore",
+   "source": "https://dur.ac.uk/staff/a-l-densmore/",
+   "annual": [
+    2,
+    2,
+    4,
+    8,
+    4
+   ],
+   "recent": [
+    "山地滑坡",
+    "震后灾害"
+   ],
+   "earlier": [
+    "多灾种模拟"
+   ]
+  },
+  {
+   "id": "person-durham-paola-di-franco",
+   "name": "Paola Di Giuseppantonio Di Franco",
+   "source": "https://dur.ac.uk/staff/paola-di-giuseppantonio-di-franco/",
+   "annual": [
+    1,
+    1,
+    1,
+    2,
+    2
+   ],
+   "recent": [
+    "灾后遗产",
+    "地方感"
+   ],
+   "earlier": [
+    "社区韧性"
+   ]
+  },
+  {
+   "id": "person-durham-simon-engelhart",
+   "name": "Simon Engelhart",
+   "source": "https://dur.ac.uk/staff/simon-e-engelhart/",
+   "annual": [
+    4,
+    3,
+    2,
+    2,
+    2
+   ],
+   "recent": [
+    "红树林",
+    "海平面上升"
+   ],
+   "earlier": [
+    "全新世沉积"
+   ]
+  },
+  {
+   "id": "person-durham-richard-hardy",
+   "name": "Richard Hardy",
+   "source": "https://dur.ac.uk/staff/r-j-hardy/",
+   "annual": [
+    1,
+    1,
+    2,
+    1,
+    0
+   ],
+   "recent": [
+    "河床粗糙度",
+    "基岩河流"
+   ],
+   "earlier": [
+    "气候降尺度"
+   ]
+  },
+  {
+   "id": "person-durham-paul-harrison",
+   "name": "Paul Harrison",
+   "source": "https://dur.ac.uk/staff/paul-harrison/",
+   "annual": [
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   "recent": [],
+   "earlier": [
+    "艺术与记忆"
+   ]
+  },
+  {
+   "id": "person-durham-silvia-hassouna",
+   "name": "Silvia Hassouna",
+   "source": "https://dur.ac.uk/staff/silvia-hassouna/",
+   "annual": [
+    0,
+    0,
+    1,
+    0,
+    3
+   ],
+   "recent": [
+    "环境想象",
+    "杂草政治"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-durham-rebecca-hodge",
+   "name": "Rebecca Hodge",
+   "source": "https://dur.ac.uk/staff/rebecca-hodge/",
+   "annual": [
+    3,
+    0,
+    5,
+    5,
+    1
+   ],
+   "recent": [
+    "冰面河流",
+    "砾石输运"
+   ],
+   "earlier": [
+    "基岩河床"
+   ]
+  },
+  {
+   "id": "person-durham-luke-jackson",
+   "name": "Luke Jackson",
+   "source": "https://dur.ac.uk/staff/luke-p-jackson/",
+   "annual": [
+    0,
+    1,
+    0,
+    0,
+    3
+   ],
+   "recent": [
+    "潮汐变化",
+    "海洋动力"
+   ],
+   "earlier": [
+    "极端海平面"
+   ]
+  },
+  {
+   "id": "person-durham-stewart-jamieson",
+   "name": "Stewart Jamieson",
+   "source": "https://dur.ac.uk/staff/stewart-jamieson/",
+   "annual": [
+    9,
+    7,
+    7,
+    8,
+    16
+   ],
+   "recent": [
+    "南极冰盖",
+    "冰川演化"
+   ],
+   "earlier": [
+    "冰架变化"
+   ]
+  },
+  {
+   "id": "person-durham-karen-lai",
+   "name": "Karen Lai",
+   "source": "https://dur.ac.uk/staff/karen-lai/",
+   "annual": [
+    0,
+    4,
+    5,
+    5,
+    2
+   ],
+   "recent": [
+    "数字金融",
+    "金融地理"
+   ],
+   "earlier": [
+    "香港金融网络"
+   ]
+  },
+  {
+   "id": "person-durham-paul-langley",
+   "name": "Paul Langley",
+   "source": "https://dur.ac.uk/staff/paul-langley/",
+   "annual": [
+    2,
+    3,
+    1,
+    1,
+    1
+   ],
+   "recent": [
+    "气候金融",
+    "央行治理"
+   ],
+   "earlier": [
+    "金融科技"
+   ]
+  },
+  {
+   "id": "person-durham-jeremy-lloyd",
+   "name": "Jeremy Lloyd",
+   "source": "https://dur.ac.uk/staff/j-m-lloyd/",
+   "annual": [
+    2,
+    7,
+    4,
+    7,
+    5
+   ],
+   "recent": [
+    "苏格兰冰川",
+    "古环境重建"
+   ],
+   "earlier": [
+    "格陵兰冰盖"
+   ]
+  },
+  {
+   "id": "person-durham-andres-luque-ayala",
+   "name": "Andrés Luque-Ayala",
+   "source": "https://dur.ac.uk/staff/a-e-luque/",
+   "annual": [
+    0,
+    1,
+    1,
+    0,
+    2
+   ],
+   "recent": [
+    "城市数据化",
+    "身体经验"
+   ],
+   "earlier": [
+    "城市韧性"
+   ]
+  },
+  {
+   "id": "person-durham-helen-mackay",
+   "name": "Helen Mackay",
+   "source": "https://dur.ac.uk/staff/helen-mackay/",
+   "annual": [
+    4,
+    1,
+    0,
+    1,
+    1
+   ],
+   "recent": [
+    "湖泊沉积",
+    "脂质标志物"
+   ],
+   "earlier": [
+    "古气候重建"
+   ]
+  },
+  {
+   "id": "person-durham-bruce-malamud",
+   "name": "Bruce Malamud",
+   "source": "https://dur.ac.uk/staff/bruce-malamud/",
+   "annual": [
+    4,
+    0,
+    1,
+    2,
+    3
+   ],
+   "recent": [
+    "多灾种风险",
+    "社交媒体"
+   ],
+   "earlier": [
+    "自然灾害"
+   ]
+  },
+  {
+   "id": "person-durham-ivan-markovic",
+   "name": "Ivan Markovic",
+   "source": "https://dur.ac.uk/staff/ivan-markovic/",
+   "annual": [
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "recent": [
+    "历史地理"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-durham-lauren-martin",
+   "name": "Lauren Martin",
+   "source": "https://dur.ac.uk/staff/lauren-martin/",
+   "annual": [
+    1,
+    2,
+    0,
+    0,
+    2
+   ],
+   "recent": [
+    "人道援助市场",
+    "难民治理"
+   ],
+   "earlier": [
+    "移民拘留"
+   ]
+  },
+  {
+   "id": "person-durham-francis-masse",
+   "name": "Francis Massé",
+   "source": "https://dur.ac.uk/staff/francis-d-masse/",
+   "annual": [
+    5,
+    4,
+    0,
+    3,
+    1
+   ],
+   "recent": [
+    "野生动物消费",
+    "食物获取"
+   ],
+   "earlier": [
+    "野生动物贸易"
+   ]
+  },
+  {
+   "id": "person-durham-erin-mcclymont",
+   "name": "Erin McClymont",
+   "source": "https://dur.ac.uk/staff/erin-mcclymont/",
+   "annual": [
+    7,
+    7,
+    6,
+    8,
+    12
+   ],
+   "recent": [
+    "南极气候",
+    "雪海燕"
+   ],
+   "earlier": [
+    "古海洋碳循环"
+   ]
+  },
+  {
+   "id": "person-durham-cheryl-mcewan",
+   "name": "Cheryl McEwan",
+   "source": "https://dur.ac.uk/staff/cheryl-mcewan/",
+   "annual": [
+    3,
+    1,
+    0,
+    3,
+    1
+   ],
+   "recent": [
+    "食物地理",
+    "入侵植物"
+   ],
+   "earlier": [
+    "多物种叙事"
+   ]
+  },
+  {
+   "id": "person-durham-colin-mcfarlane",
+   "name": "Colin McFarlane",
+   "source": "https://dur.ac.uk/staff/colin-mcfarlane/",
+   "annual": [
+    3,
+    8,
+    5,
+    9,
+    4
+   ],
+   "recent": [
+    "城市密度",
+    "人群政治"
+   ],
+   "earlier": [
+    "公共卫生"
+   ]
+  },
+  {
+   "id": "person-durham-glenn-mcgregor",
+   "name": "Glenn McGregor",
+   "source": "https://dur.ac.uk/staff/glenn-mcgregor/",
+   "annual": [
+    1,
+    1,
+    0,
+    0,
+    2
+   ],
+   "recent": [
+    "地震",
+    "极端高温"
+   ],
+   "earlier": [
+    "公共卫生应急"
+   ]
+  },
+  {
+   "id": "person-durham-paola-moffa-sanchez",
+   "name": "Paola Moffa Sanchez",
+   "source": "https://dur.ac.uk/staff/paola-l-moffa-sanchez/",
+   "annual": [
+    2,
+    0,
+    0,
+    1,
+    0
+   ],
+   "recent": [
+    "海水盐度",
+    "末次冰消期"
+   ],
+   "earlier": [
+    "全新世温度"
+   ]
+  },
+  {
+   "id": "person-durham-aya-nassar",
+   "name": "Aya Nassar",
+   "source": "https://dur.ac.uk/staff/aya-m-nassar/",
+   "annual": [
+    2,
+    7,
+    4,
+    4,
+    0
+   ],
+   "recent": [
+    "家园与迁移",
+    "地缘政治"
+   ],
+   "earlier": [
+    "城市物质性"
+   ]
+  },
+  {
+   "id": "person-durham-leonie-newhouse",
+   "name": "Léonie Newhouse",
+   "source": "https://dur.ac.uk/staff/leonie-s-newhouse/",
+   "annual": [
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "recent": [
+    "人道援助",
+    "劳动激励"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-durham-marijn-nieuwenhuis",
+   "name": "Marijn Nieuwenhuis",
+   "source": "https://dur.ac.uk/staff/marijn-d-nieuwenhuis/",
+   "annual": [
+    2,
+    2,
+    3,
+    0,
+    3
+   ],
+   "recent": [
+    "呼吸伦理",
+    "殖民历史"
+   ],
+   "earlier": [
+    "大气政治"
+   ]
+  },
+  {
+   "id": "person-durham-sam-nowak",
+   "name": "Sam Nowak",
+   "source": "https://dur.ac.uk/staff/samuel-l-nowak/",
+   "annual": [
+    0,
+    2,
+    1,
+    0,
+    0
+   ],
+   "recent": [
+    "雅加达",
+    "田野方法"
+   ],
+   "earlier": [
+    "网络风险"
+   ]
+  },
+  {
+   "id": "person-durham-marcus-power",
+   "name": "Marcus Power",
+   "source": "https://dur.ac.uk/staff/marcus-power/",
+   "annual": [
+    2,
+    0,
+    1,
+    1,
+    1
+   ],
+   "recent": [
+    "不平衡发展",
+    "能源转型"
+   ],
+   "earlier": [
+    "发展融资"
+   ]
+  },
+  {
+   "id": "person-durham-sim-reaney",
+   "name": "Sim Reaney",
+   "source": "https://dur.ac.uk/staff/sim-reaney/",
+   "annual": [
+    3,
+    1,
+    0,
+    4,
+    1
+   ],
+   "recent": [
+    "降雨径流",
+    "洪水管理"
+   ],
+   "earlier": [
+    "流域土地利用"
+   ]
+  },
+  {
+   "id": "person-durham-dave-roberts",
+   "name": "Dave Roberts",
+   "source": "https://dur.ac.uk/staff/d-h-roberts/",
+   "annual": [
+    2,
+    6,
+    3,
+    2,
+    0
+   ],
+   "recent": [
+    "格陵兰冰川",
+    "末次冰盛期"
+   ],
+   "earlier": [
+    "基岩侵蚀"
+   ]
+  },
+  {
+   "id": "person-durham-anna-secor",
+   "name": "Anna Secor",
+   "source": "https://dur.ac.uk/staff/anna-j-secor/",
+   "annual": [
+    5,
+    4,
+    2,
+    2,
+    4
+   ],
+   "recent": [
+    "政治地理",
+    "情感与意识形态"
+   ],
+   "earlier": [
+    "人口安置"
+   ]
+  },
+  {
+   "id": "person-durham-alex-sexton",
+   "name": "Alex Sexton",
+   "source": "https://dur.ac.uk/staff/alexandra-e-sexton/",
+   "annual": [
+    1,
+    1,
+    0,
+    0,
+    1
+   ],
+   "recent": [
+    "农业转型",
+    "农户决策"
+   ],
+   "earlier": [
+    "培养肉"
+   ]
+  },
+  {
+   "id": "person-durham-david-small",
+   "name": "David Small",
+   "source": "https://dur.ac.uk/staff/david-p-small/",
+   "annual": [
+    3,
+    0,
+    1,
+    2,
+    6
+   ],
+   "recent": [
+    "南极冰流",
+    "冰下地貌"
+   ],
+   "earlier": [
+    "冰川均衡调整"
+   ]
+  },
+  {
+   "id": "person-durham-peter-talling",
+   "name": "Peter Talling",
+   "source": "https://dur.ac.uk/staff/peter-j-talling/",
+   "annual": [
+    7,
+    4,
+    7,
+    4,
+    2
+   ],
+   "recent": [
+    "海底浊流",
+    "海底地震仪"
+   ],
+   "earlier": [
+    "沉积输运"
+   ]
+  },
+  {
+   "id": "person-durham-laura-turnbull-lloyd",
+   "name": "Laura Turnbull-Lloyd",
+   "source": "https://dur.ac.uk/staff/laura-turnbull/",
+   "annual": [
+    1,
+    1,
+    1,
+    4,
+    3
+   ],
+   "recent": [
+    "景观连通性",
+    "草地生态"
+   ],
+   "earlier": [
+    "水文地貌"
+   ]
+  },
+  {
+   "id": "person-durham-john-wainwright",
+   "name": "John Wainwright",
+   "source": "https://dur.ac.uk/staff/john-wainwright/",
+   "annual": [
+    2,
+    1,
+    3,
+    4,
+    4
+   ],
+   "recent": [
+    "水文网络",
+    "景观连通性"
+   ],
+   "earlier": [
+    "荒漠生态韧性"
+   ]
+  },
+  {
+   "id": "person-durham-jeff-warburton",
+   "name": "Jeff Warburton",
+   "source": "https://dur.ac.uk/staff/jeff-warburton/",
+   "annual": [
+    2,
+    1,
+    0,
+    3,
+    0
+   ],
+   "recent": [
+    "饮水污染",
+    "水源保护"
+   ],
+   "earlier": [
+    "洪水泥沙输运"
+   ]
+  },
+  {
+   "id": "person-durham-helen-wilson",
+   "name": "Helen Wilson",
+   "source": "https://dur.ac.uk/staff/helen-f-wilson/",
+   "annual": [
+    2,
+    1,
+    1,
+    1,
+    4
+   ],
+   "recent": [
+    "多物种城市",
+    "公众参与"
+   ],
+   "earlier": [
+    "城市海鸟"
+   ]
+  },
+  {
+   "id": "person-durham-yimin-zhao",
+   "name": "Yimin Zhao",
+   "source": "https://dur.ac.uk/staff/yimin-zhao/",
+   "annual": [
+    5,
+    3,
+    0,
+    1,
+    0
+   ],
+   "recent": [
+    "生产网络",
+    "空间拓扑"
+   ],
+   "earlier": [
+    "中国城市治理"
+   ]
+  },
+  {
+   "id": "person-durham-lonneke-roelofs",
+   "name": "Lonneke Roelofs",
+   "source": "https://dur.ac.uk/staff/lonneke-roelofs/",
+   "annual": [
+    1,
+    2,
+    2,
+    4,
+    1
+   ],
+   "recent": [
+    "火星冲沟",
+    "颗粒流"
+   ],
+   "earlier": [
+    "全新世泥炭"
+   ]
+  },
+  {
+   "id": "person-uu-carolina-castaldi",
+   "name": "Carolina Castaldi",
+   "source": "https://www.uu.nl/staff/CCastaldi/Publications",
+   "annual": [
+    3,
+    6,
+    7,
+    4,
+    5
+   ],
+   "recent": [
+    "商标",
+    "知识产权",
+    "区域创新"
+   ],
+   "earlier": [
+    "开放式创新"
+   ]
+  },
+  {
+   "id": "person-uu-ron-boschma",
+   "name": "Ron Boschma",
+   "source": "https://www.uu.nl/staff/RABoschma/Publications",
+   "annual": [
+    0,
+    0,
+    4,
+    0,
+    0
+   ],
+   "recent": [
+    "区域多样化",
+    "全球价值链",
+    "产业关联"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-uu-dick-ettema",
+   "name": "Dick Ettema",
+   "source": "https://www.uu.nl/staff/DFEttema/Publications",
+   "annual": [
+    15,
+    8,
+    19,
+    6,
+    0
+   ],
+   "recent": [
+    "日常出行",
+    "老年交通"
+   ],
+   "earlier": [
+    "步行环境"
+   ]
+  },
+  {
+   "id": "person-uu-edwin-buitelaar",
+   "name": "Edwin Buitelaar",
+   "source": "https://www.uu.nl/staff/EBuitelaar/Publications",
+   "annual": [
+    3,
+    3,
+    1,
+    3,
+    3
+   ],
+   "recent": [
+    "空间规划",
+    "住房公平"
+   ],
+   "earlier": [
+    "土地市场"
+   ]
+  },
+  {
+   "id": "person-uu-bas-spierings",
+   "name": "Bas Spierings",
+   "source": "https://www.uu.nl/staff/BSpierings/Publications",
+   "annual": [
+    3,
+    6,
+    4,
+    1,
+    0
+   ],
+   "recent": [
+    "旅游化",
+    "零售空间"
+   ],
+   "earlier": [
+    "游客与居民互动"
+   ]
+  },
+  {
+   "id": "person-uu-femke-van-noorloos",
+   "name": "Femke van Noorloos",
+   "source": "https://www.uu.nl/staff/HJvanNoorloos/Publications",
+   "annual": [
+    1,
+    0,
+    5,
+    5,
+    5
+   ],
+   "recent": [
+    "住房路径",
+    "城市治理"
+   ],
+   "earlier": [
+    "数字媒体赋权"
+   ]
+  },
+  {
+   "id": "person-geo-c7b68c",
+   "name": "Nicola Cortinovis",
+   "source": "https://www.uu.nl/staff/NCortinovis/Publications",
+   "annual": [
+    1,
+    0,
+    2,
+    0,
+    1
+   ],
+   "recent": [
+    "发明者迁移",
+    "绿色创新"
+   ],
+   "earlier": [
+    "产业多样化"
+   ]
+  },
+  {
+   "id": "person-geo-1cjzya6",
+   "name": "Martijn Smit",
+   "source": "https://www.uu.nl/staff/MJSmit/Publications",
+   "annual": [
+    3,
+    1,
+    2,
+    3,
+    2
+   ],
+   "recent": [
+    "居家办公",
+    "区位选择"
+   ],
+   "earlier": [
+    "产业创新"
+   ]
+  },
+  {
+   "id": "person-geo-iz12uq",
+   "name": "Deyu Li",
+   "source": "https://www.uu.nl/staff/DLi/Publications",
+   "annual": [
+    5,
+    1,
+    1,
+    2,
+    0
+   ],
+   "recent": [
+    "复杂经济活动",
+    "技术地理"
+   ],
+   "earlier": [
+    "清洁能源专利"
+   ]
+  },
+  {
+   "id": "person-geo-pidny8",
+   "name": "Koen Frenken",
+   "source": "https://www.uu.nl/staff/KFrenken/Publications",
+   "annual": [
+    9,
+    10,
+    6,
+    6,
+    5
+   ],
+   "recent": [
+    "创新政策",
+    "可持续转型",
+    "科研体系"
+   ],
+   "earlier": [
+    "平台经济",
+    "能源转型"
+   ],
+   "background": [
+    "格勒诺布尔大学与阿姆斯特丹大学 · 应用经济学和社会科学联合博士（2001）",
+    "Grenoble & Amsterdam · Joint PhD in Applied Economics and Social Sciences (2001)",
+    "https://www.uu.nl/staff/KFrenken"
+   ]
+  },
+  {
+   "id": "person-geo-ma1cj6",
+   "name": "Thomas Franssen",
+   "source": "https://www.universiteitleiden.nl/en/staffmembers/thomas-franssen/publications",
+   "annual": [
+    2,
+    1,
+    0,
+    0,
+    0
+   ],
+   "recent": [],
+   "earlier": [
+    "科研组织",
+    "科研评价"
+   ]
+  },
+  {
+   "id": "person-geo-mb26yu",
+   "name": "Tjitske Holtrop",
+   "source": "https://www.universiteitleiden.nl/en/staffmembers/tjitske-holtrop/publications",
+   "annual": [
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "recent": [
+    "跨学科合作",
+    "科研伦理"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-geo-yb4duh",
+   "name": "Thed van Leeuwen",
+   "source": "https://www.universiteitleiden.nl/en/staffmembers/thed-van-leeuwen/publications",
+   "annual": [
+    0,
+    2,
+    1,
+    1,
+    0
+   ],
+   "recent": [
+    "文献计量",
+    "科研社会参与"
+   ],
+   "earlier": [
+    "学术评价"
+   ]
+  },
+  {
+   "id": "person-geo-g59xdo",
+   "name": "Sarah de Rijcke",
+   "source": "https://www.universiteitleiden.nl/en/staffmembers/sarah-de-rijcke/publications",
+   "annual": [
+    0,
+    0,
+    1,
+    1,
+    0
+   ],
+   "recent": [
+    "知识生产",
+    "负责任科研评价"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-geo-1hzfp1f",
+   "name": "Judit Varga",
+   "source": "https://www.universiteitleiden.nl/en/staffmembers/judit-varga/publications",
+   "annual": [
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "recent": [
+    "跨学科合作",
+    "科研伦理"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-geo-5wp062",
+   "name": "Ludo Waltman",
+   "source": "https://www.universiteitleiden.nl/en/staffmembers/ludo-waltman/publications",
+   "annual": [
+    1,
+    1,
+    0,
+    3,
+    0
+   ],
+   "recent": [
+    "科学图谱",
+    "科研评价",
+    "跨学科合作"
+   ],
+   "earlier": [
+    "引文聚类",
+    "信息检索"
+   ]
+  },
+  {
+   "id": "person-geo-pbkp7c",
+   "name": "Nees Jan van Eck",
+   "source": "https://www.universiteitleiden.nl/en/staffmembers/nees-jan-van-eck/publications",
+   "annual": [
+    1,
+    2,
+    0,
+    3,
+    2
+   ],
+   "recent": [
+    "引文分析",
+    "科学图谱",
+    "OpenAlex"
+   ],
+   "earlier": [
+    "文献计量",
+    "学术检索"
+   ]
+  },
+  {
+   "id": "person-geo-keud8i",
+   "name": "Vincent Traag",
+   "source": "https://www.universiteitleiden.nl/en/staffmembers/vincent-traag/publications",
+   "annual": [
+    0,
+    3,
+    0,
+    3,
+    0
+   ],
+   "recent": [
+    "开放科学",
+    "同行评审",
+    "科研评价"
+   ],
+   "earlier": [
+    "社群发现",
+    "网络分析"
+   ],
+   "background": [
+    "社会学硕士 · 应用数学博士（2013）",
+    "Master’s in Sociology · PhD in Applied Mathematics (2013)",
+    "https://www.universiteitleiden.nl/en/staffmembers/vincent-traag"
+   ]
+  },
+  {
+   "id": "person-geo-1m9845n",
+   "name": "Paul Wouters",
+   "source": "https://www.universiteitleiden.nl/en/staffmembers/paul-wouters/publications",
+   "annual": [
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   "recent": [],
+   "earlier": [
+    "学术传播",
+    "社交媒体"
+   ]
+  },
+  {
+   "id": "person-geo-qm0plb",
+   "name": "Nabeela Ahmed",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/nabeela-ahmed",
+   "annual": [
+    2,
+    0,
+    0,
+    1,
+    0
+   ],
+   "recent": [
+    "劳工迁移",
+    "城市排斥"
+   ],
+   "earlier": [
+    "城市研究"
+   ]
+  },
+  {
+   "id": "person-geo-5s7r06",
+   "name": "Rowland Atkinson",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/rowland-atkinson",
+   "annual": [
+    2,
+    1,
+    6,
+    1,
+    2
+   ],
+   "recent": [
+    "城市精英",
+    "财富地理"
+   ],
+   "earlier": [
+    "经济特区"
+   ]
+  },
+  {
+   "id": "person-geo-nvs5sl",
+   "name": "Mark Bateman",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/mark-bateman",
+   "annual": [
+    8,
+    3,
+    5,
+    3,
+    1
+   ],
+   "recent": [
+    "释光测年",
+    "非洲沙丘"
+   ],
+   "earlier": [
+    "冰川沉积"
+   ]
+  },
+  {
+   "id": "person-geo-1n8m57q",
+   "name": "Sutapa Bhattacharjee",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/sutapa-bhattacharjee",
+   "annual": [
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   "recent": [],
+   "earlier": [
+    "海岸增温"
+   ]
+  },
+  {
+   "id": "person-geo-14sdlt7",
+   "name": "Megan Blake",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/megan-blake",
+   "annual": [
+    2,
+    0,
+    1,
+    2,
+    3
+   ],
+   "recent": [
+    "食物安全",
+    "食品浪费"
+   ],
+   "earlier": [
+    "区域食物系统"
+   ]
+  },
+  {
+   "id": "person-geo-dpw50e",
+   "name": "Robert Bryant",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/robert-bryant",
+   "annual": [
+    6,
+    2,
+    7,
+    5,
+    4
+   ],
+   "recent": [
+    "沙尘排放",
+    "气候变率"
+   ],
+   "earlier": [
+    "水安全"
+   ]
+  },
+  {
+   "id": "person-geo-6o1hhd",
+   "name": "Frances Butcher",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/frances-butcher",
+   "annual": [
+    4,
+    4,
+    1,
+    1,
+    5
+   ],
+   "recent": [
+    "冰下地貌",
+    "冰盖演化"
+   ],
+   "earlier": [
+    "火星冰川"
+   ]
+  },
+  {
+   "id": "person-geo-1pruqcu",
+   "name": "Stephanie Butcher",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/stephanie-butcher",
+   "annual": [
+    4,
+    1,
+    1,
+    3,
+    0
+   ],
+   "recent": [
+    "城市发展",
+    "知识生产"
+   ],
+   "earlier": [
+    "城市不平等"
+   ]
+  },
+  {
+   "id": "person-geo-dnduux",
+   "name": "Olivia Casagrande",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/olivia-casagrande",
+   "annual": [
+    2,
+    2,
+    2,
+    1,
+    1
+   ],
+   "recent": [
+    "玻利维亚",
+    "原住民青年"
+   ],
+   "earlier": [
+    "城市原住民"
+   ]
+  },
+  {
+   "id": "person-geo-1ae2bi9",
+   "name": "Pratichi Chatterjee",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/pratichi-chatterjee",
+   "annual": [
+    0,
+    1,
+    1,
+    0,
+    0
+   ],
+   "recent": [
+    "住房正义"
+   ],
+   "earlier": [
+    "殖民剥夺"
+   ]
+  },
+  {
+   "id": "person-geo-14sh0io",
+   "name": "Savannah Cox",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/savannah-cox",
+   "annual": [
+    2,
+    1,
+    2,
+    5,
+    2
+   ],
+   "recent": [
+    "气候融资",
+    "基础设施治理"
+   ],
+   "earlier": [
+    "城市韧性"
+   ]
+  },
+  {
+   "id": "person-geo-sb19ng",
+   "name": "AC Davidson",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/ac-davidson",
+   "annual": [
+    1,
+    1,
+    2,
+    0,
+    1
+   ],
+   "recent": [
+    "职业流动",
+    "劳动不稳定性"
+   ],
+   "earlier": [
+    "性别与劳动"
+   ]
+  },
+  {
+   "id": "person-geo-fc947o",
+   "name": "Benjamin Davison",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/benjamin-davison",
+   "annual": [
+    1,
+    3,
+    0,
+    0,
+    2
+   ],
+   "recent": [
+    "冰川湖排水",
+    "冰川水文"
+   ],
+   "earlier": [
+    "南极冰川"
+   ]
+  },
+  {
+   "id": "person-geo-1kekiu0",
+   "name": "Jeremy Ely",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/jeremy-ely",
+   "annual": [
+    5,
+    4,
+    6,
+    2,
+    8
+   ],
+   "recent": [
+    "安第斯冰川",
+    "冰量损失"
+   ],
+   "earlier": [
+    "冰盖模拟"
+   ]
+  },
+  {
+   "id": "person-geo-1fg6goc",
+   "name": "John Flint",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/john-flint",
+   "annual": [
+    0,
+    2,
+    3,
+    0,
+    0
+   ],
+   "recent": [
+    "建筑安全",
+    "居住创伤"
+   ],
+   "earlier": [
+    "居家生活"
+   ]
+  },
+  {
+   "id": "person-geo-1c95igt",
+   "name": "Victoria Habermehl",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/victoria-habermehl",
+   "annual": [
+    2,
+    1,
+    1,
+    2,
+    0
+   ],
+   "recent": [
+    "伦敦",
+    "城市增密"
+   ],
+   "earlier": [
+    "密度管制"
+   ]
+  },
+  {
+   "id": "person-geo-bz3s0d",
+   "name": "Daniel Hammett",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/daniel-hammett",
+   "annual": [
+    4,
+    1,
+    2,
+    3,
+    0
+   ],
+   "recent": [
+    "南非",
+    "政治地理"
+   ],
+   "earlier": [
+    "学生参与"
+   ]
+  },
+  {
+   "id": "person-geo-fw54xb",
+   "name": "Stephen Hincks",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/stephen-hincks",
+   "annual": [
+    3,
+    1,
+    1,
+    3,
+    0
+   ],
+   "recent": [
+    "住房市场",
+    "空间估值"
+   ],
+   "earlier": [
+    "气候风险"
+   ]
+  },
+  {
+   "id": "person-geo-2i4tc3",
+   "name": "Philipp Horn",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/philipp-horn",
+   "annual": [
+    2,
+    2,
+    2,
+    0,
+    0
+   ],
+   "recent": [
+    "原住民青年",
+    "多地生活"
+   ],
+   "earlier": [
+    "城市身份"
+   ]
+  },
+  {
+   "id": "person-geo-w4c0w2",
+   "name": "Nazimul Islam",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/nazimul-islam",
+   "annual": [
+    2,
+    1,
+    1,
+    4,
+    1
+   ],
+   "recent": [
+    "树木生长",
+    "河流气候"
+   ],
+   "earlier": [
+    "树轮生态学"
+   ]
+  },
+  {
+   "id": "person-geo-juet6b",
+   "name": "Cath Jackson",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/cath-jackson",
+   "annual": [
+    1,
+    5,
+    2,
+    1,
+    0
+   ],
+   "recent": [
+    "零售地理",
+    "城市更新"
+   ],
+   "earlier": [
+    "商业街转型"
+   ]
+  },
+  {
+   "id": "person-geo-m87dxv",
+   "name": "Juan Miguel Kanai",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/juan-miguel-kanai",
+   "annual": [
+    3,
+    1,
+    3,
+    1,
+    2
+   ],
+   "recent": [
+    "自然解决方案",
+    "城市基础设施"
+   ],
+   "earlier": [
+    "绿色基础设施"
+   ]
+  },
+  {
+   "id": "person-geo-loxx8e",
+   "name": "Dorothea Kleine",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/dorothea-kleine",
+   "annual": [
+    3,
+    1,
+    1,
+    0,
+    1
+   ],
+   "recent": [
+    "可持续消费",
+    "数字工具"
+   ],
+   "earlier": [
+    "数字化转型"
+   ]
+  },
+  {
+   "id": "person-geo-m7dx7",
+   "name": "Ankit Kumar",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/ankit-kumar",
+   "annual": [
+    2,
+    1,
+    3,
+    2,
+    1
+   ],
+   "recent": [
+    "城市危机",
+    "气候变化"
+   ],
+   "earlier": [
+    "环境正义"
+   ]
+  },
+  {
+   "id": "person-geo-1kytzhq",
+   "name": "Melanie Lombard",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/melanie-lombard",
+   "annual": [
+    0,
+    3,
+    1,
+    2,
+    1
+   ],
+   "recent": [
+    "城郊土地",
+    "社区响应"
+   ],
+   "earlier": [
+    "移民劳动"
+   ]
+  },
+  {
+   "id": "person-geo-100iir2",
+   "name": "Jacob Macdonald",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/jacob-macdonald",
+   "annual": [
+    3,
+    1,
+    0,
+    0,
+    0
+   ],
+   "recent": [],
+   "earlier": [
+    "空间数据安全",
+    "城市零售",
+    "空气污染"
+   ]
+  },
+  {
+   "id": "person-geo-z568pz",
+   "name": "Michael Marshall",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/michael-marshall",
+   "annual": [
+    0,
+    0,
+    0,
+    3,
+    1
+   ],
+   "recent": [
+    "居住空间",
+    "情感地理"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-geo-1k9gky2",
+   "name": "Michael Martin",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/michael-martin",
+   "annual": [
+    0,
+    1,
+    0,
+    3,
+    1
+   ],
+   "recent": [
+    "儿童游戏",
+    "场所营造"
+   ],
+   "earlier": [
+    "建成环境"
+   ]
+  },
+  {
+   "id": "person-geo-11r4lru",
+   "name": "Manoj Menon",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/manoj-menon",
+   "annual": [
+    2,
+    1,
+    4,
+    2,
+    1
+   ],
+   "recent": [
+    "稻米元素",
+    "土壤化学"
+   ],
+   "earlier": [
+    "真菌群落"
+   ]
+  },
+  {
+   "id": "person-geo-99fhzf",
+   "name": "Felix Ng",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/felix-ng",
+   "annual": [
+    3,
+    1,
+    1,
+    5,
+    1
+   ],
+   "recent": [
+    "冰下水文",
+    "冰盖模拟"
+   ],
+   "earlier": [
+    "冰下湖泊"
+   ]
+  },
+  {
+   "id": "person-geo-qwz7lg",
+   "name": "Jacob Nickles",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/jacob-nickles",
+   "annual": [
+    0,
+    0,
+    1,
+    0,
+    1
+   ],
+   "recent": [
+    "水培农业",
+    "生命周期评价"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-geo-1ye6sp3",
+   "name": "Olayiwola Oladiran",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/olayiwola-oladiran",
+   "annual": [
+    2,
+    2,
+    1,
+    6,
+    3
+   ],
+   "recent": [
+    "房地产策略",
+    "建成环境"
+   ],
+   "earlier": [
+    "办公空间需求"
+   ]
+  },
+  {
+   "id": "person-geo-1e9exay",
+   "name": "Sarah Payne",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/sarah-payne",
+   "annual": [
+    1,
+    0,
+    0,
+    0,
+    2
+   ],
+   "recent": [
+    "市场与规划"
+   ],
+   "earlier": [
+    "住房制度",
+    "绿色发展"
+   ]
+  },
+  {
+   "id": "person-geo-1jz1cwf",
+   "name": "Tom Pering",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/tom-pering",
+   "annual": [
+    2,
+    4,
+    1,
+    0,
+    1
+   ],
+   "recent": [
+    "火山爆发",
+    "相机观测"
+   ],
+   "earlier": [
+    "火山气体排放"
+   ]
+  },
+  {
+   "id": "person-geo-uyl2rs",
+   "name": "Richard Phillips",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/richard-phillips",
+   "annual": [
+    2,
+    0,
+    0,
+    3,
+    0
+   ],
+   "recent": [
+    "城市速写",
+    "田野伦理"
+   ],
+   "earlier": [
+    "社区访谈"
+   ]
+  },
+  {
+   "id": "person-geo-mk5ybr",
+   "name": "Jenny Pickerill",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/jenny-pickerill",
+   "annual": [
+    0,
+    0,
+    7,
+    0,
+    1
+   ],
+   "recent": [
+    "城市生态",
+    "地理实践"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-geo-m1ci8h",
+   "name": "Madeleine Pill",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/madeleine-pill",
+   "annual": [
+    1,
+    1,
+    1,
+    2,
+    0
+   ],
+   "recent": [
+    "地方治理",
+    "社会抗争"
+   ],
+   "earlier": [
+    "公民社会"
+   ]
+  },
+  {
+   "id": "person-geo-xj65ch",
+   "name": "Sammia Poveda",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/sammia-poveda",
+   "annual": [
+    1,
+    0,
+    1,
+    0,
+    0
+   ],
+   "recent": [
+    "发展合作"
+   ],
+   "earlier": [
+    "人口贩运",
+    "幸存者赋权"
+   ]
+  },
+  {
+   "id": "person-geo-1rbapu1",
+   "name": "Ryan Powell",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/ryan-powell",
+   "annual": [
+    4,
+    1,
+    0,
+    2,
+    0
+   ],
+   "recent": [
+    "青年移民",
+    "地方融入"
+   ],
+   "earlier": [
+    "住房阶层"
+   ]
+  },
+  {
+   "id": "person-geo-18tmt26",
+   "name": "Jenny Preece",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/jenny-preece",
+   "annual": [
+    0,
+    1,
+    4,
+    3,
+    1
+   ],
+   "recent": [
+    "建筑安全",
+    "住房危机"
+   ],
+   "earlier": [
+    "日常生活"
+   ]
+  },
+  {
+   "id": "person-geo-1w7u4ki",
+   "name": "Edward Rhodes",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/edward-rhodes",
+   "annual": [
+    6,
+    1,
+    5,
+    2,
+    2
+   ],
+   "recent": [
+    "断层滑动",
+    "地震危险性"
+   ],
+   "earlier": [
+    "释光测年"
+   ]
+  },
+  {
+   "id": "person-geo-q747e4",
+   "name": "David Robinson",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/david-robinson",
+   "annual": [
+    0,
+    1,
+    3,
+    1,
+    0
+   ],
+   "recent": [
+    "住房不平等",
+    "种族差异"
+   ],
+   "earlier": [
+    "居家生活"
+   ]
+  },
+  {
+   "id": "person-geo-1hmmw19",
+   "name": "Bhavani Shankar",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/bhavani-shankar",
+   "annual": [
+    4,
+    1,
+    5,
+    3,
+    4
+   ],
+   "recent": [
+    "印度饮食",
+    "营养环境"
+   ],
+   "earlier": [
+    "食物系统"
+   ]
+  },
+  {
+   "id": "person-geo-1880i8x",
+   "name": "Liz Sharp",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/liz-sharp",
+   "annual": [
+    1,
+    0,
+    0,
+    2,
+    0
+   ],
+   "recent": [
+    "排水系统",
+    "污水溢流"
+   ],
+   "earlier": [
+    "雨水收集"
+   ]
+  },
+  {
+   "id": "person-geo-wztxj8",
+   "name": "Jason Slade",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/jason-slade",
+   "annual": [
+    1,
+    1,
+    1,
+    1,
+    0
+   ],
+   "recent": [
+    "创意城市",
+    "城市治理"
+   ],
+   "earlier": [
+    "规划技术"
+   ]
+  },
+  {
+   "id": "person-geo-1xxx5ek",
+   "name": "Andrew Sole",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/andrew-sole",
+   "annual": [
+    3,
+    2,
+    4,
+    4,
+    6
+   ],
+   "recent": [
+    "格陵兰冰盖",
+    "冰下排水"
+   ],
+   "earlier": [
+    "冰下湖泊"
+   ]
+  },
+  {
+   "id": "person-geo-1s6rrye",
+   "name": "Haosu Tang",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/haosu-tang",
+   "annual": [
+    7,
+    4,
+    5,
+    11,
+    9
+   ],
+   "recent": [
+    "中亚降水",
+    "气候变暖",
+    "心血管健康"
+   ],
+   "earlier": [
+    "疾病负担"
+   ]
+  },
+  {
+   "id": "person-geo-1o9dl6w",
+   "name": "Amparo Tarazona Vento",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/amparo-tarazona-vento",
+   "annual": [
+    0,
+    0,
+    1,
+    1,
+    0
+   ],
+   "recent": [
+    "大型项目",
+    "财政紧缩",
+    "民粹主义"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-geo-1c49b3q",
+   "name": "Luke Temple",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/luke-temple",
+   "annual": [
+    1,
+    2,
+    0,
+    2,
+    0
+   ],
+   "recent": [
+    "乡村政治",
+    "选举参与"
+   ],
+   "earlier": [
+    "数字竞选"
+   ]
+  },
+  {
+   "id": "person-geo-1egspqh",
+   "name": "Jingxia Wang",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/jingxia-wang",
+   "annual": [
+    2,
+    4,
+    2,
+    2,
+    2
+   ],
+   "recent": [
+    "城市绿地",
+    "高温缓解"
+   ],
+   "earlier": [
+    "生态系统服务"
+   ]
+  },
+  {
+   "id": "person-geo-1ge0miq",
+   "name": "Ying Wang",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/ying-wang",
+   "annual": [
+    1,
+    3,
+    3,
+    6,
+    0
+   ],
+   "recent": [
+    "中国城市治理",
+    "上海封控"
+   ],
+   "earlier": [
+    "城市想象"
+   ]
+  },
+  {
+   "id": "person-geo-19xmv6s",
+   "name": "Tosh Warwick",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/tosh-warwick",
+   "annual": [
+    0,
+    0,
+    1,
+    1,
+    0
+   ],
+   "recent": [
+    "大学与城市",
+    "地方机构"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-geo-1kpyq2x",
+   "name": "Craig Watkins",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/craig-watkins",
+   "annual": [
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   "recent": [],
+   "earlier": [
+    "规划制度",
+    "住房市场"
+   ]
+  },
+  {
+   "id": "person-geo-1qh6tgy",
+   "name": "Aidan While",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/aidan-while",
+   "annual": [
+    3,
+    4,
+    1,
+    2,
+    0
+   ],
+   "recent": [
+    "遗产保护",
+    "现代主义城市"
+   ],
+   "earlier": [
+    "社会住房"
+   ]
+  },
+  {
+   "id": "person-geo-cjxg7v",
+   "name": "Thomas Wilkes",
+   "source": "https://sheffield.ac.uk/geography-planning/people/academic-research/thomas-wilkes",
+   "annual": [
+    1,
+    3,
+    0,
+    0,
+    0
+   ],
+   "recent": [],
+   "earlier": [
+    "火山气体排放"
+   ]
+  },
+  {
+   "id": "person-geo-1bw142w",
+   "name": "James Ackland",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/jamesackland/",
+   "annual": [
+    0,
+    0,
+    0,
+    0,
+    2
+   ],
+   "recent": [
+    "意识形态",
+    "人口普查",
+    "选举弃权"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-geo-u90ut9",
+   "name": "Seyi Adebangbe",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/seyiadebangbe/",
+   "annual": [
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "recent": [
+    "土地污染",
+    "石油泄漏"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-geo-99r20g",
+   "name": "Brian Barrett",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/brianbarrett/",
+   "annual": [
+    7,
+    1,
+    4,
+    7,
+    6
+   ],
+   "recent": [
+    "卫星遥感",
+    "作物生物量"
+   ],
+   "earlier": [
+    "流域可持续发展"
+   ]
+  },
+  {
+   "id": "person-geo-5r9rqw",
+   "name": "Kate Botterill",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/katebotterill/",
+   "annual": [
+    0,
+    1,
+    2,
+    2,
+    2
+   ],
+   "recent": [
+    "脱欧",
+    "人口地理"
+   ],
+   "earlier": [
+    "人口话语"
+   ]
+  },
+  {
+   "id": "person-geo-1nlhgfi",
+   "name": "Hanno Brankamp",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/hannobrankamp/",
+   "annual": [
+    0,
+    0,
+    0,
+    0,
+    3
+   ],
+   "recent": [
+    "流离失所",
+    "迁移路径"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-geo-126oazz",
+   "name": "Farai Chipato",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/faraichipato/",
+   "annual": [
+    1,
+    3,
+    3,
+    2,
+    0
+   ],
+   "recent": [
+    "黑人人文地理",
+    "人类世"
+   ],
+   "earlier": [
+    "泛非主义"
+   ]
+  },
+  {
+   "id": "person-geo-1omr10i",
+   "name": "Marc-Andre Cormier",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/marcandrecormier/",
+   "annual": [
+    0,
+    0,
+    0,
+    1,
+    6
+   ],
+   "recent": [
+    "海洋同位素",
+    "氢同位素"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-geo-dm6t5n",
+   "name": "Deborah Dixon",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/deborahdixon/",
+   "annual": [
+    1,
+    1,
+    2,
+    4,
+    1
+   ],
+   "recent": [
+    "石油泄漏",
+    "公民科学"
+   ],
+   "earlier": [
+    "气候景观"
+   ]
+  },
+  {
+   "id": "person-geo-1qh714p",
+   "name": "Joshua Franz Einsle",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/joshuafranzeinsle/",
+   "annual": [
+    1,
+    1,
+    3,
+    3,
+    1
+   ],
+   "recent": [
+    "电子衍射",
+    "炉渣分析"
+   ],
+   "earlier": [
+    "晶粒表征"
+   ]
+  },
+  {
+   "id": "person-geo-10dagbw",
+   "name": "Sarah Falkowski",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/sarahfalkowski/",
+   "annual": [
+    3,
+    5,
+    1,
+    1,
+    1
+   ],
+   "recent": [
+    "热历史模拟",
+    "岩石剥露"
+   ],
+   "earlier": [
+    "安第斯构造"
+   ]
+  },
+  {
+   "id": "person-geo-1khg1mf",
+   "name": "Lazaros Karaliotas",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/lazaroskaraliotas/",
+   "annual": [
+    0,
+    0,
+    3,
+    1,
+    1
+   ],
+   "recent": [
+    "团结政治",
+    "公民科学"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-geo-kkv0nz",
+   "name": "Tobias Keller",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/tobiaskeller/",
+   "annual": [
+    5,
+    2,
+    1,
+    1,
+    1
+   ],
+   "recent": [
+    "地震波",
+    "岩浆成因"
+   ],
+   "earlier": [
+    "熔体模拟"
+   ]
+  },
+  {
+   "id": "person-geo-i3oouv",
+   "name": "Diarmaid Kelliher",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/diarmaidkelliher/",
+   "annual": [
+    0,
+    2,
+    0,
+    0,
+    2
+   ],
+   "recent": [
+    "撒切尔主义",
+    "工人阶级"
+   ],
+   "earlier": [
+    "罢工与流动"
+   ]
+  },
+  {
+   "id": "person-geo-1oec3gy",
+   "name": "William Kelly",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/williamkelly/",
+   "annual": [
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   "recent": [],
+   "earlier": [
+    "混合式教学"
+   ]
+  },
+  {
+   "id": "person-geo-1i33efu",
+   "name": "Emma Laurie",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/emmalaurie/",
+   "annual": [
+    3,
+    2,
+    6,
+    1,
+    2
+   ],
+   "recent": [
+    "红树林修复",
+    "坦桑尼亚"
+   ],
+   "earlier": [
+    "保护经济学"
+   ]
+  },
+  {
+   "id": "person-geo-1gse3n8",
+   "name": "Hannah Mathers",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/hannahmathers/",
+   "annual": [
+    1,
+    0,
+    0,
+    1,
+    0
+   ],
+   "recent": [
+    "跨学科课程",
+    "体验学习"
+   ],
+   "earlier": [
+    "线上教学"
+   ]
+  },
+  {
+   "id": "person-geo-m2sp4m",
+   "name": "Cheryl McGeachan",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/cherylmcgeachan/",
+   "annual": [
+    1,
+    3,
+    2,
+    0,
+    2
+   ],
+   "recent": [
+    "地理精神病学",
+    "医学地理"
+   ],
+   "earlier": [
+    "医学史"
+   ]
+  },
+  {
+   "id": "person-geo-1j6duu0",
+   "name": "John Moreau",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/johnmoreau/",
+   "annual": [
+    1,
+    4,
+    3,
+    0,
+    1
+   ],
+   "recent": [
+    "宏基因组学",
+    "汞循环"
+   ],
+   "earlier": [
+    "微生物演化"
+   ]
+  },
+  {
+   "id": "person-geo-p3shrl",
+   "name": "Iain Neill",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/iainneill/",
+   "annual": [
+    1,
+    1,
+    1,
+    2,
+    2
+   ],
+   "recent": [
+    "地球物理观测",
+    "地质年代学"
+   ],
+   "earlier": [
+    "花岗岩岩浆作用"
+   ]
+  },
+  {
+   "id": "person-geo-g3s2dm",
+   "name": "Aine O'Brien",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/aineobrien/",
+   "annual": [
+    6,
+    0,
+    5,
+    0,
+    0
+   ],
+   "recent": [
+    "碳质球粒陨石",
+    "氨基酸"
+   ],
+   "earlier": [
+    "陨石有机质"
+   ]
+  },
+  {
+   "id": "person-geo-14oa6nb",
+   "name": "Amanda Owen",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/amandaowen/",
+   "annual": [
+    2,
+    3,
+    2,
+    3,
+    2
+   ],
+   "recent": [
+    "河流沉积",
+    "河道特征"
+   ],
+   "earlier": [
+    "地层分析"
+   ]
+  },
+  {
+   "id": "person-geo-o227hj",
+   "name": "Cristina Persano",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/cristinapersano/",
+   "annual": [
+    1,
+    1,
+    1,
+    1,
+    4
+   ],
+   "recent": [
+    "西藏构造",
+    "白垩纪剥露"
+   ],
+   "earlier": [
+    "全新世海平面"
+   ]
+  },
+  {
+   "id": "person-geo-17ivpqe",
+   "name": "Mirjam Schaller",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/mirjamschaller/",
+   "annual": [
+    2,
+    0,
+    1,
+    1,
+    1
+   ],
+   "recent": [
+    "岩石抬升",
+    "河流侵蚀"
+   ],
+   "earlier": [
+    "更新世测年"
+   ]
+  },
+  {
+   "id": "person-geo-1dtgd7e",
+   "name": "Joseph Shingleton",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/josephshingleton/",
+   "annual": [
+    5,
+    1,
+    0,
+    1,
+    4
+   ],
+   "recent": [
+    "视觉语言模型",
+    "模型解释"
+   ],
+   "earlier": [
+    "病毒变异监测"
+   ]
+  },
+  {
+   "id": "person-geo-cg74xk",
+   "name": "Adam Smith",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/adamsmith/",
+   "annual": [
+    0,
+    0,
+    0,
+    1,
+    3
+   ],
+   "recent": [
+    "氦扩散",
+    "锆石",
+    "热年代学"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-geo-1sav61i",
+   "name": "Wenguang Tang",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/wenguangtang/",
+   "annual": [
+    0,
+    0,
+    0,
+    0,
+    2
+   ],
+   "recent": [
+    "热带森林",
+    "碳封存",
+    "氮循环"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-geo-18v9wou",
+   "name": "Rhian Thomas",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/rhianthomas/",
+   "annual": [
+    2,
+    2,
+    0,
+    1,
+    1
+   ],
+   "recent": [
+    "气候变化",
+    "苏格兰自然地理"
+   ],
+   "earlier": [
+    "地理学史"
+   ]
+  },
+  {
+   "id": "person-geo-1i7gh07",
+   "name": "Stephen Woroniecki",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/stephenworoniecki/",
+   "annual": [
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "recent": [
+    "气候损失与损害",
+    "太平洋地区"
+   ],
+   "earlier": []
+  },
+  {
+   "id": "person-geo-dihnjz",
+   "name": "Meiliu Wu",
+   "source": "https://www.gla.ac.uk/schools/ges/staff/meiliuwu/",
+   "annual": [
+    0,
+    3,
+    2,
+    5,
+    8
+   ],
+   "recent": [
+    "城市遥感",
+    "深度学习"
+   ],
+   "earlier": [
+    "居住隔离"
+   ]
+  },
+  {
+   "id": "person-geo-92frm3",
+   "name": "古恒宇",
+   "source": "https://sgos.nju.edu.cn/ghy/list.htm",
+   "annual": [
+    11,
+    6,
+    8,
+    17,
+    9
+   ],
+   "recent": [
+    "人才迁移",
+    "城市舒适性",
+    "国际学生流动"
+   ],
+   "earlier": [
+    "户籍制度",
+    "城际迁移"
+   ],
+   "background": [
+    "地理与海洋科学学院",
+    "School of Geography and Ocean Science",
+    "https://sgos.nju.edu.cn/ghy/list.htm"
+   ],
+   "scope": "lead"
+  },
+  {
+   "id": "person-geo-1ufq2i8",
+   "name": "Dashun Wang",
+   "source": "https://www.dashunwang.com/academic-articles",
+   "annual": [
+    3,
+    5,
+    3,
+    7,
+    7
+   ],
+   "recent": [
+    "科研资助",
+    "AI与科学",
+    "科研转向"
+   ],
+   "earlier": [
+    "科学合作",
+    "学术谱系"
+   ],
+   "background": [
+    "美国东北大学 · 物理学博士（2013）",
+    "Northeastern University · PhD in Physics (2013)",
+    "https://www.dashunwang.com/about"
+   ],
+   "scope": "journalItems"
+  },
+  {
+   "id": "person-geo-suji78",
+   "name": "James Moody",
+   "source": "https://scholars.duke.edu/person/james.moody/publications",
+   "annual": [
+    12,
+    10,
+    8,
+    5,
+    9
+   ],
+   "recent": [
+    "健康网络",
+    "疾病传播",
+    "社会网络干预"
+   ],
+   "earlier": [
+    "流行病网络"
+   ],
+   "background": [
+    "北卡罗来纳大学教堂山分校 · 博士（1999）",
+    "University of North Carolina at Chapel Hill · PhD (1999)",
+    "https://scholars.duke.edu/person/james.moody"
+   ]
+  },
+  {
+   "id": "person-geo-xy1t87",
+   "name": "Tom Brökel",
+   "source": "https://www.tombroekel.de/publikationen/",
+   "annual": [
+    5,
+    1,
+    4,
+    4,
+    2
+   ],
+   "recent": [
+    "技术复杂性",
+    "区域创新",
+    "风电布局"
+   ],
+   "earlier": [
+    "经济复杂性",
+    "学生流动"
+   ],
+   "background": [
+    "耶拿大学 · 经济学博士（2008）",
+    "University of Jena · PhD in Economics (2008)",
+    "https://www.tombroekel.de/cv/"
+   ],
+   "scope": "international"
+  },
+  {
+   "id": "person-durham-noam-leshem",
+   "name": "Noam Leshem",
+   "source": "https://dur.ac.uk/staff/noam-leshem/",
+   "annual": [
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "recent": [
+    "定居殖民",
+    "环境污染"
+   ],
+   "earlier": []
+  }
+ ]
+}
