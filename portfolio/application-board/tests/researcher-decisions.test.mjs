@@ -6,7 +6,7 @@ import {noticeCriteria} from '../dist/notice-criteria.mjs';
 import {joinNotices} from '../dist/reviewed-catalogue.mjs';
 import {extendPeople} from '../dist/role-directory.mjs';
 import {profile} from '../dist/matching.mjs';
-import {extendScholars,rankLabel,scopeIncludes,scholarProfile,scholarHits,topicIndex,relatedToSchool} from '../dist/scholars.mjs';
+import {extendScholars,rankLabel,scopeIncludes,scholarTopics,scholarProfile,scholarHits,topicIndex,relatedToSchool} from '../dist/scholars.mjs';
 
 const read=n=>JSON.parse(readFileSync(new URL('../dist/'+n+'.json',import.meta.url)));
 const packet=read('geography-scholars'),base=extendPeople(read('mentor-pilot').mentors);
@@ -46,6 +46,11 @@ test('New faculty listings are traceable without inferring vacancies',()=>{
  assert.equal(statements.length,packet.signals.length);
  assert.ok(statements.every(p=>new URL(p.statement.url).protocol==='https:'));
  assert.ok(statements.find(p=>p.name==='古恒宇').statement.zh.includes('2027'));
+});
+test('Display distinguishes source terms and deduplicates translated labels',()=>{
+ const tags={topics:['Bibliometrics','Scientometrics','scientometrics','GIS','data mining']};
+ assert.deepEqual(scholarTopics(tags,'zh'),['文献计量','科学计量','GIS','数据挖掘']);
+ assert.deepEqual(scholarTopics({topics:['Bibliometrics','Scientometrics']},'en'),['Bibliometrics','Scientometrics']);
 });
 test('Matching uses bilingual topics, skips missing tags, and never uses institutional prestige',()=>{
  const hit=(p,t)=>scholarHits(topicIndex(p),scholarProfile({topics:t}));

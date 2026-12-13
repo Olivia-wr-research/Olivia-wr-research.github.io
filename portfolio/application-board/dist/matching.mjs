@@ -20,7 +20,7 @@ const subjects=[
  ['地理学','geography'],['区域经济','regional economics','regional economy'],
  ['创新政策','innovation policy'],['知识网络','knowledge networks','knowledge network'],
  ['创新网络','innovation networks','innovation network'],['科学合作','scientific collaboration','research collaboration'],
- ['网络科学','network science'],['网络','networks','network'],['复杂网络','complex networks'],
+ ['网络科学','network science'],['网络','networks','network'],['数据挖掘','data mining'],['文本挖掘','text mining'],['复杂网络','complex networks'],
  ['引用网络','citation networks'],['跨国网络','transnational networks'],['群体发现','community detection'],
  ['人才地理','talent geography'],['学术交流','scholarly communication'],['科研评价','research assessment'],
  ['创新系统','innovation systems'],['全球创新网络','global innovation networks'],['技术转移','technology transfer'],
@@ -40,7 +40,7 @@ const subjects=[
  ['灾害','hazards'],['地球系统','earth system','earth systems'],['水文地理','hydrogeography'],
  ['公共政策','public policy'],['组织治理','organizational governance','organisational governance'],
  ['数字治理','digital governance'],['人工智能','artificial intelligence','ai'],
- ['科学计量','scientometrics','bibliometrics'],['科学学','science of science'],
+ ['科学计量','scientometrics','bibliometrics','文献计量'],['科学学','science of science'],
  ['人才流动','academic mobility','researcher mobility','scientific mobility','talent mobility','学者流动','科学家流动'],['区域发展','regional development'],
  ['创新','innovation'],['可持续发展','sustainability','sustainable development'],
  ['人文地理','human geography'],['自然地理','physical geography'],['经济地理','economic geography'],
@@ -87,11 +87,10 @@ export function countryTerm(value){
  return countries.has(term)?term:'';
 }
 export function termLabel(term,lang){
+ const label={gis:'GIS',sql:'SQL',python:'Python',r:'R',geoai:'GeoAI',ergm:'ERGM',sna:'SNA',ai:'AI'}[String(term).toLowerCase()];
+ if(typeof label==='string')return label;
  const group=searchAliases(term);
  return lang==='en'?(group.find(s=>/^[a-z]/i.test(s))||term):canonicalTerm(term);
-}
-export function sharedTerms(tokens,vocabulary){
- return hits([...new Set(tokens.map(canonicalTerm))],vocabulary);
 }
 function hits(tokens,vocabulary){
  if(!tokens.length)return [];

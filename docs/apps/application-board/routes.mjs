@@ -1,6 +1,6 @@
-import {sourceQS,comparableRank,rankLabel,scopeIncludes,fold,topicIndex,scholarHits,scholarQuery,scholarProfile,scholarTopics,topicalArea,relatedToSchool,extendScholars} from './scholars.mjs?v=20261213guide';
-import {termLabel} from './matching.mjs?v=20261213guide';
-import {hasProfile} from './decision.mjs?v=20261213guide';
+import {sourceQS,comparableRank,rankLabel,scopeIncludes,fold,topicIndex,scholarHits,scholarQuery,scholarProfile,scholarTopics,topicalArea,relatedToSchool,extendScholars} from './scholars.mjs?v=20261213guide2';
+import {termLabel} from './matching.mjs?v=20261213guide2';
+import {hasProfile} from './decision.mjs?v=20261213guide2';
 import {fitEntry} from './fit-entry.mjs?v=20261213qa';
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {routeURL,parseRoute,REPORT_VERSION} from './research-core.mjs';
@@ -156,6 +156,10 @@ function roleCaption(person){
  if(person.positionZh)return person.positionZh;
  // Do not turn an emeritus listing or a visiting role into a regular professorship.
  if(['emeritus','visitor'].includes(group))return category;
+ if(/^senior researcher$/i.test(raw))return '高级研究员';
+ if(/^researcher$/i.test(raw))return '研究人员';
+ if(/^faculty$/i.test(raw))return '教研人员';
+ if(/^faculty \/ research staff$/i.test(raw))return '教学或研究人员';
  if(/research assistant professor/i.test(raw))return '研究助理教授';
  if(/research assistant\b/i.test(raw))return '研究助理';
  if(/senior research associate/i.test(raw))return '高级研究人员';

@@ -1,15 +1,15 @@
-import {decision,hasProfile,byPreferences} from './decision.mjs?v=20261213guide';
+import {decision,hasProfile,byPreferences} from './decision.mjs?v=20261213guide2';
 import {readSupplement,noticeText,noticeCategory} from './reviewed-catalogue.mjs';
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {publicReleaseDataset} from './public-data.mjs';
 import {newestCollected,setupCollectionSort} from './opportunity-sort.mjs?v=product-ready-20261106';
-import {initRoutes,navigate} from './routes.mjs?v=20261213guide';
+import {initRoutes,navigate} from './routes.mjs?v=20261213guide2';
 import {checkJobs,exportCatalogue,MAX_CATALOGUE_BYTES} from './catalogue-transfer.mjs?v=20261213touch';
 import {fundingKinds,sourceName,opportunityState,effectiveDeadline,isPublicOpportunity,collapseProgrammeRows,programmeRounds} from './opportunity.mjs?v=20261213qa';
 import {setupGeographyUI,typeLabel,applicationNotes} from './geography-ui.mjs?v=20261213touch';
 import {initLanguage,field,language,t} from './i18n.mjs?v=product-ready-20261106';
 import {setupJourney} from './journey.mjs?v=20261213guide';
-import {PROFILE_KEY,profile,terms,match} from './matching.mjs?v=20261213guide';
+import {PROFILE_KEY,profile,terms,termLabel,match} from './matching.mjs?v=20261213guide2';
 import {KEY,parseBackup,backup,validateRecord} from './core.mjs?v=product-ready-20261106';
 import {tr,$,el,icon,setupShell,availability,checkCaption,queryFor,namedPlace,deadlineView,saveControl} from './atlas.mjs?v=20261213touch';
 
@@ -127,7 +127,7 @@ function cardFor({j,m,decision:review},today){
   const topicHits=m.components.find(c=>c.label==='研究兴趣')?.hits||[];
   const prefix=topicHits.length?tr('主题匹配','Shared topics'):tr('仅方法匹配','Shared methods only');
   const output=el('div',null,'match-reasons');
-  if(m.score!==null)output.append(el('strong',m.overlap.length?prefix+' · '+m.overlap.join(' / '):tr('暂无共同标签','No shared tags')));
+  if(m.score!==null)output.append(el('strong',m.overlap.length?prefix+' · '+m.overlap.map(tag=>termLabel(tag,language)).join(' / '):tr('暂无共同标签','No shared tags')));
   if(review.preference)output.append(el('span',review.preference));
   output.append(el('span',review.next));
   if(review.flag)output.append(el('span',review.flag,'review-risk'));
@@ -164,6 +164,9 @@ function narrow(rows,enabled){
  if(!enabled){decisionFilter='all';return rows;}
  const options=[
   ['all',tr('全部','All'),()=>true],
+  ...(p.target!=='any'&&p.support!=='any'&&terms(p.topics).length?[
+   ['combined',tr('目标、主题和经费均匹配','Target + topics + funding'),r=>r.decision.target&&r.decision.topics.length&&r.decision.funding]
+  ]:[]),
   ...(p.target!=='any'?[['target',tr('目标类型','Target track'),r=>r.decision.target]]:[]),
   ['topic',tr('共同主题','Shared topics'),r=>r.decision.topics.length],
   ['method',tr('仅方法','Methods only'),r=>!r.decision.topics.length&&r.decision.methods.length],

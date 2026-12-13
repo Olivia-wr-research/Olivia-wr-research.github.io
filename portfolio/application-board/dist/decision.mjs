@@ -1,5 +1,5 @@
 import {levelOf} from './geography-filters.mjs?v=20261213guide';
-import {match,terms,canonicalTerm,termLabel} from './matching.mjs?v=20261213guide';
+import {match,terms,canonicalTerm,termLabel} from './matching.mjs?v=20261213guide2';
 import {opportunityState,fundingKinds,deadlineInfo} from './opportunity.mjs?v=20261213qa';
 import {noticeCriteria} from './notice-criteria.mjs';
 import {noticeCategory} from './reviewed-catalogue.mjs';
