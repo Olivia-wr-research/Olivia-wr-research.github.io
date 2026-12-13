@@ -24,6 +24,7 @@ test('Study notes bind once to the actual staff record and carry traceable publi
  for(const w of notes){
   assert.ok(w.question.endsWith('？')&&w.approach.length>=12&&w.finding.length>=12,w.title);
   assert.ok(w.tags.length>=2);
+  assert.equal(new Set(w.tags.map(t=>readingLabel(t,'zh'))).size,w.tags.length);
   for(const t of w.tags)assert.doesNotMatch(readingLabel(t,'en'),/[\u3400-\u9fff]/);
   for(const u of [w.url,w.source])assert.equal(new URL(u).protocol,'https:');
  }

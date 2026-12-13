@@ -238,6 +238,8 @@ const equivalents=w=>{
  return [...(row||[]),...searchAliases(w)];
 };
 export function readingLabel(value,lang){
+ if(lang==='zh'&&/[\u3400-\u9fff]/.test(value))return value;
+ if(lang==='en'&&value==='文献计量')return 'bibliometrics';
  const row=dictionary.get(value.toLowerCase());
  if(row&&lang==='zh')return row[0];
  if(row&&lang==='en')return row.find(s=>/^[a-z]/i.test(s)&&!/[\u3400-\u9fff]/.test(s))||termLabel(value,lang);
