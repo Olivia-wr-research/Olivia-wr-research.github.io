@@ -245,6 +245,13 @@ export function readingLabel(value,lang){
  if(row&&lang==='en')return row.find(s=>/^[a-z]/i.test(s)&&!/[\u3400-\u9fff]/.test(s))||termLabel(value,lang);
  return searchAliases(value).length?termLabel(value,lang):value;
 }
+export function readingShortcuts(lang){
+ return ['人才流动','学者流动','创新网络','科学计量','社会网络','城市地理','经济地理','空间分析'].map(k=>readingLabel(k,lang));
+}
+export function readingIdentity(p){
+ // Job titles such as "Senior Researcher Mobility" are not research evidence.
+ return fold([p.name,p.nameZh,p.institution,p.institutionEn,p.institutionZh,p.qsWorldSchool].filter(Boolean).join(' | '));
+}
 export function displayedTopics(p,lang){
  return [...new Set(scholarTopics(p,lang).map(t=>lang==='zh'?dictionary.get(t.toLowerCase())?.[0]||t:t))];
 }
@@ -314,7 +321,9 @@ export function readingType(w,lang){
   preprint:['预印本','Preprint'],commentary:['学术评论','Commentary']};
  return (Object.hasOwn(names,w.type)?names[w.type]:['论文选读','Paper'])[lang==='en'?1:0];
 }
-export function relatedReadings(p,people,limit=3){
+export function relatedReadings(p,people,limit=3,preferred=null){
+ // Give the work the reader opened priority over other interests of the same author.
+ const focus=new Set((preferred?.tags||[]).map(key));
  const tags=a=>[...(a.topics||[]),...(a.topicsEn||[]),...(a.readings||[]).flatMap(w=>w.tags)];
  const mine=new Set(tags(p).map(key)),urls=new Set((p.readings||[]).map(w=>w.url));
  if(!mine.size)return [];
@@ -324,10 +333,14 @@ export function relatedReadings(p,people,limit=3){
   for(const article of author.readings){
    if(urls.has(article.url))continue;
    const shared=[...new Set(article.tags.filter(tag=>mine.has(key(tag))))];
-   if(shared.length)rows.push({author,article,shared});
+   if(shared.length){
+    const relevance=tag=>Number(focus.has(key(tag)));
+    shared.sort((a,b)=>relevance(b)-relevance(a));
+    rows.push({author,article,shared,overlap:shared.filter(relevance).length});
+   }
   }
  }
  const seen=new Set();
- return rows.sort((a,b)=>b.shared.length-a.shared.length||b.article.year-a.article.year)
+ return rows.sort((a,b)=>b.overlap-a.overlap||b.shared.length-a.shared.length||b.article.year-a.article.year)
   .filter(r=>!seen.has(r.author.id)&&seen.add(r.author.id)).slice(0,limit);
 }

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {extendScholars,extendWorld,fold,acceptsRanks} from '../dist/scholars.mjs';
-import {attachReadings,readingLabel,readingType,researchIndex,indexPapers,queryTerms,hasWords,readingFor,
+import {extendScholars,extendWorld,acceptsRanks} from '../dist/scholars.mjs';
+import {attachReadings,readingLabel,readingShortcuts,readingIdentity,readingType,researchIndex,indexPapers,queryTerms,hasWords,readingFor,
  relatedReadings,articleSearch,displayedTopics} from '../dist/research-reading.mjs';
 import {extendPeople} from '../dist/role-directory.mjs';
 
@@ -11,7 +11,7 @@ const roster=extendWorld(extendScholars(extendPeople(read('mentor-pilot').mentor
 const packet=read('research-readings');
 const people=attachReadings(roster,packet);
 const byName=name=>people.find(p=>p.name===name);
-const record=p=>({who:fold([p.name,p.institutionEn,p.institutionZh].join(' ')),works:indexPapers(p),what:researchIndex(p).join(' ')});
+const record=p=>({who:readingIdentity(p),works:indexPapers(p),what:researchIndex(p).join(' ')});
 const find=(p,query)=>readingFor(record(p),queryTerms(query));
 const ds=byName('Dashun Wang'),tb=byName('Tom Brökel'),vt=byName('Vincent Traag');
 
@@ -88,4 +88,24 @@ test('Search links send only public name and institution, without profile fields
  assert.equal(url.origin,'https://scholar.google.com');
  assert.equal(url.searchParams.get('q'),'"Tom Brökel" "RWTH Aachen University"');
  assert.equal(url.searchParams.size,1);
+});
+
+test('Quick searches use distinct topic labels and do not take a job title as study evidence',()=>{
+ const person=byName('Sander Buningh');
+ const transport=record({...person,position:'Senior Researcher Mobility'});
+ for(const lang of ['zh','en']){
+  const labels=readingShortcuts(lang);
+  assert.equal(new Set(labels).size,8);
+  const [broad,specific]=labels;
+  assert.ok(find(ds,specific)&&find(byName('John Connell'),broad));
+  assert.equal(find(byName('John Connell'),specific),null);
+  assert.equal(hasWords(transport.what+' | '+transport.who,queryTerms(specific)),false);
+  assert.ok(hasWords(transport.who,queryTerms('Sander Buningh')));
+ }
+});
+test('Read next follows the selected study, including a method on a secondary paper',()=>{
+ const paper=find(tb,'ERGM');
+ const related=relatedReadings(tb,people,3,paper);
+ assert.ok(related.some(r=>r.author.name==='James Moody'&&r.shared.includes('指数随机图模型')));
+ assert.ok(related[0].shared.some(t=>paper.tags.includes(t)));
 });
