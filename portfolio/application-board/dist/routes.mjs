@@ -1,4 +1,4 @@
-import {readingType,attachReadings,displayedTopics,readingLabel,researchIndex,indexPapers,queryTerms,hasWords,readingFor,relatedReadings,articleSearch} from './research-reading.mjs?v=20261213read';
+import {readingType,attachReadings,displayedTopics,readingLabel,readingShortcuts,readingIdentity,researchIndex,indexPapers,queryTerms,hasWords,readingFor,relatedReadings,articleSearch} from './research-reading.mjs?v=20261213read2';
 import {sourceWorld,worldRank,worldLabel,acceptsRanks,extendWorld,sourceQS,comparableRank,rankLabel,fold,scholarHits,scholarQuery,scholarProfile,topicalArea,relatedToSchool,extendScholars} from './scholars.mjs?v=20261213read';
 import {termLabel} from './matching.mjs?v=20261213guide2';
 import {hasProfile} from './decision.mjs?v=20261213guide2';
@@ -237,7 +237,7 @@ function researcherDirectory(d,from){
  const meta=d.people.map(p=>{
   const index=researchIndex(p),area=researchDiscipline(topicalArea(p)),works=indexPapers(p);
   return {p,area,rank:comparableRank(p),world:worldRank(p),values:[[country(p)],[school(p)],[area],roles(p)],
-   who:fold([p.name,p.nameZh,officialTitle(p),roleCaption(p),p.institution,p.institutionEn,p.institutionZh,p.qsWorldSchool,school(p),unitLabel(p),p.unitEn].join(' ')),
+   who:readingIdentity(p),directory:fold([readingIdentity(p),officialTitle(p),roleCaption(p),school(p),unitLabel(p),p.unitEn].join(' ')),
    works,what:index.join(' '),mine:scholarHits(index,mine),opportunity:scholarHits(index,theirs)};
  });
  const selectBox=(label,options,value='')=>{
@@ -306,8 +306,8 @@ function researcherDirectory(d,from){
  }
  refreshSchools();
  const quick=E('div',null,'topic-quick');
- for(const term of ['人才流动','学者流动','创新网络','科学计量','社会网络','城市地理','经济地理','空间分析']){
-  const b=E('button',termLabel(term,language));
+ for(const label of readingShortcuts(language)){
+  const b=E('button',label);
   b.onclick=()=>{topicSearch.value=topicSearch.value===b.textContent?'':b.textContent;visible=36;draw();};
   quick.append(b);
  }
@@ -354,9 +354,9 @@ function researcherDirectory(d,from){
    topics:r=>!!r.what,papers:r=>!!r.paper,saved:r=>followed.has(r.p.id),signals:r=>!!r.p.statement};
   const ranked=[];
   for(const row of meta){
-   if(!acceptsRanks(row.p,world.value,geo.value)||!selects.every((sel,i)=>!sel.value||row.values[i].includes(sel.value))||!matches(row.who,nameSearch.value))continue;
+   if(!acceptsRanks(row.p,world.value,geo.value)||!selects.every((sel,i)=>!sel.value||row.values[i].includes(sel.value))||!matches(row.directory,nameSearch.value))continue;
    row.paper=readingFor(row,words,hits(row));
-   if(row.paper||hasWords(row.what+' '+row.who,words))ranked.push(row);
+   if(row.paper||hasWords(row.what+' | '+row.who,words))ranked.push(row);
   }
   const filtered=signals?ranked.filter(accept.signals):ranked;
   signalFilter.textContent=signalLabel+' · '+ranked.filter(accept[mode]).filter(accept.signals).length;
@@ -514,7 +514,7 @@ function researcher(p,d,from,host,preferred=null,openRelated=null){
  if(common.length)content.append(E('p',text('与我相交 · ','Shared interests · ')+common.map(t=>readingLabel(t,language)).join(' / '),'notice'));
  host.append(content);
  if(detail.works?.length)host.append(section(text('其他选读','Additional publications'),papers(detail.works)));
- const relatedPapers=relatedReadings(p,d.people);
+ const relatedPapers=relatedReadings(p,d.people,3,preferred||p.readings?.[0]);
  if(relatedPapers.length){
   const neighbors=section(text('接着读 · 相同主题','Read next · Shared topics'));
   const list=E('div',null,'related-papers');
