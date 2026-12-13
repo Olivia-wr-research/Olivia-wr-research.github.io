@@ -618,3 +618,37 @@ dd{white-space:pre-line;color:var(--text)}
 .topic-quick{display:flex;gap:6px 15px;flex-wrap:wrap;align-items:center;font-size:.86rem;color:var(--muted);margin:-8px 0 15px}
 .topic-quick button{color:var(--brand);padding:4px 0;font-weight:550}
 .topic-quick button:hover{text-decoration:underline}
+
+/* One directory, two independent editions of the QS rankings. */
+.scholar-summary{border-bottom:1px solid var(--line);padding:4px 0 12px;gap:6px 17px}
+.scholar-summary strong{margin-right:auto}
+.scholar-summary a{margin:0;font-size:.88rem}
+.scholar-summary+p{font-size:.9rem;color:var(--muted)}
+.researcher-filters{grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0 18px}
+.researcher-tags .ranking{color:var(--teal);background:var(--mint);font-variant-numeric:tabular-nums}
+.scholar-open{color:var(--brand);font-size:inherit;font-weight:660;line-height:1.4;padding:0;text-align:start;overflow-wrap:anywhere}
+.scholar-open:hover{text-decoration:underline}
+.scholar-modes button:last-child{margin-left:auto}
+.scholar-modes button:last-child[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--paper)}
+.scholar-preview{padding:0;background:var(--canvas);width:min(810px,94vw);max-height:91dvh;overscroll-behavior:contain}
+.scholar-preview .dialog-header{top:0;margin:0;padding:10px 20px 10px 25px;border-bottom:1px solid var(--line)}
+.scholar-preview .scholar-content{width:100%;box-shadow:none;border:none;margin:0;padding:13px 24px 12px;background:transparent}
+.scholar-preview .scholar-content h1{margin:0}
+.scholar-preview .route-actions{margin:12px 0}
+.scholar-preview .scholar-content section{margin:14px 0;padding:17px 20px}
+.scholar-preview .scholar-content .notice{color:var(--teal)}
+html:has(.scholar-preview[open]){overflow:hidden}
+@media(max-width:970px){
+ .researcher-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .scholar-modes button:last-child{margin-left:0}
+}
+@media(max-width:620px){
+ .scholar-summary{gap:6px 13px}
+ .scholar-summary strong{flex-basis:100%}
+ .scholar-summary a{font-size:.78rem}
+ .researcher-filters label:first-child,.researcher-filters label:last-child{grid-column:auto}
+ .researcher-filters label:nth-child(1),.researcher-filters label:nth-child(2){grid-column:1/-1}
+ .scholar-preview .scholar-content{padding:14px}
+ .scholar-preview .scholar-content section{padding:12px}
+ .scholar-preview .dialog-header{padding:9px 14px}
+}
