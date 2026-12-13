@@ -1,7 +1,10 @@
 import {opportunityDeadlineInfo} from './opportunity.mjs?v=20261213qa';
 export const PROFILE_KEY='doctoral-compass-profile-v1';
 export function terms(value){return [...new Set(String(value||'').split(/[,，、;；\n]/).map(s=>s.trim().toLowerCase()).filter(Boolean))].slice(0,30);}
-export function profile(input){const out={topics:String(input.topics||'').slice(0,1500),methods:String(input.methods||'').slice(0,1500),countries:Array.isArray(input.countries)?input.countries.filter(v=>typeof v==='string').slice(0,30):[],degree:input.degree||'unknown',english:input.english||'unknown'};if(!['unknown','bachelor','master','doctorate'].includes(out.degree)||!['unknown','yes','no'].includes(out.english))throw Error('Invalid profile');return out;}
+export function profile(input){const out={
+ target:['masters','phd','postdoc','faculty','research'].includes(input.target)?input.target:'any',
+ support:['paid','funded'].includes(input.support)?input.support:'any',
+ topics:String(input.topics||'').slice(0,1500),methods:String(input.methods||'').slice(0,1500),countries:Array.isArray(input.countries)?input.countries.filter(v=>typeof v==='string').slice(0,30):[],degree:input.degree||'unknown',english:input.english||'unknown'};if(!['unknown','bachelor','master','doctorate'].includes(out.degree)||!['unknown','yes','no'].includes(out.english))throw Error('Invalid profile');return out;}
 const places=[
  ['美国','united states','united states of america','usa','us'],['加拿大','canada'],
  ['荷兰','netherlands','the netherlands'],['瑞士','switzerland'],['挪威','norway'],
@@ -9,13 +12,36 @@ const places=[
  ['芬兰','finland'],['法国','france'],['比利时','belgium'],['英国','united kingdom','uk'],
  ['爱尔兰','ireland'],['意大利','italy'],['葡萄牙','portugal'],['西班牙','spain'],
  ['中国香港','香港','hong kong','hong kong sar, china','hk'],['新加坡','singapore'],
- ['澳大利亚','澳洲','australia'],['新西兰','new zealand']
+ ['澳大利亚','澳洲','australia'],['新西兰','new zealand'],['中国大陆','中国','china','mainland china'],
+ ['日本','japan'],['韩国','south korea','republic of korea'],['巴西','brazil'],
+ ['智利','chile'],['墨西哥','mexico'],['中国台湾','台湾','taiwan']
 ];
 const subjects=[
+ ['地理学','geography'],['区域经济','regional economics','regional economy'],
+ ['创新政策','innovation policy'],['知识网络','knowledge networks','knowledge network'],
+ ['创新网络','innovation networks','innovation network'],['科学合作','scientific collaboration','research collaboration'],
+ ['网络科学','network science'],['网络','networks','network'],['复杂网络','complex networks'],
+ ['引用网络','citation networks'],['跨国网络','transnational networks'],['群体发现','community detection'],
+ ['人才地理','talent geography'],['学术交流','scholarly communication'],['科研评价','research assessment'],
+ ['创新系统','innovation systems'],['全球创新网络','global innovation networks'],['技术转移','technology transfer'],
+ ['创新研究','innovation studies'],['科学政策','science policy'],['知识生产','knowledge production'],
+ ['平台经济','platform economy'],['计算社会科学','computational social science'],
+ ['城市网络','urban networks'],['社会地理学','social geographies'],['社会网络','social networks','social network'],
+ ['空间经济学','spatial economics'],['经济发展','economic development'],['交通','transport','transportation'],
+ ['规划','planning'],['城市化','urbanisation','urbanization'],['城市发展','urban development'],
+ ['区域研究','regional studies'],['政治地理','political geography'],['文化地理','cultural geography'],
+ ['健康地理','health geography'],['发展研究','development studies'],['环境治理','environmental governance'],
+ ['人口学','demography'],['移民','migration','immigration','迁移'],['劳动力市场','labour markets','labor markets'],
+ ['流动性','mobility','mobilities'],['可达性','accessibility'],['旅游','tourism'],
+ ['不平等','inequality','inequalities'],['全球化','globalization','globalisation'],
+ ['景观生态','landscape ecology'],['地貌学','geomorphology'],['冰川学','glaciology'],
+ ['气候学','climatology'],['水资源','water resources'],['海岸','coastal'],
+ ['环境变化','environmental change'],['生物多样性','biodiversity'],['发展地理','development geography'],
+ ['灾害','hazards'],['地球系统','earth system','earth systems'],['水文地理','hydrogeography'],
  ['公共政策','public policy'],['组织治理','organizational governance','organisational governance'],
  ['数字治理','digital governance'],['人工智能','artificial intelligence','ai'],
  ['科学计量','scientometrics','bibliometrics'],['科学学','science of science'],
- ['人才流动','researcher mobility','scientific mobility'],['区域发展','regional development'],
+ ['人才流动','academic mobility','researcher mobility','scientific mobility','talent mobility','学者流动','科学家流动'],['区域发展','regional development'],
  ['创新','innovation'],['可持续发展','sustainability','sustainable development'],
  ['人文地理','human geography'],['自然地理','physical geography'],['经济地理','economic geography'],
  ['创新地理','geography of innovation','innovation geography'],['城市地理','urban geography'],
@@ -31,7 +57,8 @@ const subjects=[
 ];
 const methods=[
  ['网络分析','network analysis'],['社会网络分析','social network analysis','sna'],
- ['gis','地理信息系统','geographic information system','geographic information systems',
+ ['空间计量','空间计量经济学','spatial econometrics'],['计量经济学','econometrics'],['混合方法','mixed methods'],
+ ['指数随机图模型','ergm','exponential random graph models'],['gis','地理信息系统','geographic information system','geographic information systems',
   'geographical information system','geographical information systems'],
  ['遥感','remote sensing'],['空间分析','spatial analysis'],['空间统计','spatial statistics'],
  ['地理人工智能','geoai'],['文本分析','text analysis','text analytics'],
@@ -59,9 +86,16 @@ export function countryTerm(value){
  const term=canonicalTerm(value);
  return countries.has(term)?term:'';
 }
+export function termLabel(term,lang){
+ const group=searchAliases(term);
+ return lang==='en'?(group.find(s=>/^[a-z]/i.test(s))||term):canonicalTerm(term);
+}
+export function sharedTerms(tokens,vocabulary){
+ return hits([...new Set(tokens.map(canonicalTerm))],vocabulary);
+}
 function hits(tokens,vocabulary){
  if(!tokens.length)return [];
- const tags=vocabulary.map(canonicalTerm);
+ const tags=vocabulary.flatMap(v=>[canonicalTerm(v),String(v).toLowerCase()]);
  return tokens.filter(term=>tags.some(tag=>tag===term||(term==='gis'?gisTerm.test(tag):
   (term.length>=3||/^[\u3400-\u9fff]{2}$/.test(term))&&tag.includes(term))));
 }

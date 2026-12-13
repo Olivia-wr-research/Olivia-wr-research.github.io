@@ -7,7 +7,7 @@ const $=s=>document.querySelector(s),node=(tag,text,cls)=>{const n=document.crea
 const button=(text,fn,cls)=>{const n=node('button',text,cls);n.type='button';n.onclick=fn;return n;};
 const link=(text,url)=>{const n=node('a',text,'external-link');n.href=url;n.target='_blank';n.rel='noopener noreferrer';return n;};
 export function comparisonStatusFields(job,lang='zh',today){return {deadline:applicationTimingLabel(job,lang,today),status:availabilityLabel(job,lang,today)};}
-export function setupJourney({getJobs,getOfficialJobs,applyProfile,showJob,matchJob}){
+export function setupJourney({getJobs,getOfficialJobs,applyProfile,showJob,matchJob,reviewJob}){
  let mode='jobs',readSerial=0;const compare=new Set(),extra=$('#extra-view'),layout=$('.layout');
  function leave(){mode='jobs';extra.hidden=true;layout.hidden=false;for(const id of ['groups-tab','sources-tab'])$('#'+id).classList.remove('current');}
  function view(which,title,description){mode=which;layout.hidden=true;extra.hidden=false;extra.replaceChildren(node('h2',title),node('p',description,'section-intro'));$('#discover').classList.remove('current');$('#saved-tab').classList.remove('current');for(const id of ['groups-tab','sources-tab'])$('#'+id).classList.toggle('current',id===which+'-tab');}
@@ -85,6 +85,10 @@ export function setupJourney({getJobs,getOfficialJobs,applyProfile,showJob,match
    row(tr('机构','Institution'),j=>[field(j,'institution'),field(j,'country')].filter(Boolean).join(' · '),true);
    row(tr('受理状态','Status'),j=>availability(j),true);
    row(tr('截止日期','Deadline'),j=>comparisonStatusFields(j,language).deadline,true);
+   row(tr('建议先做','First step'),j=>reviewJob(j).next,true);
+   row(tr('个人偏好','Preferences'),j=>reviewJob(j).preference);
+   row(tr('公告所列学位','Degree mentioned'),j=>reviewJob(j).degree);
+   row(tr('重点核对','Check closely'),j=>reviewJob(j).prompt);
    row(tr('截止说明','Deadline notes'),f('deadlineNote'));
    row(tr('资助截止','Funding deadline'),f('fundingDeadline'));
    row(tr('推荐信截止','References due'),f('referenceDeadline'));
