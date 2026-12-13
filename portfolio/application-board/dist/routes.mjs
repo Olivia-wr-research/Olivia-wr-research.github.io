@@ -58,7 +58,7 @@ export async function loadRouteData(fetcher=fetch){
 async function data(){
  if(!dataPromise)dataPromise=Promise.all([
   loadRouteData(),import('./role-directory.mjs?v=20261213').catch(()=>null),
-  ...['geography-scholars.json?v=20261213guide','world-scholars.json?v=20261213world'].map(file=>
+  ...['geography-scholars.json?v=20261213world','world-scholars.json?v=20261213world'].map(file=>
    fetch(file,{signal:AbortSignal.timeout?.(12000)}).then(r=>r.ok?r.json():null).catch(()=>null))
  ]).then(([base,roles,packet,world])=>{
   let people=roles?roles.extendPeople(base.people):base.people;
@@ -425,6 +425,7 @@ function researcher(p,d,from,host){const detail=d.researchers.find(x=>x.id===p.i
  host.append(section(text('研究方向','Research topics'),...[
   p.summary&&p.summary!==topicLine?E('p',text(chineseText(p.summary),p.summary)):null,
   topicLine?E('p',topicLine):null,
+  p.topicSource?link(text('核对研究方向来源 ↗','Research topic source ↗'),p.topicSource):null,
   !topicLine&&!p.summary?E('p',text('个人研究方向尚待核实。','Individual research topics are unconfirmed.')):null,
   detail.past||detail.recent||detail.relevance?facts([['过去研究',detail.past],['近期研究',detail.recent],['研究相关性',detail.relevance]]):null].filter(Boolean)));
  const same=app.getJobs().filter(j=>!j.localImport&&relatedToSchool(p,j));

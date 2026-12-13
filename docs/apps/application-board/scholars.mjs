@@ -75,7 +75,8 @@ function addProfiles(people,packet,rank){
  const checked=packet.checked;
  for(const s of packet.schools){
   const {institution,institutionZh,country:countryEn,countryZh:country}=s;
-  for(const [name,position,subjects,homepage] of s.people||[]){
+  // The optional fifth field keeps topic evidence separate from a staff roster.
+  for(const [name,position,subjects,homepage,topicSource] of s.people||[]){
    const key=personKey(name,institution);
    if(keys.has(key))continue;
    const id=stableID(key);
@@ -85,8 +86,12 @@ function addProfiles(people,packet,rank){
    if(!name||!officialUrl?.startsWith('https://'))throw Error('invalid_scholar');
    const rosterOnly=!homepage||s.url===homepage&&s.people.length>1&&s.people.some(x=>!x[3]);
    const evidence=[{url:officialUrl,label:rosterOnly?'院系名录':'学校官方来源',observedAt:checked}];
+   if(topicSource){
+    if(!topics.length||!topicSource.startsWith('https://'))throw Error('invalid_topic_source');
+    evidence.push({url:topicSource,label:'研究方向',observedAt:checked});
+   }
    people.push({id,name,position,institution,institutionZh,institutionEn:institution,country,countryEn,
-    ...rank(s),topics,topicsEn:topics,rosterOnly,officialUrl,verifiedAt:checked,roleDate:checked,
+    ...rank(s),topics,topicsEn:topics,topicSource,rosterOnly,officialUrl,verifiedAt:checked,roleDate:checked,
     roleSource:officialUrl,evidence,fromDirectory:true});
    keys.set(key,people.length-1);ids.add(id);
   }

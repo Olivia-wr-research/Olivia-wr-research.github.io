@@ -76,3 +76,15 @@ test('Unsupported, partial or repeated overall ranking releases are rejected',()
  }
  assert.throws(()=>extendWorld(old,{...packet,schools:[packet.schools[1],...packet.schools.slice(1)]}),/invalid_world_school/);
 });
+test('Every overall top 200 university has searchable research topics with traceable evidence',()=>{
+ assert.deepEqual(new Set(people.filter(p=>p.topics?.length).map(p=>p.institutionZh)),schools());
+ const withTopics=people.filter(p=>acceptsRanks(p,'200','all')&&p.topics?.length);
+ assert.deepEqual(new Set(withTopics.map(p=>p.institutionZh)),schools('200'));
+ for(const p of withTopics.filter(p=>p.topicSource)){
+  assert.equal(new URL(p.topicSource).protocol,'https:');
+  assert.ok(p.evidence.some(e=>e.url===p.topicSource));
+  assert.ok(p.evidence.some(e=>e.url===p.roleSource));
+ }
+ const toronto=withTopics.find(p=>p.name==='Christopher Higgins');
+ assert.ok(toronto.topicSource&&toronto.topicSource!==toronto.roleSource);
+});
