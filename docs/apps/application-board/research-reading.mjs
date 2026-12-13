@@ -1,9 +1,28 @@
 // A reading describes a named work. It never changes the appointment,
 // the profile's declared interests, its funding or its supervision status.
-import {fold,scholarTopics} from './scholars.mjs?v=20261213read';
+import {fold,scholarTopics} from './scholars.mjs?v=20261214fields';
 import {canonicalTerm,termLabel,searchAliases,gisTerm} from './matching.mjs?v=20261213guide2';
 
 const entries=[
+ ['地图学','cartography'],['专题制图','thematic cartography'],['制图','mapping'],
+ ['空间可视化','spatial visualization','spatial visualisation'],['地理可视化','geovisualization','geovisualisation'],
+ ['地球观测','earth observation'],['大地测量','geodesy'],['测绘学','geomatics'],
+ ['摄影测量','photogrammetry'],['激光雷达','lidar'],['空间建模','spatial modelling','spatial modeling'],
+ ['气候','climate'],['古气候','paleoclimate','palaeoclimate'],['古气候学','palaeoclimatology','paleoclimatology'],
+ ['气候变化','climate change'],['气候科学','climate science'],['气候模拟','climate modeling','climate modelling'],
+ ['大气科学','atmospheric science','atmospheric sciences'],['气象学','meteorology'],
+ ['冰冻圈','cryosphere'],['冰川地貌','glacial geomorphology'],['冻土','permafrost'],
+ ['海洋环流','ocean circulation'],['海洋学','oceanography'],['海岸过程','coastal processes'],
+ ['土壤地理','soil geography'],['土壤科学','soil science'],['泥炭地','peatlands','peatland'],
+ ['地质学','geology'],['地球物理学','geophysics'],['地球化学','geochemistry'],['火山学','volcanology'],
+ ['河流科学','river science'],['河流地貌','fluvial geomorphology'],['生态水文学','ecohydrology'],
+ ['环境遥感','environmental remote sensing'],['规划与地理信息科学','planning and geographic information science'],
+ ['空间计量经济学','spatial econometrics'],['地理数据科学','geographic data science','geographical data science'],
+ ['GIS 与遥感','geographical information science and remote sensing','geographic information science and remote sensing'],
+ ['地理空间分析','geospatial analysis'],['地理空间数据科学','geospatial data science'],
+ ['自然地理与地理空间科学','physical geography and geospatial science'],
+ ['水循环','water cycle'],['碳循环','carbon cycle'],['地球科学','earth sciences','earth science'],
+ ['全球变化','global change'],['地球系统科学','earth system science'],['气候治理','climate governance'],
  ['城市设计','urban design'],['城市经济学','urban economics'],['土地利用','land use'],
  ['土地利用变化','land use change'],['历史地理','historical geography'],['环境经济学','environmental economics'],
  ['水文学','hydrology'],['基础设施','infrastructure'],['环境','environment'],['智慧城市','smart cities','smart city'],
@@ -244,9 +263,6 @@ export function readingLabel(value,lang){
  if(row&&lang==='zh')return row[0];
  if(row&&lang==='en')return row.find(s=>/^[a-z]/i.test(s)&&!/[\u3400-\u9fff]/.test(s))||termLabel(value,lang);
  return searchAliases(value).length?termLabel(value,lang):value;
-}
-export function readingShortcuts(lang){
- return ['人才流动','学者流动','创新网络','科学计量','社会网络','城市地理','经济地理','空间分析'].map(k=>readingLabel(k,lang));
 }
 export function readingIdentity(p){
  // Job titles such as "Senior Researcher Mobility" are not research evidence.

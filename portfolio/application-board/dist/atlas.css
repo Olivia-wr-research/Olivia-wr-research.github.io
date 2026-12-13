@@ -615,9 +615,6 @@ dd{white-space:pre-line;color:var(--text)}
  .scholar-summary a{margin-left:0}
  .scholar-foot button{min-height:40px}
 }
-.topic-quick{display:flex;gap:6px 15px;flex-wrap:wrap;align-items:center;font-size:.86rem;color:var(--muted);margin:-8px 0 15px}
-.topic-quick button{color:var(--brand);padding:4px 0;font-weight:550}
-.topic-quick button:hover{text-decoration:underline}
 
 /* One directory, two independent editions of the QS rankings. */
 .scholar-summary{border-bottom:1px solid var(--line);padding:4px 0 12px;gap:6px 17px}
@@ -628,8 +625,6 @@ dd{white-space:pre-line;color:var(--text)}
 .researcher-tags .ranking{color:var(--teal);background:var(--mint);font-variant-numeric:tabular-nums}
 .scholar-open{color:var(--brand);font-size:inherit;font-weight:660;line-height:1.4;padding:0;text-align:start;overflow-wrap:anywhere}
 .scholar-open:hover{text-decoration:underline}
-.scholar-modes button:last-child{margin-left:auto}
-.scholar-modes button:last-child[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--paper)}
 .scholar-preview{padding:0;background:var(--canvas);width:min(810px,94vw);max-height:91dvh;overscroll-behavior:contain}
 .scholar-preview .dialog-header{top:0;margin:0;padding:10px 20px 10px 25px;border-bottom:1px solid var(--line)}
 .scholar-preview .scholar-content{width:100%;box-shadow:none;border:none;margin:0;padding:13px 24px 12px;background:transparent}
@@ -640,7 +635,6 @@ dd{white-space:pre-line;color:var(--text)}
 html:has(.scholar-preview[open]){overflow:hidden}
 @media(max-width:970px){
  .researcher-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
- .scholar-modes button:last-child{margin-left:0}
 }
 @media(max-width:620px){
  .scholar-summary{gap:6px 13px}
@@ -668,13 +662,11 @@ body[data-route=researchers] .breadcrumbs{margin:0 0 12px;padding:12px 0}
 .advanced-fields{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:16px}
 .advanced-fields .researcher-filters{margin:0 0 10px;border:0;padding:0;grid-template-columns:repeat(4,minmax(0,1fr))}
 .advanced-fields .researcher-filters label:first-child{grid-column:span 2}
+@media(min-width:971px){.advanced-fields .researcher-filters label:last-child{grid-column:span 2}}
 .advanced-fields .scholar-summary{padding:9px 0;font-size:.85rem}
 .advanced-fields .scholar-summary strong{font-size:.9rem}
 .advanced-footer{padding-top:5px;color:var(--muted);font-size:.9rem}
 .advanced-footer button{flex:none}
-.reading-filters .topic-quick{margin:2px 0 9px;gap:2px 9px}
-.reading-filters .topic-quick button{padding:5px 8px;border-radius:6px}
-.reading-filters .topic-quick button[aria-pressed=true]{background:var(--wash);box-shadow:inset 0 0 0 1px var(--brand)}
 .reading-filters+.scholar-modes{margin:0 0 18px}
 .researcher-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .researcher-results .reading-card{padding:21px 23px;gap:12px;line-height:1.65;transition:border-color .18s}
@@ -733,9 +725,6 @@ body[data-route=researchers] .breadcrumbs{margin:0 0 12px;padding:12px 0}
  .advanced-footer{align-items:flex-start;flex-wrap:wrap}
  .advanced-fields{padding:12px}
  .advanced-fields .researcher-filters label:nth-child(2){grid-column:auto}
- .reading-filters .topic-quick{gap:0;justify-content:space-between;display:grid;grid-template-columns:repeat(4,1fr)}
- .reading-filters .topic-quick button{padding:6px 2px;font-size:.84rem}
- html[lang=en] .reading-filters .topic-quick{display:flex;gap:0 11px}
  .reading-author{gap:7px}
  .reading-card .question-open{font-size:1.06rem}
  .reading-author .scholar-open{font-size:1rem}
@@ -782,4 +771,35 @@ body[data-route=researchers] .breadcrumbs{margin:0 0 12px;padding:12px 0}
  .period-row{grid-template-columns:minmax(0,1fr) auto;gap:3px}
  .period-row>span:last-child{grid-column:1/-1}
  .period-block .period-row small{display:inline;margin-left:7px}
+}
+
+/* The field picker remains visible on the directory, including narrow screens. */
+.geo-guide{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin:17px 0 9px;line-height:1.4}
+.geo-guide strong{font-size:.95rem}
+.geo-guide span,.page-route .geo-caption{font-size:.82rem;color:var(--muted)}
+.geo-chooser{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:10px}
+.geo-chooser button,.geo-branches button{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--paper);border-radius:9px;line-height:1.35;color:var(--text);font-weight:570;transition:background .15s,border-color .15s}
+.geo-chooser button{justify-content:space-between;padding:9px 14px;min-height:43px;text-align:start;font-size:.94rem}
+.geo-chooser button span:last-child,.geo-branches button span:last-child{font-size:.82em;font-weight:500;letter-spacing:.015em;font-variant-numeric:tabular-nums;color:var(--muted)}
+.geo-chooser button:hover,.geo-branches button:hover{border-color:var(--brand);color:var(--brand)}
+.geo-chooser button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--paper)}
+.geo-chooser button[aria-pressed=true] span:last-child{color:inherit}
+.geo-branches:not([hidden]){display:flex;gap:5px;flex-wrap:wrap;padding:3px 0 8px}
+.geo-branches button{font-size:.85rem;background:none;border-color:transparent;border-radius:7px;padding:7px 9px}
+.geo-branches button[aria-pressed=true]{background:var(--mint);color:var(--teal);border-color:var(--teal)}
+.geo-branches button[aria-pressed=true] span:last-child{color:inherit}
+.reading-filters+.scholar-modes{border-top:1px solid var(--line);padding-top:10px;gap:6px}
+.reading-filters+.scholar-modes button{min-height:34px;padding:6px 11px;font-size:.82rem;border-color:transparent;background:none}
+.reading-filters+.scholar-modes button[aria-pressed=true]{background:var(--wash);color:var(--brand)}
+.researcher-results .person-first .geo-caption{line-height:1.45;font-weight:550;color:var(--brand);margin:1px 0 -4px}
+@media(max-width:720px){
+ .geo-guide{gap:3px 9px}
+ .geo-guide span{font-size:.76rem}
+ .geo-chooser{gap:5px}
+ .geo-chooser button{flex-direction:column;justify-content:center;gap:3px;padding:7px 2px;font-size:.84rem;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+ .geo-branches button{min-height:36px;padding:6px 7px;font-size:.8rem}
+ .geo-branches{gap:2px}
+ .reading-filters+.scholar-modes{flex-wrap:wrap;gap:3px;margin-bottom:12px}
+ .reading-filters+.scholar-modes button{font-size:.79rem;padding:5px 7px}
+ .reading-search input{min-width:9rem}
 }

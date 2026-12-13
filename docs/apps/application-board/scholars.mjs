@@ -134,14 +134,6 @@ export function scholarHits(index,query){
 export function scholarProfile(p){
  return scholarQuery([p.topics,p.methods].filter(Boolean).join(','));
 }
-export function topicalArea(p){
- if(p.discipline)return p.discipline;
- const tagged=topicIndex(p).join(' ');
- if(gisTerm.test(tagged)||/遥感|地理信息|空间分析|remote sensing|geoinformatics|spatial analysis|geospatial/i.test(tagged))return '地理信息科学';
- if(/经济地理|人文地理|人口地理|城市|住房|社会地理|交通地理|urban|human geography|economic geography|migration|housing|social geography|population geography|transport geography/i.test(tagged))return '人文地理';
- if(/地貌|自然地理|气候|水文|physical geography|climatology|glaciology|geomorphology|hydrology/i.test(tagged))return '自然地理';
- return '';
-}
 export function relatedToSchool(p,job){
  const names=[p.institution,p.institutionEn,p.institutionZh,p.qsWorldSchool].filter(Boolean).map(institutionKey);
  return [job.institution,job.institutionEn].some(n=>n&&names.includes(institutionKey(n)));

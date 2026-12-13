@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {extendScholars,extendWorld,acceptsRanks} from '../dist/scholars.mjs';
-import {attachReadings,readingLabel,readingShortcuts,readingIdentity,readingType,researchIndex,indexPapers,queryTerms,hasWords,readingFor,
+import {attachReadings,readingLabel,readingIdentity,readingType,researchIndex,indexPapers,queryTerms,hasWords,readingFor,
  relatedReadings,articleSearch,displayedTopics} from '../dist/research-reading.mjs';
 import {extendPeople} from '../dist/role-directory.mjs';
 
@@ -90,13 +90,12 @@ test('Search links send only public name and institution, without profile fields
  assert.equal(url.searchParams.size,1);
 });
 
-test('Quick searches use distinct topic labels and do not take a job title as study evidence',()=>{
+test('Mobility searches use distinct topic labels and do not take a job title as study evidence',()=>{
  const person=byName('Sander Buningh');
  const transport=record({...person,position:'Senior Researcher Mobility'});
  for(const lang of ['zh','en']){
-  const labels=readingShortcuts(lang);
-  assert.equal(new Set(labels).size,8);
-  const [broad,specific]=labels;
+  const [broad,specific]=['人才流动','学者流动'].map(t=>readingLabel(t,lang));
+  assert.notEqual(broad,specific);
   assert.ok(find(ds,specific)&&find(byName('John Connell'),broad));
   assert.equal(find(byName('John Connell'),specific),null);
   assert.equal(hasWords(transport.what+' | '+transport.who,queryTerms(specific)),false);
