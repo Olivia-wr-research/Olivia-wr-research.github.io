@@ -1,6 +1,6 @@
 // Academic appointments and topic evidence only. This directory never establishes
 // a supervision relationship, vacancy or funding award.
-import {searchAliases,canonicalTerm,terms,termLabel,gisTerm} from './matching.mjs?v=20261213guide';
+import {searchAliases,canonicalTerm,terms,termLabel,gisTerm} from './matching.mjs?v=20261213guide2';
 export const sourceQS='https://www.topuniversities.com/university-subject-rankings/geography';
 export const rankBand='51-100';
 export const comparableRank=p=>p.qsYear===2026&&p.qsEvidenceUrl?
@@ -65,7 +65,13 @@ export function extendScholars(base,packet){
 }
 export function scholarTopics(p,lang){
  const tags=lang==='en'&&p.topicsEn?.length?p.topicsEn:p.topics||[];
- return tags.map(t=>searchAliases(t).length?termLabel(t,lang):t).filter(Boolean);
+ const labels=tags.map(t=>{
+  if(!searchAliases(t).length)return t;
+  if(lang==='en'&&/^[a-z]/i.test(t))return t;
+  if(lang!=='en'&&/^(bibliometrics|文献计量)$/i.test(t))return '文献计量';
+  return termLabel(t,lang);
+ });
+ return [...new Set(labels.filter(Boolean))];
 }
 export function topicIndex(p){
  return [...new Set([...(p.topics||[]),...(p.topicsEn||[])].flatMap(t=>[t,...searchAliases(t)]).map(fold))];
