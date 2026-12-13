@@ -2,13 +2,13 @@
 <meta name="description" content="在远境检索地理学硕士、博士、博士后与科研岗位，比较官方要求、核对申请日期，管理自己的申请清单。">
 <meta name="theme-color" content="#081521">
 <link rel="icon" href="terrafar.svg" type="image/svg+xml">
-<link rel="stylesheet" href="atlas.css?v=20261213touch">
+<link rel="stylesheet" href="atlas.css?v=20261213guide">
 <link rel="preload" as="image" href="earth-nasa.jpg">
 <link rel="preload" href="europe-reviewed.json" as="fetch" crossorigin="anonymous">
 <link rel="modulepreload" href="radar.mjs?v=20261213touch">
 <link rel="preload" href="public-dataset.json" as="fetch" crossorigin="anonymous">
 <script defer src="analytics.js?v=20261119-01"></script>
-<script type="module" src="bootstrap.mjs?v=20261213touch"></script>
+<script type="module" src="bootstrap.mjs?v=20261213guide"></script>
 </head>
 <body>
 <div id="boot-status" role="status"><img src="terrafar.svg" width="42" height="42" alt="">正在加载机会目录…<noscript>请启用 JavaScript 以查看最新机会。</noscript></div>
@@ -80,7 +80,7 @@
     </div>
     <div class="result-tools">
      <button id="filter-toggle" aria-expanded="false" aria-controls="filters"><i data-icon="sliders"></i><span data-en="Filters">筛选</span></button>
-     <label class="sort"><i data-icon="sort"></i><select id="sort" aria-label="排序 / Sort"><option value="default" data-en="Default">综合排序</option><option value="match" data-en="Shared keywords">关键词匹配</option><option value="deadline" data-en="Earliest deadline">截止日期优先</option></select></label>
+     <label class="sort"><i data-icon="sort"></i><select id="sort" aria-label="排序 / Sort"><option value="default" data-en="Default">综合排序</option><option value="match" data-en="My priorities">按申请偏好</option><option value="deadline" data-en="Earliest deadline">截止日期优先</option></select></label>
      <div class="view-switch"><button id="cards" aria-label="卡片 / Cards" title="卡片 / Cards"><i data-icon="list"></i></button><button id="table" aria-label="表格 / Table" title="表格 / Table"><i data-icon="table"></i></button></div>
      <button id="download" title="导出筛选结果 / Export results" aria-label="导出筛选结果 / Export results"><i data-icon="download"></i></button>
     </div>
@@ -95,6 +95,7 @@
    <section id="current-direction" hidden></section>
    <div class="result-context"><h2 id="results-title" tabindex="-1" aria-live="polite" aria-atomic="true"></h2><p id="coverage-note"></p></div>
    <p id="results-note" hidden></p>
+   <div id="decision-filters" class="decision-filters" hidden></div>
    </div>
    <div class="geo-table-wrap" tabindex="0" hidden></div>
    <div id="list" aria-label="岗位搜索结果"></div>
@@ -105,7 +106,14 @@
  <section id="extra-view" hidden></section>
  <footer><strong>远境 TERRAFAR</strong><button id="feedback" data-en="Feedback">意见反馈</button><p data-en="Saved records stay in this browser. Anonymous Umami events exclude queries, CVs and notes.">收藏保存在当前浏览器。Umami 仅统计匿名访问和功能操作，不发送简历、搜索词或申请笔记。</p><a data-en="Source &amp; methods" href="https://github.com/Olivia-wr-research/Olivia-wr-research.github.io/tree/main/portfolio/application-board">开源与方法</a></footer>
 </main>
-<dialog id="profile-dialog" aria-label="匹配档案 / My interests"><form id="profile-form"><div class="dialog-header"><div><div class="kicker">YOUR DIRECTION</div><h2>建立匹配档案</h2></div><button type="button" id="profile-close" aria-label="关闭档案">×</button></div><button type="button" id="profile-guide" hidden class="subtle">不知道填什么？从经历或简历开始 →</button><p class="form-note">只填概括信息，不要填姓名、联系方式或未公开论文。数据不发送给模型。</p><label>研究兴趣 / 主题<textarea name="topics" maxlength="1500" rows="2" placeholder="例如：可持续发展, 组织治理, generative AI"></textarea><small>逗号分隔。使用小型中英词表，不是大模型语义理解。</small></label><label>方法 / 技能<textarea name="methods" maxlength="1500" rows="2" placeholder="例如：访谈, Python, optimization"></textarea></label><div class="form-columns"><label>学历层级<select name="degree"><option value="unknown">暂不填写</option><option value="bachelor">学士 / 本科</option><option value="master">硕士</option><option value="doctorate">博士</option></select></label><label>英语研究准备<select name="english"><option value="unknown">暂不填写</option><option value="yes">我认为可以用英语开展研究</option><option value="no">目前仍需准备</option></select></label></div><label>地区偏好（逗号分隔，可留空）<input name="countries" maxlength="600" placeholder="例如：荷兰, 奥地利"></label><p class="form-note">按共同主题与方法探索岗位。地区偏好与申请条件另行核对，不代表录取概率。</p><div class="form-actions"><button type="button" id="clear-profile">清空匹配档案</button><button type="submit" class="orange">保存并查看匹配 →</button></div></form></dialog>
+<dialog id="profile-dialog" aria-label="匹配档案 / My interests"><form id="profile-form"><div class="dialog-header"><div><div class="kicker">YOUR DIRECTION</div><h2>建立匹配档案</h2></div><button type="button" id="profile-close" aria-label="关闭档案">×</button></div><button type="button" id="profile-guide" hidden class="subtle">不知道填什么？从经历或简历开始 →</button><p class="form-note">只填概括信息，不要填姓名、联系方式或未公开论文。数据不发送给模型。</p><label>研究兴趣 / 主题<textarea name="topics" maxlength="1500" rows="2" placeholder="例如：可持续发展, 组织治理, generative AI"></textarea><small>逗号分隔。使用小型中英词表，不是大模型语义理解。</small></label><label>方法 / 技能<textarea name="methods" maxlength="1500" rows="2" placeholder="例如：访谈, Python, optimization"></textarea></label><div class="form-columns">
+ <label><span data-en="Target">申请目标</span><select name="target">
+ <option value="any" data-en="Any">不限类型</option><option value="masters" data-en="Master’s">硕士</option><option value="phd" data-en="Doctoral">博士</option><option value="postdoc" data-en="Postdoc">博士后</option><option value="research" data-en="Research role">科研岗位</option><option value="faculty" data-en="Faculty">教职</option>
+ </select></label>
+ <label><span data-en="Funding preference">经费偏好</span><select name="support">
+ <option value="any" data-en="Any">不限资助</option><option value="paid" data-en="Prefer paid positions">受薪岗位优先</option><option value="funded" data-en="Prefer funding leads">有经费线索优先</option>
+ </select></label></div>
+ <div class="form-columns"><label>学历层级<select name="degree"><option value="unknown">暂不填写</option><option value="bachelor">学士 / 本科</option><option value="master">硕士</option><option value="doctorate">博士</option></select></label><label>英语研究准备<select name="english"><option value="unknown">暂不填写</option><option value="yes">我认为可以用英语开展研究</option><option value="no">目前仍需准备</option></select></label></div><label>地区偏好（逗号分隔，可留空）<input name="countries" maxlength="600" placeholder="例如：荷兰, 奥地利"></label><p class="form-note" data-en="We sort by goal, shared topics, degree alerts, preferences and methods. Your interests also help find researchers. No eligibility or admission prediction.">先看申请目标和共同主题，再看学历提醒、偏好与方法。档案也可用于查找研究者。排序不预测录取结果。</p><div class="form-actions"><button type="button" id="clear-profile">清空匹配档案</button><button type="submit" class="orange">保存并查看匹配 →</button></div></form></dialog>
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <button id="back-top" aria-label="回到顶部 / Back to top" hidden><i data-icon="up"></i></button>

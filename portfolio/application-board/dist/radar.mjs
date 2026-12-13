@@ -1,14 +1,15 @@
+import {decision,hasProfile,byPreferences} from './decision.mjs?v=20261213guide';
 import {readSupplement,noticeText,noticeCategory} from './reviewed-catalogue.mjs';
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {publicReleaseDataset} from './public-data.mjs';
 import {newestCollected,setupCollectionSort} from './opportunity-sort.mjs?v=product-ready-20261106';
-import {initRoutes,navigate} from './routes.mjs?v=20261213touch';
+import {initRoutes,navigate} from './routes.mjs?v=20261213guide';
 import {checkJobs,exportCatalogue,MAX_CATALOGUE_BYTES} from './catalogue-transfer.mjs?v=20261213touch';
 import {fundingKinds,sourceName,opportunityState,effectiveDeadline,isPublicOpportunity,collapseProgrammeRows,programmeRounds} from './opportunity.mjs?v=20261213qa';
 import {setupGeographyUI,typeLabel,applicationNotes} from './geography-ui.mjs?v=20261213touch';
 import {initLanguage,field,language,t} from './i18n.mjs?v=product-ready-20261106';
-import {setupJourney} from './journey.mjs?v=20261213touch';
-import {PROFILE_KEY,profile,terms,match} from './matching.mjs?v=20261213qa';
+import {setupJourney} from './journey.mjs?v=20261213guide';
+import {PROFILE_KEY,profile,terms,match} from './matching.mjs?v=20261213guide';
 import {KEY,parseBackup,backup,validateRecord} from './core.mjs?v=product-ready-20261106';
 import {tr,$,el,icon,setupShell,availability,checkCaption,queryFor,namedPlace,deadlineView,saveControl} from './atlas.mjs?v=20261213touch';
 
@@ -66,7 +67,10 @@ function choices(selector,values,label,caption){
 function catalogue(today){
  if(cache?.jobs===jobs&&cache.today===today&&cache.lang===language&&cache.profile===p)return cache;
  const active=publicJobs(jobs,today);
- const rows=active.map(j=>({j,m:match(j,p,today),source:sourceName(j),funding:fundingKinds(j),state:opportunityState(j,today),deadline:effectiveDeadline(j)||'9999'}));
+ const rows=active.map(j=>{
+  const review=decision(j,p,today,language);
+  return {j,m:review.m,decision:review,source:sourceName(j),funding:fundingKinds(j),state:opportunityState(j,today),deadline:effectiveDeadline(j)||'9999'};
+ });
  const labels={
   employment:tr('雇佣或受薪','Employment'),stipend:tr('提及津贴','Stipend mentioned'),
   scholarship:tr('提及奖学金','Scholarship mentioned'),unspecified:tr('未分类或待核实','Not classified')
@@ -81,7 +85,7 @@ function catalogue(today){
  return cache;
 }
 
-function cardFor({j,m},today){
+function cardFor({j,m,decision:review},today){
  const en=language==='en',card=el('article',null,'job');
  const head=el('div',null,'card-head'),badge=el('div',null,'institution-logo');
  const logoText=String(j.short||'').trim();
@@ -119,10 +123,15 @@ function cardFor({j,m},today){
  card.append(factsRow);
  const guidance=field(j,'fit')||noticeText(j,language);
  if(guidance)card.append(el('p',guidance,'geo-guidance'));
- if(m.score!==null){
+ if(hasProfile(p)){
   const topicHits=m.components.find(c=>c.label==='研究兴趣')?.hits||[];
   const prefix=topicHits.length?tr('主题匹配','Shared topics'):tr('仅方法匹配','Shared methods only');
-  card.append(el('p',m.overlap.length?prefix+' · '+m.overlap.join(' / '):tr('暂无共同标签','No shared tags'),'match-reasons'));
+  const output=el('div',null,'match-reasons');
+  if(m.score!==null)output.append(el('strong',m.overlap.length?prefix+' · '+m.overlap.join(' / '):tr('暂无共同标签','No shared tags')));
+  if(review.preference)output.append(el('span',review.preference));
+  output.append(el('span',review.next));
+  if(review.flag)output.append(el('span',review.flag,'review-risk'));
+  card.append(output);
  }
  const overview=el('details',null,'card-more');
  overview.append(el('summary',tr('要求与资助','Requirements & funding')));
@@ -132,6 +141,9 @@ function cardFor({j,m},today){
   const value=field(j,key);if(value)essentials.append(el('dt',label),el('dd',value));
  }
  if(j.europeIssue&&noticeText(j,language))essentials.append(el('dt',tr('公告复查','Notice check')),el('dd',noticeText(j,language)));
+ if(review.prompt){
+  essentials.prepend(el('dt',tr('重点核对','Check closely')),el('dd',review.prompt));
+ }
  overview.append(essentials);card.append(overview);
  const programmeId=Object.keys(programmeRounds).find(id=>programmeRounds[id]===j.id);
  if(programmeId){
@@ -146,9 +158,32 @@ function cardFor({j,m},today){
  return card;
 }
 
+let decisionFilter='all';
+function narrow(rows,enabled){
+ const box=$('#decision-filters');box.replaceChildren();box.hidden=!enabled;
+ if(!enabled){decisionFilter='all';return rows;}
+ const options=[
+  ['all',tr('全部','All'),()=>true],
+  ...(p.target!=='any'?[['target',tr('目标类型','Target track'),r=>r.decision.target]]:[]),
+  ['topic',tr('共同主题','Shared topics'),r=>r.decision.topics.length],
+  ['method',tr('仅方法','Methods only'),r=>!r.decision.topics.length&&r.decision.methods.length],
+  ...(p.support!=='any'?[['funding',tr('符合经费偏好','Funding leads'),r=>r.decision.funding]]:[]),
+  ['check',tr('有条件提醒','Criteria to check'),r=>r.decision.risk],
+  ['degree',tr('学历需复核','Check degree'),r=>r.decision.degreeRisk]
+ ];
+ if(!options.some(([key])=>key===decisionFilter))decisionFilter='all';
+ let filtered=rows;
+ for(const [key,name,accept] of options){
+  const subset=rows.filter(accept),chosen=key===decisionFilter;
+  if(chosen)filtered=subset;
+  const b=el('button',name+' · '+subset.length);b.setAttribute('aria-pressed',String(chosen));
+  b.onclick=()=>{decisionFilter=key;change();};box.append(b);
+ }
+ return filtered;
+}
 function render(){
  const today=calendarDate(),{rows:all,confirmedOpen,count,places}=catalogue(today);
- const set=!!(terms(p.topics).length||terms(p.methods).length);
+ const set=hasProfile(p);
  const savedCount=all.filter(({j})=>isSaved(j)).length;
  $('#saved-count').textContent=savedCount;
  $('#discover').classList.toggle('current',!savedOnly);$('#saved-tab').classList.toggle('current',savedOnly);
@@ -158,6 +193,8 @@ function render(){
  let rows=all.filter(r=>(!savedOnly||isSaved(r.j))&&(country==='all'||r.j.country===country)&&(source==='all'||r.source===source)&&(fund==='all'||r.funding.includes(fund))&&geographyUI.accepts(r.j,today)&&query(r.j));
  if(!savedOnly)rows=collapseProgrammeRows(rows);
  const sort=$('#sort').value;
+ const pool=rows;
+ rows=narrow(rows,set&&sort==='match');
  const byDeadline=(a,b)=>a.deadline.localeCompare(b.deadline);
  const topicHits=r=>r.m.components.find(c=>c.label==='研究兴趣')?.hits.length||0;
  if(sort==='newest')rows.sort((a,b)=>newestCollected(a.j,b.j));
@@ -168,19 +205,21 @@ function render(){
    (urgent(a)&&urgent(b)?byDeadline(a,b):0)||
    Number(b.state.eligibleForOpenRecommendation)-Number(a.state.eligibleForOpenRecommendation)||byDeadline(a,b)||newestCollected(a.j,b.j));
  }
- if(sort==='match')rows.sort((a,b)=>topicHits(b)-topicHits(a)||b.m.overlap.length-a.m.overlap.length||byDeadline(a,b));
+ if(sort==='match')rows.sort(byPreferences);
  if(sort==='deadline')rows.sort(byDeadline);
  const list=$('#list');list.replaceChildren();
  geographyUI.update(rows.map(({j})=>j),language,today);
  const direction=$('#current-direction');direction.replaceChildren();direction.hidden=!set&&sort!=='match';
  if(!direction.hidden){
   const b=el('button',tr('编辑匹配档案','Edit interests'));b.onclick=openProfile;
-  direction.append(el('span',set?[p.topics,p.methods].filter(Boolean).join(' · '):tr('请先填写研究主题或方法，再按共同标签排序。','Add topics or methods to rank by shared tags.')),b);
+  direction.append(el('span',set?[p.topics,p.methods,...p.countries,
+   ...['target','support'].filter(k=>p[k]!=='any').map(k=>$('#profile-form').elements[k].querySelector('[value="'+p[k]+'"]').textContent)
+  ].filter(Boolean).join(' · ')||tr('已使用匹配档案','Profile active'):tr('请先填写研究主题或方法，再按共同标签排序。','Add topics or methods to rank by shared tags.')),b);
  }
  const note=$('#results-note');note.hidden=!set||sort!=='match';
  if(!note.hidden){
-  const topics=rows.filter(topicHits).length,methods=rows.filter(r=>!topicHits(r)&&r.m.overlap.length).length;
-  note.textContent=tr(topics+' 条主题有交集，'+methods+' 条仅方法相同。标签缺失时可能漏掉合适的项目。',topics+' topic matches, '+methods+' method-only matches. Some records lack tags.');
+  const topics=pool.filter(topicHits).length,methods=pool.filter(r=>!topicHits(r)&&r.m.overlap.length).length;
+  note.textContent=tr(topics+' 条主题有交集，'+methods+' 条仅方法相同。排序依次参考目标、共同主题、学历提醒、经费与地区、方法。缺失标签可能造成遗漏。',topics+' topic matches, '+methods+' method-only matches. Sorted by goal, topics, degree alerts, funding and region, then methods. Tags may be missing.');
  }
  journey.updateComparison();
  $('#results-count').textContent=savedOnly?savedCount:count;
@@ -233,9 +272,13 @@ function render(){
 }
 function show(j){window.terrafarAnalytics?.track('terrafar_job_detail_open');navigate('opportunity',j.id);}
 
-function openProfile(){const f=$('#profile-form').elements;for(const k of ['topics','methods','degree','english'])f[k].value=p[k];f.countries.value=p.countries.join(', ');$('#profile-dialog').showModal();}
-$('#profile-close').onclick=()=>$('#profile-dialog').close();$('#profile-form').onsubmit=e=>{e.preventDefault();if(blocked)return toast('需要先恢复本地数据');try{const f=e.currentTarget.elements,next=profile({topics:f.topics.value,methods:f.methods.value,degree:f.degree.value,english:f.english.value,countries:terms(f.countries.value)});localStorage.setItem(PROFILE_KEY,JSON.stringify(next));p=next;window.terrafarAnalytics?.track('terrafar_profile_saved');$('#profile-dialog').close();geographyUI.exploreCatalogue();$('#sort').value='match';render();toast('档案只保存在本浏览器；未上传。');}catch(err){toast('未保存：'+err.message);}};
-$('#clear-profile').onclick=()=>{if(!confirm('清空本浏览器的匹配档案？不会删除申请清单。'))return;try{localStorage.removeItem(PROFILE_KEY);p=profile({});$('#sort').value='default';$('#profile-dialog').close();render();}catch{toast('无法清空浏览器存储');}};
+function refreshProfile(){
+ if(document.body.classList.contains('route-open'))window.dispatchEvent(new Event('terrafar-profile-change'));
+ else $('#current-direction').scrollIntoView({block:'center'});
+}
+function openProfile(){const f=$('#profile-form').elements;for(const k of ['topics','methods','degree','english','target','support'])f[k].value=p[k];f.countries.value=p.countries.join(', ');$('#profile-dialog').showModal();}
+$('#profile-close').onclick=()=>$('#profile-dialog').close();$('#profile-form').onsubmit=e=>{e.preventDefault();if(blocked)return toast('需要先恢复本地数据');try{const f=e.currentTarget.elements,next=profile({target:f.target.value,support:f.support.value,topics:f.topics.value,methods:f.methods.value,degree:f.degree.value,english:f.english.value,countries:terms(f.countries.value)});localStorage.setItem(PROFILE_KEY,JSON.stringify(next));p=next;decisionFilter='all';window.terrafarAnalytics?.track('terrafar_profile_saved');$('#profile-dialog').close();geographyUI.exploreCatalogue();$('#sort').value='match';change();refreshProfile();toast('档案只保存在本浏览器；未上传。');}catch(err){toast('未保存：'+err.message);}};
+$('#clear-profile').onclick=()=>{if(!confirm('清空本浏览器的匹配档案？不会删除申请清单。'))return;try{localStorage.removeItem(PROFILE_KEY);p=profile({});$('#sort').value='default';$('#profile-dialog').close();render();refreshProfile();}catch{toast('无法清空浏览器存储');}};
 $('#import-jobs').onclick=()=>$('#jobs-file').click();$('#jobs-file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(blocked||file.size>MAX_CATALOGUE_BYTES)throw Error('无法导入：存储异常或文件超过 3 MB');const rows=checkJobs(JSON.parse(await file.text()));if(!confirm('将用导入快照替换当前浏览岗位列表。匹配档案与申请清单不受影响；请先导出原快照。继续？'))return;localStorage.setItem(JOBS_KEY,JSON.stringify(rows));jobs=rows;location.reload();}catch(err){toast(err.message);}finally{e.target.value='';}};
 $('#export-jobs').onclick=()=>{
  try{
@@ -322,12 +365,12 @@ if(jobs!==geographyOpportunities){
   try{localStorage.removeItem(JOBS_KEY);location.reload();}catch{toast(tr('无法恢复目录','Could not restore catalogue'));}
  };
 }
-journey=setupJourney({getJobs:()=>publicJobs(),getOfficialJobs:()=>publicJobs(geographyOpportunities),matchJob:j=>match(j,p,calendarDate()),showJob:show,
+journey=setupJourney({getJobs:()=>publicJobs(),getOfficialJobs:()=>publicJobs(geographyOpportunities),reviewJob:j=>decision(j,p,calendarDate(),language),matchJob:j=>match(j,p,calendarDate()),showJob:show,
  applyProfile:(input,{persist=true}={})=>{
   if(blocked)return false;
   try{
    const next=profile({...p,...input});if(persist)localStorage.setItem(PROFILE_KEY,JSON.stringify(next));
-   p=next;geographyUI.exploreCatalogue();$('#sort').value='match';change();return true;
+   p=next;decisionFilter='all';geographyUI.exploreCatalogue();$('#sort').value='match';change();refreshProfile();return true;
   }catch{return false;}
  }
 });
@@ -347,9 +390,9 @@ function refreshDay(){
 document.addEventListener('visibilitychange',refreshDay);
 window.addEventListener('pageshow',refreshDay);setInterval(refreshDay,60000);
 initLanguage();render();
-initRoutes({getJobs:()=>publicJobs(),isSaved,save:saveJob,render,
- captureExtra:()=>({geo:geographyUI.getState(),visibleLimit,savedOnly,day:calendarDate(),advanced:$('.advanced-filters').open}),
- restoreExtra:s=>{geographyUI.restoreState(s?.geo);visibleLimit=s?.visibleLimit||20;savedOnly=!!s?.savedOnly;$('.advanced-filters').open=!!s?.advanced;}
+initRoutes({getProfile:()=>p,openProfile,reviewJob:j=>decision(j,p,calendarDate(),language),getJobs:()=>publicJobs(),isSaved,save:saveJob,render,
+ captureExtra:()=>({decisionFilter,geo:geographyUI.getState(),visibleLimit,savedOnly,day:calendarDate(),advanced:$('.advanced-filters').open}),
+ restoreExtra:s=>{decisionFilter=s?.decisionFilter||'all';geographyUI.restoreState(s?.geo);visibleLimit=s?.visibleLimit||20;savedOnly=!!s?.savedOnly;$('.advanced-filters').open=!!s?.advanced;}
 });
 
 // A shared collection takes precedence over a previous tab's saved view, never a local import.

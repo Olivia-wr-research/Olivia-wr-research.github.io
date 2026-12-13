@@ -584,3 +584,37 @@ dd{white-space:pre-line;color:var(--text)}
 .source-lead .source-meta span.in-catalogue{color:var(--teal);background:var(--mint)}
 .source-panel label.hide-known{display:flex;align-items:center;gap:7px;margin-top:12px;cursor:pointer;font-weight:500}
 .source-panel label.hide-known input{min-height:0;padding:0;margin:0}
+
+/* Shared decision controls for opportunity and researcher discovery. */
+.decision-filters,.scholar-summary,.scholar-foot,.match-reasons{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.decision-filters{margin:14px 0}
+.decision-filters button,.scholar-foot button{background:var(--paper);border:1px solid var(--line);color:var(--text);border-radius:9px;min-height:39px;padding:7px 13px;font-size:.88rem;font-weight:600}
+.decision-filters button:hover,.scholar-foot button:hover{border-color:var(--brand);color:var(--brand)}
+.decision-filters [aria-pressed=true],.decision-filters [aria-pressed=true]:hover{background:var(--brand);border-color:var(--brand);color:var(--paper)}
+.scholar-foot [aria-pressed=true]{background:var(--mint);color:var(--teal)}
+.match-reasons{gap:5px 14px}
+.match-reasons .review-risk{color:var(--warm);font-weight:600}
+#current-direction{flex-wrap:wrap;gap:8px}
+.scholar-summary{gap:6px 20px;padding:12px 0;color:var(--text);font-size:.94rem}
+.scholar-summary strong{font-size:1.06rem;color:var(--ink)}
+.scholar-summary a{margin-left:auto}
+.page-route .scholar-tools{margin:12px 0;gap:8px}
+.page-route .scholar-tools button{font-size:.86rem;padding:6px 13px}
+.page-route .scholar-foot{width:100%;font-size:.78rem;color:var(--muted);gap:6px}
+.scholar-foot button{margin-left:auto;font-size:.8rem;padding:5px 8px;min-height:34px}
+.researcher-results .related-card>p:empty{display:none}
+.researcher-results .scholar-topics{font-size:.86rem;color:var(--muted)}
+.scholar-hit{font-size:.84rem;color:var(--teal);font-weight:600}
+.researcher-results .related-card h3{font-size:1.1rem}
+.researcher-results .related-card{min-width:0}
+.researcher-filters input,.researcher-filters select{width:100%;min-width:0}
+@media(max-width:620px){
+ .decision-filters{gap:6px}
+ .decision-filters button,.page-route .scholar-tools button{padding:7px 9px;font-size:.82rem}
+ .scholar-summary{gap:4px 12px;font-size:.85rem}
+ .scholar-summary a{margin-left:0}
+ .scholar-foot button{min-height:40px}
+}
+.topic-quick{display:flex;gap:6px 15px;flex-wrap:wrap;align-items:center;font-size:.86rem;color:var(--muted);margin:-8px 0 15px}
+.topic-quick button{color:var(--brand);padding:4px 0;font-weight:550}
+.topic-quick button:hover{text-decoration:underline}
