@@ -1,3 +1,4 @@
+import {attachPeriods,periodRows,lookupPeriods} from './research-periods.mjs?v=20261213period';
 import {readingType,attachReadings,displayedTopics,readingLabel,readingShortcuts,readingIdentity,researchIndex,indexPapers,queryTerms,hasWords,readingFor,relatedReadings,articleSearch} from './research-reading.mjs?v=20261213read2';
 import {sourceWorld,worldRank,worldLabel,acceptsRanks,extendWorld,sourceQS,comparableRank,rankLabel,fold,scholarHits,scholarQuery,scholarProfile,topicalArea,relatedToSchool,extendScholars} from './scholars.mjs?v=20261213read';
 import {termLabel} from './matching.mjs?v=20261213guide2';
@@ -59,16 +60,18 @@ export async function loadRouteData(fetcher=fetch){
 async function data(){
  if(!dataPromise)dataPromise=Promise.all([
   loadRouteData(),import('./role-directory.mjs?v=20261213').catch(()=>null),
-  ...['geography-scholars.json?v=20261213world','world-scholars.json?v=20261213read','research-readings.json?v=20261213read'].map(file=>
+  ...['geography-scholars.json?v=20261213world','world-scholars.json?v=20261213read','research-readings.json?v=20261213read','research-periods.json?v=20261213period'].map(file=>
    fetch(file,{signal:AbortSignal.timeout?.(12000)}).then(r=>r.ok?r.json():null).catch(()=>null))
- ]).then(([base,roles,packet,world,readings])=>{
+ ]).then(([base,roles,packet,world,readings,periods])=>{
   let people=roles?roles.extendPeople(base.people):base.people;
   let schoolsMissing=false,worldMissing=false;
   try{people=extendScholars(people,packet);}catch{schoolsMissing=true;}
   try{people=extendWorld(people,world);}catch{worldMissing=true;}
   let readingsMissing=false;
   try{people=attachReadings(people,readings);}catch{readingsMissing=true;}
-  return {...base,people,readingsMissing,roleSupplementMissing:!roles,schoolsMissing,worldMissing};
+  let periodsMissing=false;
+  try{people=attachPeriods(people,periods);}catch{periodsMissing=true;}
+  return {...base,people,periodsMissing,readingsMissing,roleSupplementMissing:!roles,schoolsMissing,worldMissing};
  }).catch(e=>{dataPromise=null;throw e;});
  return dataPromise;
 }
@@ -190,6 +193,73 @@ const tagsLine=(tags,cls='reading-tags')=>{
  for(const tag of tags)line.append(E('span',tag));
  return line;
 };
+function credential(p){
+ if(p.period?.background)return text(...p.period.background);
+ const degree=(p.education||[]).find(x=>x.level==='博士'&&x.institution);
+ if(!degree)return '';
+ return [text(chineseSchool(degree.institution)||degree.institution,degree.institution),
+  text('博士','PhD'),degree.year||degree.award_or_end_year].filter(Boolean).join(' · ');
+}
+function keyTopics(p){
+ const main=researchTopics(p);
+ const more=main.length>=3?[]:p.period?.recent?.length?p.period.recent:p.period?.earlier||[];
+ const fallback=(p.readings||[]).flatMap(w=>w.tags.map(k=>readingLabel(k,language)));
+ return [...new Set([...main,...more,...(!main.length&&!more.length?fallback:[])])].slice(0,5);
+}
+const sessionStats=new Map();
+function periodView(p,detail=false){
+ const block=E('div',null,'period-block');
+ const r=p.period||sessionStats.get(p.id);
+ if(!r){
+  block.append(E('small',text('近三年、五年发文量和主题待核实','3- and 5-year records unavailable'),'period-gap'));
+  if(detail){
+   const run=E('button',text('查询 OpenAlex 发文记录','Check OpenAlex'),'period-lookup');
+   const status=E('small',text('仅查询公开姓名或 ORCID，并在本页核对作者身份。','Only the public name or ORCID is sent. Author matching runs locally.'));
+   status.setAttribute('role','status');
+   run.onclick=async()=>{
+    run.disabled=true;status.textContent=text('正在核对作者及发文年份…','Checking author and years…');
+    try{
+     const result=await lookupPeriods(p);sessionStats.set(p.id,result);
+     block.replaceChildren(periodView(p,true));
+    }catch(err){
+     status.textContent=err.message==='identity'?text('姓名和机构不足以唯一确认作者，未采用数据。','No unique author match.'):
+      err.message==='empty'?text('未检索到符合条件的记录，无法确认发文量。','No qualifying records. Count unconfirmed.'):
+      text('未取得完整数据，请稍后重试或查阅校方记录。','Incomplete result. Retry later or see the university profile.');
+     run.disabled=false;
+    }
+   };
+   block.append(run,status);
+  }
+  return block;
+ }
+ const more=E('div',null,'period-table');
+ for(const {size,start,end,count,tags} of periodRows(r)){
+  const row=E('div',null,'period-row');
+  const label=E('span',text(size===3?'近三年':'近五年',size+' years'));
+  label.append(E('small',start+'–'+end));
+  row.append(label,E('strong',count?count+text(' 篇',' papers'):'—'),
+   E('span',tags.join(' · ')||(count?text('主题待核实','Unclassified'):text('清单未列出','Not listed'))));
+  more.append(row);
+ }
+ const scope=r.scope==='lead'?text('仅第一或通讯作者','First or corresponding author only'):
+  r.scope==='international'?text('自列国际同行评议期刊','Self-listed international refereed articles'):
+  r.scope==='journalItems'?text('自列期刊文章，含评论','Self-listed journal items incl. comments'):
+  r.scope==='openalex'?text('OpenAlex · 姓名与机构或 ORCID 匹配，待复核','OpenAlex · provisional author match'):
+  text('校方所列期刊文章','University-listed journal items');
+ const evidence=E('div',null,'period-source');
+ evidence.append(link(scope+' ↗',r.source));
+ block.append(more,evidence);
+ if(detail){
+  const years=E('div',null,'period-years');
+  r.annual.forEach((num,i)=>{
+   const y=E('span',String(2022+i));y.append(E('strong',String(num||'—')));years.append(y);
+  });
+  block.append(years,E('small',r.checked+' · '+(r.scope==='openalex'?
+    text('按 OpenAlex 期刊论文与综述去重统计，主题按各期主主题频次排序。作者匹配可能有误。','OpenAlex articles and reviews by primary topic. Verify the author match.'):
+    text('按清单中的年份和题名去重，主题据各期题名概括。清单可能不全，横线表示未见记录。','Dated items deduplicated by title. Chinese topic summaries reflect each period. A dash indicates missing records.'))));
+ }
+ return block;
+}
 function readingSection(p,preferred){
  const body=E('div',null,'paper-collection');
  for(const item of [...(p.readings||[])].sort((a,b)=>Number(b===preferred)-Number(a===preferred))){
@@ -235,7 +305,7 @@ function researcherDirectory(d,from){
  const notes=text('包含兼任或职务核对说明','Roles with additional notes');
  const roles=p=>[text(...roleLabels[roleGroup(p)]),...(p.roleDate?[reviewed]:[]),...(p.positionConflict?[notes]:[])];
  const meta=d.people.map(p=>{
-  const index=researchIndex(p),area=researchDiscipline(topicalArea(p)),works=indexPapers(p);
+  const index=[...researchIndex(p),...[...p.period?.recent||[],...p.period?.earlier||[]].map(fold)],area=researchDiscipline(topicalArea(p)),works=indexPapers(p);
   return {p,area,rank:comparableRank(p),world:worldRank(p),values:[[country(p)],[school(p)],[area],roles(p)],
    who:readingIdentity(p),directory:fold([readingIdentity(p),officialTitle(p),roleCaption(p),school(p),unitLabel(p),p.unitEn].join(' ')),
    works,what:index.join(' '),mine:scholarHits(index,mine),opportunity:scholarHits(index,theirs)};
@@ -255,7 +325,7 @@ function researcherDirectory(d,from){
  const topicSearch=E('input');
  topicSearch.type='search';topicSearch.value=last?.topic||'';
  topicSearch.setAttribute('aria-label',text('搜索研究内容、学者或学校','Search research, people or universities'));
- topicSearch.placeholder=text('搜索研究问题、论文、方法、学者或学校','Search questions, papers, methods, names or universities');
+ topicSearch.placeholder=text('搜索方向关键词、研究者或学校','Search topics, researchers or universities');
  const options=[text('国家或地区','Country or region'),text('学校','University'),text('方向分类（按标签）','Field based on tags'),text('职务类别','Appointment type')];
  const selects=options.map((label,i)=>{
   const sorted=[...new Set(meta.flatMap(r=>r.values[i]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
@@ -328,7 +398,7 @@ function researcherDirectory(d,from){
    visible=36;draw();
   };controls.append(b);
  };
- const modes=[['all',text('全部研究者','All profiles')],['papers',text('有研究解读','With reading notes')],['topics',text('有研究方向','With topics')],['mine',text('与我方向相交','My interests')],['saved',text('我关注的','Following')]];
+ const modes=[['all',text('全部研究者','All profiles')],['periods',text('有发文统计','Publication counts')],['topics',text('有研究方向','With topics')],['mine',text('与我方向相交','My interests')],['saved',text('我关注的','Following')]];
  if(reference)modes.splice(1,0,['opportunity',text('与此机会同方向','Shared listing topics')],['school',text('同校研究者','Same university')]);
  if(!modes.some(([k])=>k===mode)||mode==='mine'&&!mine.length)mode='all';
  for(const [key,label] of modes)switcher(key,label);
@@ -351,7 +421,7 @@ function researcherDirectory(d,from){
   try{followed=new Set(JSON.parse(localStorage.getItem('np-mentors')||'[]'));}catch{followed=new Set();}
   const hits=row=>mode==='opportunity'?row.opportunity:row.mine;
   const accept={all:()=>true,mine:r=>r.mine.length,opportunity:r=>r.opportunity.length,school:r=>relatedToSchool(r.p,reference),
-   topics:r=>!!r.what,papers:r=>!!r.paper,saved:r=>followed.has(r.p.id),signals:r=>!!r.p.statement};
+   topics:r=>!!r.what,periods:r=>!!r.p.period||sessionStats.has(r.p.id),saved:r=>followed.has(r.p.id),signals:r=>!!r.p.statement};
   const ranked=[];
   for(const row of meta){
    if(!acceptsRanks(row.p,world.value,geo.value)||!selects.every((sel,i)=>!sel.value||row.values[i].includes(sel.value))||!matches(row.directory,nameSearch.value))continue;
@@ -362,56 +432,46 @@ function researcherDirectory(d,from){
   signalFilter.textContent=signalLabel+' · '+ranked.filter(accept[mode]).filter(accept.signals).length;
   const list=filtered.filter(accept[mode]);
   for(const [i,[key,label]] of modes.entries())controls.children[i].textContent=label+' · '+filtered.filter(accept[key]).length;
-  // Surface substantive reading material first. Never infer quality from a QS rank.
-  const tier=r=>r.paper?0:r.what?1:2;
+  // Prefer profiles with comparable windows. Never order by publication volume.
+  const tier=r=>r.p.period?.recent.length?0:r.p.period?1:r.what?2:3;
   const order=new Map();
-  list.sort((a,b)=>(a.paper?.order??Infinity)-(b.paper?.order??Infinity)||tier(a)-tier(b));
+  const depth=r=>Number(!!credential(r.p))+Number(!!r.p.period?.earlier.length);
+  list.sort((a,b)=>depth(b)-depth(a)||tier(a)-tier(b));
   for(const r of list){
    const k=tier(r)+'|'+school(r.p);r.order=order.get(k)||0;order.set(k,r.order+1);
   }
   const byRank=(a,b)=>world.value!=='all'?a.world-b.world:geo.value!=='all'?a.rank-b.rank:0;
   list.sort((a,b)=>(['mine','opportunity'].includes(mode)?hits(b).length-hits(a).length:0)||
-   tier(a)-tier(b)||a.order-b.order||byRank(a,b)||(a.paper?.order??Infinity)-(b.paper?.order??Infinity)||
+   tier(a)-tier(b)||a.order-b.order||byRank(a,b)||depth(b)-depth(a)||
    Number(!!b.p.statement)-Number(!!a.p.statement));
   const n=list.length,shown=Math.min(visible,n);
-  const notes=list.reduce((sum,r)=>sum+(r.paper?r.works.filter(w=>readingFor({...r,works:[w]},words)).length:0),0);
-  summary.textContent=text(schoolCount(list)+' 所学校 · '+n+' 条档案 · '+notes+' 篇研究解读',
-    schoolCount(list)+' universities · '+n+' profiles · '+notes+' reading notes');
+  const counted=list.filter(accept.periods).length;
+  summary.textContent=text(schoolCount(list)+' 所学校 · '+n+' 条档案 · '+counted+' 份发文统计',
+    schoolCount(list)+' universities · '+n+' profiles · '+counted+' with publication counts');
   if(restricted&&panel.hidden)summary.textContent+=' · '+[world.value!=='all'&&text('综合前 ','Overall top ')+world.value,geo.value!=='all'&&text('地理 ','Geography ')+(geo.value==='band'?'51–100':limit(geo.value)),...selects.map(s=>s.value),nameSearch.value].filter(Boolean).join(' / ');
   if(signals)summary.textContent+=text(' 主页表态不保证仍有名额或资助。',' Statements do not guarantee places or funding.');
   if(mode==='mine'||mode==='opportunity')summary.textContent+=text(' 仅按已记录的主题与方法排序，不推断导师关系。',' Ordered by documented shared tags. Supervision is unconfirmed.');
   for(const row of list.slice(0,visible)){
-   const person=row.p,paper=row.paper,card=E('article',null,'related-card reading-card'+(paper?' has-paper':''));
+   const person=row.p,paper=row.paper,card=E('article',null,'related-card reading-card person-first');
    const title=E('h3'),preview=E('button',person.name,'scholar-open');
    preview.setAttribute('aria-haspopup','dialog');
    title.append(preview);
    const byline=E('div',null,'reading-author');
-   const authorInfo=E('div');authorInfo.append(title,E('span',[school(person),paper?'':roleCaption(person)].filter(Boolean).join(' · ')));
-   byline.append(authorInfo);
-   if(paper)byline.append(E('span',readingType(paper,language)+' · '+paper.year,'reading-kicker'));
-   card.append(byline);
-   const subjects=researchTopics(person),shared=hits(row);
-   const headline=E('button',null,'question-open');
-   headline.setAttribute('aria-haspopup','dialog');
-   headline.onclick=()=>preview.click();
-   if(paper){
-    headline.textContent=text(paper.question,paper.title);
-    card.append(headline,E('p',text(paper.finding,'Study notes available in Chinese'), 'paper-preview'));
-    card.append(tagsLine(paper.tags.map(k=>readingLabel(k,language))));
-   }else if(subjects.length){
-    card.append(E('div',text('研究方向','Research topics'),'reading-kicker'));
-    headline.textContent=subjects.slice(0,6).join(' · ');
-    card.append(headline);
-    if(subjects.length>6)card.append(E('span',text('另有 ','Plus ')+(subjects.length-6)+text(' 个方向',' topics'),'reading-extra'));
-   }else{
-    card.append(E('p',text('个人研究方向待核实，可查阅校方名录或按姓名检索论文。','Research topics unconfirmed. Check the university directory or look up publications.'),'paper-preview'));
-   }
+   const authorInfo=E('div');authorInfo.append(title,E('span',[school(person),roleCaption(person)].filter(Boolean).join(' · ')));
+   byline.append(authorInfo);card.append(byline);
+   const background=credential(person)||unitLabel(person);
+   if(background)card.append(E('span',background,'academic-line'));
+   const subjects=keyTopics(person),shared=hits(row);
+   if(subjects.length)card.append(tagsLine(subjects));
+   else card.append(E('small',text('个人研究方向待核实','Individual research topics unconfirmed'),'reading-extra'));
+   card.append(periodView(person));
    if(shared.length)card.append(E('strong',text(mode==='opportunity'?'与机会相交 · ':'与我相交 · ','Shared · ')+shared.map(s=>readingLabel(s,language)).join(' / '),'scholar-hit'));
-   if(person.statement&&(signals||!paper))card.append(E('span',text(person.statement.zh,person.statement.en),'scholar-signal'));
+   if(person.statement&&signals)card.append(E('span',text(person.statement.zh,person.statement.en),'scholar-signal'));
    const source=E('small',null,'scholar-foot');
-   const readMore=E('button',paper?text('查看研究','Read study')+(person.readings.length>1?' · '+person.readings.length+text(' 篇',' works'):''):text('研究详情','Research profile'),'read-paper');
+   const readMore=E('button',text('学者详情','Profile'),'read-paper');
    readMore.onclick=()=>preview.click();
-   source.append(readMore,paper?link(text('读原文 ↗','Publication ↗'),paper.url):link(text('校方来源 ↗','University source ↗'),person.topicSource||roleEvidence(person)));
+   source.append(readMore,link(text('校方档案 ↗','University profile ↗'),person.officialUrl||roleEvidence(person)));
+   const initialCount=sessionStats.size;
    const mark=follow(person.id);mark.dataset.followId=person.id;
    const updateFollow=()=>{
     if(mark.getAttribute('aria-pressed')==='true')followed.add(person.id);else followed.delete(person.id);
@@ -446,6 +506,7 @@ function researcherDirectory(d,from){
      dialog.remove();
      let now;
      try{now=new Set(JSON.parse(localStorage.getItem('np-mentors')||'[]'));}catch{now=new Set();}
+     if(sessionStats.size!==initialCount){draw();return;}
      if(now.size!==followed.size||[...now].some(id=>!followed.has(id))){
       if(mode==='saved')draw();
       else{
@@ -483,8 +544,8 @@ function researcherDirectory(d,from){
  headingLine.append(E('h1',text('认识研究者','Find researchers')),summary);
  host.append(headingLine,
   ...(reference?[E('p',text('关联机会 · ','From listing · ')+field(reference,'title'),'notice')]:[]),
-  ...(d.roleSupplementMissing||d.schoolsMissing||d.worldMissing||d.readingsMissing?[E('p',text('部分研究资料暂时无法加载，以下为已读取的内容。','Some research records could not be loaded.'),'notice')]:[]),
-  advanced,controls,results,more);
+  ...(d.roleSupplementMissing||d.schoolsMissing||d.worldMissing||d.readingsMissing||d.periodsMissing?[E('p',text('部分研究资料暂时无法加载，以下为已读取的内容。','Some research records could not be loaded.'),'notice')]:[]),
+  advanced,controls,E('p',text('2026 年尚未结束。发文量只计来源清单中的期刊文章，近五年包含近三年。不同来源的收录范围不同。','2026 is incomplete. Counts reflect listed journal items. The five-year window includes the last three years. Coverage varies by source.'),'period-guide'),results,more);
  draw();
  const groups=section(text('已收录研究团队','Research groups'));
  for(const group of d.groups)groups.append(related(group.name,group.summary,'group',group.id,from));
@@ -494,8 +555,9 @@ function researcherDirectory(d,from){
 function researcher(p,d,from,host,preferred=null,openRelated=null){
  const detail=d.researchers.find(x=>x.id===p.id)||{};
  host.append(E('h1',cleanDisplay(p.name)),E('p',[institutionLabel(p),unitLabel(p)||researchDiscipline(p.department),roleCaption(p)].filter(Boolean).join(' · '),'profile-byline'));
- const subjects=researchTopics(p),topicLine=subjects.join(' · ');
- if(p.readings?.length)host.append(readingSection(p,preferred));
+ const subjects=researchTopics(p).length?researchTopics(p):keyTopics(p),topicLine=subjects.join(' · ');
+ const bio=credential(p);
+ if(bio)host.append(p.period?.background?link(bio+' ↗',p.period.background[2]):E('p',bio,'academic-line'));
  const content=section(text('研究方向','Research topics'));
  if(subjects.length)content.append(tagsLine(subjects));
  if(p.summary&&p.summary!==topicLine&&!p.summary.includes(' · '))content.append(E('p',text(chineseText(p.summary),p.summary)));
@@ -505,16 +567,20 @@ function researcher(p,d,from,host,preferred=null,openRelated=null){
     tagsLine([...new Set(p.readings.flatMap(w=>w.tags).map(k=>readingLabel(k,language)))]));
   }else content.append(E('p',text('暂未查到个人研究方向说明。','Individual research interests are unconfirmed.')));
  }
- if(detail.past||detail.recent)content.append(facts([['过去研究',detail.past],['近期研究',detail.recent]]));
+
  const links=E('div',null,'topic-references');
  links.append(link(p.topicSource?text('核对研究方向来源 ↗','Research topic source ↗'):text('校方来源 ↗','University source ↗'),p.topicSource||p.officialUrl),
   link(text('按姓名与学校检索论文 ↗','Search by name and university ↗'),articleSearch(p)));
  content.append(links);
  const common=scholarHits(researchIndex(p),scholarProfile(app.getProfile()));
  if(common.length)content.append(E('p',text('与我相交 · ','Shared interests · ')+common.map(t=>readingLabel(t,language)).join(' / '),'notice'));
- host.append(content);
- if(detail.works?.length)host.append(section(text('其他选读','Additional publications'),papers(detail.works)));
+ host.append(content,section(text('发文量与研究方向','Publication counts and topics'),periodView(p,true)));
  const relatedPapers=relatedReadings(p,d.people,3,preferred||p.readings?.[0]);
+ const library=E('details',null,'profile-background reading-optional');
+ library.append(E('summary',text('论文选读与延伸阅读','Selected papers and related reading')));
+ if(p.readings?.length)library.append(readingSection(p,preferred));
+ if(detail.works?.length)library.append(section(text('其他选读','Additional publications'),papers(detail.works)));
+ if(p.readings?.length||detail.works?.length||relatedPapers.length)host.append(library);
  if(relatedPapers.length){
   const neighbors=section(text('接着读 · 相同主题','Read next · Shared topics'));
   const list=E('div',null,'related-papers');
@@ -524,7 +590,7 @@ function researcher(p,d,from,host,preferred=null,openRelated=null){
    b.append(E('small',[shared.map(k=>readingLabel(k,language)).join(' / '),author.name,article.year].join(' · ')),E('strong',text(article.question,article.title)));
    list.append(b);
   }
-  neighbors.append(list);host.append(neighbors);
+  neighbors.append(list);library.append(neighbors);
  }
  const actions=E('div',null,'route-actions profile-tools');
  actions.append(follow(p.id),link(text('校方档案 ↗','University profile ↗'),p.officialUrl),feedback('mentor:'+p.id));host.append(actions);
@@ -597,7 +663,7 @@ function researcher(p,d,from,host,preferred=null,openRelated=null){
         `About ${observedYear-doctorateYear} years (from earliest verified doctorate to ${observedYear})`)
   :null;
  const careerUrl=career.url||p.officialUrl;
- if(careerUrl&&(doctoralYears||career.url)){
+ if(!p.period&&careerUrl&&(doctoralYears||career.url)){
   host.append(section(text('学术经历与成果口径','Career and publication scope'),facts([
    [text('官网职务','Official appointment'),roleCaption(p)],
    [text('最早已核实博士授予年份','Earliest verified doctoral award year'),doctorateYear],
