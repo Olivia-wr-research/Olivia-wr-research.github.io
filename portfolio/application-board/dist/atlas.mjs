@@ -1,7 +1,7 @@
 import {noticeCategory} from './reviewed-catalogue.mjs';
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
-export {searchText,queryFor} from './search-query.mjs?v=20261213qa';
-import {opportunityState,effectiveDeadline,applicationTimingLabel,opportunityStatusLabel} from './opportunity.mjs?v=20261213qa';
+export {searchText,queryFor} from './search-query.mjs?v=20261229cn';
+import {opportunityState,effectiveDeadline,applicationTimingLabel,opportunityStatusLabel} from './opportunity.mjs?v=20261229cn';
 import {language,field} from './i18n.mjs?v=product-ready-20261106';
 
 export const tr=(zh,en)=>language==='en'?en:zh;

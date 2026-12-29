@@ -7,13 +7,13 @@ import {hasProfile} from './decision.mjs?v=20261213guide2';
 import {fitEntry} from './fit-entry.mjs?v=20261213qa';
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {routeURL,parseRoute,REPORT_VERSION} from './research-core.mjs';
-import {applicationTimingLabel,applicationEntryLabel,programmeRounds,publicOpportunityLabel as opportunityStatusLabel,effectiveDeadline,hasCriticalConflict} from './opportunity.mjs?v=20261213qa';
+import {applicationTimingLabel,applicationEntryLabel,programmeRounds,publicOpportunityLabel as opportunityStatusLabel,effectiveDeadline,hasCriticalConflict} from './opportunity.mjs?v=20261229cn';
 import {field,language,t,localizedResearch} from './i18n.mjs?v=product-ready-20261106';
 import {chineseRole,chineseSchool,chineseText,cleanDisplay} from './chinese-display.mjs';
 import {profileStats} from './mentor-core.mjs';
 import {pilotOpportunityEvidence,pilotApplicationLinks} from './research-opportunity-evidence.mjs';
 import {noticeText} from './reviewed-catalogue.mjs';
-import {availability,verifiedOn} from './atlas.mjs?v=20261213touch';
+import {availability,verifiedOn} from './atlas.mjs?v=20261229cn';
 let app,host,listState=null,serial=0,dataPromise,researchPromise;
 function linkedResearch(){
  if(!researchPromise)researchPromise=fetch('research-pilot.json').then(response=>{
@@ -108,7 +108,7 @@ function opportunity(record,d,from){const j={...record,deadline:effectiveDeadlin
   people.dataset.linkedTopics='true';tools.append(people);
  }
  advice.append(tools);host.append(advice);
- host.append(section('中文速览',E('p',j.summary),facts([['项目／岗位类型',({'masters-intake':'硕士当期招生','phd-intake':'博士当期招生','phd-programme':'博士学位项目','masters-programme':'硕士学位项目','phd-project':'博士研究项目',phd:'博士',postdoc:'博士后',research:'科研工作',faculty:'教职'}[j.type]||j.type)],[text('研究任务','Research responsibilities'),field(record,'researchTasks')],[text('必备资格','Required qualifications'),j.requirements],[text('地理学关联','Geography connection'),field(record,'fit')],[text('经验与年限','Experience & time limits'),field(record,'experienceYearsText')],[text('合同性质','Contract type'),field(record,'contractNature')],['语言要求',j.europeIssue?'':j.language],['材料清单',j.materials],['申请方式',j.applicationProcess||j.applicationSteps],['期限／学制',j.duration]])));
+ host.append(section('中文速览',E('p',j.summary),facts([['项目／岗位类型',({'masters-intake':'硕士当期招生','phd-intake':'博士当期招生','phd-programme':'博士学位项目','masters-programme':'硕士学位项目','phd-project':'博士研究项目',phd:'博士',postdoc:text('博士后','Postdoctoral role'),assistant:text('科研助理','Research assistant'),research:'科研工作',faculty:'教职'}[j.type]||j.type)],[text('研究任务','Research responsibilities'),field(record,'researchTasks')],[text('必备资格','Required qualifications'),j.requirements],[text('地理学关联','Geography connection'),field(record,'fit')],[text('经验与年限','Experience & time limits'),field(record,'experienceYearsText')],[text('合同性质','Contract type'),field(record,'contractNature')],['语言要求',j.europeIssue?'':j.language],['材料清单',j.materials],['申请方式',j.applicationProcess||j.applicationSteps],['期限／学制',j.duration]])));
  host.append(section('申请方式与截止安排',facts([['截止时间',applicationTimingLabel(record,language)],['截止说明',j.deadlineNote],['资助截止',j.fundingDeadline],['优先截止',j.priorityDeadline],['国际申请截止',j.deadlineInternational],['本土申请截止',j.deadlineDomestic],['资助资格结束（非申请截止）',j.fundingEligibilityEnd],['开始评审',j.reviewDate],['主轮／补录',[j.mainRoundDeadline,j.clearingDeadline].filter(Boolean).join(' ／ ')],['推荐信截止',j.referenceDeadline],['招生年度／入学',[j.intake,j.startDate].filter(Boolean).join(' · ')],['来源查看日期',j.checkedAt],['需要注意',j.europeIssue?'':publicCaution(j.caution)]])));
  host.append(section('资金与成本',facts([['资助／学费',j.funding],['工资／津贴（公告口径）',j.salary],['合同工时',j.contractHours],['资助期限',j.fundingDuration],['生活费用',j.livingCosts||'未核实；不提供猜测金额']])));
  if(record.localImport)return;

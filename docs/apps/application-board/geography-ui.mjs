@@ -1,12 +1,12 @@
 import './community-entry.mjs?v=20261213';
 import {setupCoverage} from './geography-coverage-ui.mjs?v=20261213eu';
-import {matchesGeo} from './geography-filters.mjs?v=20261213qa';
+import {matchesGeo} from './geography-filters.mjs?v=20261229cn';
 import {setupCommunity} from './geography-community.mjs?v=product-ready-20261106';
 import {fieldForLanguage,field,language,t} from './i18n.mjs?v=product-ready-20261106';
-import {applicationTimingLabel,effectiveDeadline} from './opportunity.mjs?v=20261213qa';
+import {applicationTimingLabel,effectiveDeadline} from './opportunity.mjs?v=20261229cn';
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 export function typeLabel(type,lang='zh'){
- const labels={'masters-intake':['硕士当期招生','Master’s intake'],'phd-programme':['博士学位项目','Doctoral programme'],'masters-programme':['硕士学位项目','Master’s programme'],'phd-intake':['博士当期招生','Doctoral intake'],'phd-project':['博士研究项目','Doctoral project'],phd:['博士机会','Doctoral opportunity'],PhD:['博士机会','Doctoral opportunity'],postdoc:['博士后','Postdoctoral role'],faculty:['教职','Faculty position'],research:['研究岗位','Research role'],'research-fellow':['研究员','Research fellow'],learning:['学习资源','Learning resource']};
+ const labels={'masters-intake':['硕士当期招生','Master’s intake'],'phd-programme':['博士学位项目','Doctoral programme'],'masters-programme':['硕士学位项目','Master’s programme'],'phd-intake':['博士当期招生','Doctoral intake'],'phd-project':['博士研究项目','Doctoral project'],phd:['博士机会','Doctoral opportunity'],PhD:['博士机会','Doctoral opportunity'],postdoc:['博士后','Postdoctoral role'],faculty:['教职','Faculty position'],assistant:['科研助理','Research assistant'],research:['研究岗位','Research role'],'research-fellow':['研究员','Research fellow'],learning:['学习资源','Learning resource']};
  return labels[type]?.[lang==='en'?1:0]||(lang==='en'?'Other opportunity':'其他机会');
 }
 const value=(j,key,lang)=>fieldForLanguage(j,key,lang);
@@ -26,9 +26,9 @@ export function applicationNotes(j,lang='zh'){
  return items.flatMap(([k,zh,en])=>{const v=k==='deadline'?effectiveDeadline(j):value(j,k,lang);return v?[(lang==='en'?en:zh)+': '+(Array.isArray(v)?v.join(' → '):v)]:[];}).join('\n').slice(0,6000);
 }
 export function toTSV(rows,lang='zh'){const clean=v=>{const s=String(v??'').replace(/[\t\r\n]+/g,' ');return /^[=+@-]/.test(s)?"'"+s:s;};return '\ufeff'+[lang==='en'?sheetHeadersEn:sheetHeaders,...rows.map((j,i)=>sheetRow(j,i,lang))].map(row=>row.map(clean).join('\t')).join('\r\n');}
-import {$,tr,availability,availabilityLabel,checkCaption,saveControl} from './atlas.mjs?v=20261213touch';
+import {$,tr,availability,availabilityLabel,checkCaption,saveControl} from './atlas.mjs?v=20261229cn';
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
-import {opportunityState} from './opportunity.mjs?v=20261213qa';
+import {opportunityState} from './opportunity.mjs?v=20261229cn';
 export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachComparison}){
  const cards=$('#cards'),tableButton=$('#table'),download=$('#download'),sourcesButton=$('#sources-tab');
  const tableWrap=$('.geo-table-wrap'),list=$('#list'),active=$('.active-filters');
@@ -40,10 +40,11 @@ export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachC
   }
   return select;
  }
- const level=facet('geo-level',[['all','全部学历／岗位','All degrees / roles'],['masters','硕士 · MA / MSc / MRes','Master’s · MA / MSc / MRes'],['phd','博士 · PhD / DPhil','Doctorate · PhD / DPhil'],['postdoc','博士后','Postdoctoral roles'],['faculty','教职','Faculty positions'],['research','研究员及其他工作','Research & other jobs']]);
+ const degree=facet('job-degree',[['all','不限筛选','All requirements'],['bachelor','本科起','Bachelor’s minimum'],['master','硕士起','Master’s minimum'],['phd','博士要求','Doctorate required']]);
+ const level=facet('geo-level',[['all','全部学历／岗位','All degrees / roles'],['masters','硕士 · MA / MSc / MRes','Master’s · MA / MSc / MRes'],['phd','博士 · PhD / DPhil','Doctorate · PhD / DPhil'],['postdoc','博士后','Postdoctoral roles'],['faculty','教职','Faculty positions'],['assistant','科研助理','Research assistants'],['research','研究员及其他工作','Research & other jobs']]);
  const region=facet('geo-region',[['all','全部地区','All regions'],['europe','欧洲','Europe'],['americas','美洲','Americas'],['seasia','东南亚','Southeast Asia'],['oceania','澳洲及新西兰','Australia & New Zealand'],['easia','东亚','East Asia'],['other','其他地区','Other regions']]);
  const discipline=facet('geo-discipline',[['all','全部地理方向','All geography fields'],['human','人文 · 城市 · 经济','Human · urban · economic'],['physical','自然 · 环境 · 气候','Physical · environment · climate'],['gis','GIS · 遥感 · 空间数据','GIS · remote sensing · spatial data'],['general','综合地理','General geography']]);
- const time=facet('geo-time',[['all','全部收录','All listings'],['open','近期核实在招','Verified open'],['europe-issue','欧洲专题','Europe selection'],['notice','公告已查，受理未确认','Notice reviewed, portal unconfirmed'],['manual','需进一步复核','Needs follow-up'],['14','14天内截止','Due within 14 days'],['30','30天内截止','Due within 30 days'],['90','90天内截止','Due within 90 days'],['rolling','滚动评审','Rolling review'],['unknown','待核实或有冲突','Unverified or conflicting']]);
+ const time=facet('geo-time',[['all','全部收录','All listings'],['open','近期核实在招','Verified open'],['europe-issue','欧洲专题','Europe selection'],['notice','公告已查，受理未确认','Notice reviewed, portal unconfirmed'],['manual','需进一步复核','Needs follow-up'],['14','14天内截止','Due within 14 days'],['30','30天内截止','Due within 30 days'],['90','90天内截止','Due within 90 days'],['rolling','滚动或招满为止','Rolling or until filled'],['long','长期招聘','Long-term calls'],['unknown','待核实或有冲突','Unverified or conflicting']]);
  // Keep the directory outside main so it also opens over details and researchers.
  const sourceDialog=node('dialog');sourceDialog.id='geo-sources-dialog';
  sourceDialog.setAttribute('aria-labelledby','source-title');
@@ -72,20 +73,23 @@ export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachC
   }
  }
  const type=facet('geo-kind',[
-  ['all','全部类型','All listing types'],['programme','常设学位项目','Degree programmes'],
-  ['intake','当期招生','Current intakes'],['study','具体硕博项目','Specific projects'],['work','工作与科研','Research jobs']
+  ['all','全部类型','All listing types'],['education','升学 · 全部','Study · All'],['work','工作 · 全部','Jobs · All'],['programme','升学 · 常设学位项目','Degree programmes'],
+  ['intake','升学 · 当期招生','Current intakes'],['study','升学 · 具体硕博项目','Specific projects']
  ]);
- const selects=[level,region,time,discipline,type,$('#country'),$('#funding'),$('#source')];
+ const selects=[degree,level,region,time,discipline,type,$('#country'),$('#funding'),$('#source')];
  for(const select of selects)select.onchange=()=>{
   if(select===time)automaticTime=false;
   else exploreCatalogue();
+  if(select===degree&&degree.value!=='all'){type.value='work';if(['masters','phd'].includes(level.value))level.value='all';}
+  if(select===type&&type.value!=='work')degree.value='all';
   if(select===level){
+   if(['masters','phd'].includes(level.value))degree.value='all';
    if(['masters','phd'].includes(level.value)&&type.value==='work')type.value='all';
-   if(['faculty','postdoc','research'].includes(level.value)&&type.value!=='work')type.value='all';
+   if(['faculty','postdoc','assistant','research'].includes(level.value)&&type.value!=='work')type.value='all';
   }
   if(select===type&&type.value!=='all'){
    if(type.value==='work'&&['masters','phd'].includes(level.value))level.value='all';
-   if(type.value!=='work'&&['faculty','postdoc','research'].includes(level.value))level.value='all';
+   if(type.value!=='work'&&['faculty','postdoc','assistant','research'].includes(level.value))level.value='all';
   }
   onChange();
  };
@@ -94,7 +98,7 @@ export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachC
  for(const b of buttons)b.onclick=()=>{
   const v=b.dataset.task;
   exploreCatalogue();
-  type.value=v==='work'?'work':'all';
+  degree.value='all';type.value=v==='work'?'work':'all';
   level.value=['masters','phd'].includes(v)?v:'all';
   onChange();
  };
@@ -129,8 +133,8 @@ export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachC
  }
  function update(next,lang,today){
   rows=next;const en=lang==='en';
-  for(const select of [level,region,time,discipline,type])for(const o of select.options)o.textContent=o.dataset[en?'en':'zh'];
-  const task=['masters','phd'].includes(level.value)?level.value:type.value==='work'||['faculty','postdoc','research'].includes(level.value)?'work':'all';
+  for(const select of [degree,level,region,time,discipline,type])for(const o of select.options)o.textContent=o.dataset[en?'en':'zh'];
+  const task=['masters','phd'].includes(level.value)?level.value:type.value==='work'||['faculty','postdoc','assistant','research'].includes(level.value)?'work':'all';
   for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.task===task));
   active.replaceChildren();
   for(const select of selects){
@@ -174,6 +178,6 @@ export function setupGeographyUI({getJobs,onChange,onOpen,onSave,isSaved,attachC
    automaticTime=s?.automaticTime===true;
    mode=s?.mode==='table'?'table':'cards';
   },resetTrack,defaultTime,exploreCatalogue,isFeatured,update,
-  accepts:(j,today)=>matchesGeo(j,{track:'all',level:level.value,region:region.value,discipline:discipline.value,time:time.value,kind:type.value},today)
+  accepts:(j,today)=>(degree.value==='all'||(j.mainlandNotice&&j.degree===degree.value))&&matchesGeo(j,{track:'all',level:level.value,region:region.value,discipline:discipline.value,time:time.value,kind:type.value},today)
  };
 }

@@ -2,12 +2,13 @@ import {gisTerm} from './matching.mjs?v=20261213qa';
 import {noticeCategory} from './reviewed-catalogue.mjs';
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {opportunityCategory} from './opportunity-category.mjs';
-import {opportunityState,opportunityDeadlineInfo,isConcreteOpportunity} from './opportunity.mjs?v=20261213qa';
+import {opportunityState,opportunityDeadlineInfo,isConcreteOpportunity} from './opportunity.mjs?v=20261229cn';
 export function trackOf(j){return ['programme','intake','study'].includes(opportunityCategory(j))?'study':'work';}
 export function levelOf(j){
  if(j.degreeType==='masters'||/^masters?[-_]/i.test(j.type||''))return 'masters';
  if(trackOf(j)==='study')return 'phd';
  if(j.type==='postdoc'||/Postdoctoral|博士后/i.test(j.titleEn||j.title||''))return 'postdoc';
+ if(j.type==='assistant')return 'assistant';
  if(j.type==='faculty')return 'faculty';
  return 'research';
 }
@@ -34,11 +35,12 @@ export function matchesGeo(j,{track='study',level='all',region='all',discipline=
  if(level!=='all'&&levelOf(j)!==level)return false;
  if(region!=='all'&&regionOf(j)!==region)return false;
  if(discipline!=='all'&&!disciplineOf(j).includes(discipline))return false;
- if(kind!=='all'&&opportunityCategory(j)!==kind)return false;
+ if(kind==='education'?trackOf(j)!=='study':kind!=='all'&&opportunityCategory(j)!==kind)return false;
  if(time==='europe-issue')return !!j.europeIssue;
  if(time==='notice')return noticeCategory(j,today)==='notice';
  if(time==='manual')return ['redirect','changed','uncertain','unknown','conflict'].includes(noticeCategory(j,today));
  if(time==='open')return opportunityState(j,today).eligibleForOpenRecommendation;
+ if(time==='long')return !!j.longTerm;
  if(time==='rolling')return isConcreteOpportunity(j)&&j.deadlineType==='rolling'&&!['closed','conflict'].includes(opportunityState(j,today).state);
  if(time==='unknown')return ['unknown','conflict'].includes(opportunityState(j,today).state);
  if(time==='14'||time==='30'||time==='90'){const d=opportunityDeadlineInfo(j,today).days;return d!==null&&d>=0&&d<=Number(time)&&opportunityState(j,today).state!=='closed';}

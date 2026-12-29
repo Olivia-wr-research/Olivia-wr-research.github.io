@@ -1,6 +1,6 @@
 import {countryTerm,gisTerm,searchAliases} from './matching.mjs?v=20261213qa';
-import {levelOf,regionOf} from './geography-filters.mjs?v=20261213qa';
-import {fundingKinds,sourceName} from './opportunity.mjs?v=20261213qa';
+import {levelOf,regionOf} from './geography-filters.mjs?v=20261229cn';
+import {fundingKinds,sourceName} from './opportunity.mjs?v=20261229cn';
 import {fieldForLanguage} from './i18n.mjs?v=product-ready-20261106';
 
 const fold=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
@@ -9,6 +9,7 @@ export function searchText(j){
  if(indices.has(j))return indices.get(j);
  const parts=['title','institution','summary','country','city','field','researchTasks','department','supervisor']
   .flatMap(k=>[j[k],j[k+'En'],fieldForLanguage(j,k,'zh'),fieldForLanguage(j,k,'en')]);
+ if(j.mainlandNotice)parts.push(j.requirements,j.requirementsEn,j.contractNature,j.contractNatureEn,j.type==='assistant'?'科研助理 研究助理 Research assistant':'博士后 Postdoc');
  const s=fold([...parts,j.short,j.type,sourceName(j),...j.topics||[],...j.methods||[],...j.analysisKeywords||[]].join(' '));
  indices.set(j,s);return s;
 }
