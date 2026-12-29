@@ -119,7 +119,7 @@ export function opportunityDeadlineLabel(job,lang='zh',today=calendarDate()){
  const en=lang==='en';
  if(hasCriticalConflict(job))return en?'Conflicting dates or conditions · verify source':'日期或条件存在冲突 · 请核对原文';
  if(!isConcreteOpportunity(job))return en?'Standing programme · check current intake':'常设项目 · 请核对当期招生';
- if(job.deadlineType==='rolling'&&!job.reviewDate&&job.deadlineNote)return job.deadlineNote;
+ if(job.deadlineType==='rolling'&&!job.reviewDate&&job.deadlineNote)return en&&job.deadlineNoteEn?job.deadlineNoteEn:job.deadlineNote;
  if(job.deadlineType==='rolling')return (en?'Until filled as stated · review starts ':'公告称招满为止 · 开始评审 ')+(job.reviewDate||'—');
  const d=opportunityDeadlineInfo(job,today);
  return d.kind==='unknown'?(en?'Deadline not verified':'截止日期待核实'):d.kind==='past'?(en?'Past deadline':'日期已过'):d.kind==='today'?(en?'Due date today · verify local time':'截止日期为今日 · 请核对当地时间'):(en?d.days+(d.days===1?' calendar day to stated date':' calendar days to stated date'): '距截止日期 '+d.days+' 个日历日');
@@ -158,6 +158,7 @@ export function applicationTimingLabel(job,lang='zh',today=calendarDate()){
   if(info.days===0)return prefix+date+(en?' · due date today; check source time zone':' · 公告截止日期为今天，具体时刻请查官网');
   return prefix+date+(en?` · ${info.days} calendar ${info.days===1?'day':'days'} left`:` · 距截止 ${info.days} 天`);
  }
+ if(job.mainlandNotice&&job.longTerm)return en?'Rolling call · Confirm vacancies':'长期招聘 · 请先确认余缺';
  if(job.deadlineType==='rolling')return (en?'Deadline: Until filled; no fixed deadline':'截止安排：招满为止，无固定截止日')+(job.reviewDate?(en?' · review starts ':' · 开始评审 ')+job.reviewDate:'');
  if(['review_start','priority','first_review','guaranteed_consideration'].includes(job.deadlineKind))return (en?'Review / priority date (not a final deadline): ':'评审／优先日期（不是最终截止）：')+(job.reviewDate||job.priorityDeadline||job.deadline||'—');
  return en?'See official application dates':'截止安排见官方说明';

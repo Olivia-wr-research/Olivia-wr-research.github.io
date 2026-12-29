@@ -3,18 +3,19 @@ import {readSupplement,noticeText,noticeCategory} from './reviewed-catalogue.mjs
 import {calendarDate} from './calendar-date.mjs?v=product-ready-20261106';
 import {publicReleaseDataset} from './public-data.mjs';
 import {newestCollected,setupCollectionSort} from './opportunity-sort.mjs?v=product-ready-20261106';
-import {initRoutes,navigate} from './routes.mjs?v=20261214fields';
+import {initRoutes,navigate} from './routes.mjs?v=20261229cn';
 import {checkJobs,exportCatalogue,MAX_CATALOGUE_BYTES} from './catalogue-transfer.mjs?v=20261213touch';
-import {fundingKinds,sourceName,opportunityState,effectiveDeadline,isPublicOpportunity,collapseProgrammeRows,programmeRounds} from './opportunity.mjs?v=20261213qa';
-import {setupGeographyUI,typeLabel,applicationNotes} from './geography-ui.mjs?v=20261213touch';
+import {fundingKinds,sourceName,opportunityState,effectiveDeadline,isPublicOpportunity,collapseProgrammeRows,programmeRounds} from './opportunity.mjs?v=20261229cn';
+import {setupGeographyUI,typeLabel,applicationNotes} from './geography-ui.mjs?v=20261229cn';
 import {initLanguage,field,language,t} from './i18n.mjs?v=product-ready-20261106';
 import {setupJourney} from './journey.mjs?v=20261213guide';
 import {PROFILE_KEY,profile,terms,termLabel,match} from './matching.mjs?v=20261213guide2';
 import {KEY,parseBackup,backup,validateRecord} from './core.mjs?v=product-ready-20261106';
-import {tr,$,el,icon,setupShell,availability,checkCaption,queryFor,namedPlace,deadlineView,saveControl} from './atlas.mjs?v=20261213touch';
+import {tr,$,el,icon,setupShell,availability,checkCaption,queryFor,namedPlace,deadlineView,saveControl} from './atlas.mjs?v=20261229cn';
 
 const supplement=await readSupplement(publicReleaseDataset.records).catch(()=>null);
-const geographyOpportunities=supplement?.records||publicReleaseDataset.records;
+import {mainlandNotices} from './mainland-notices.mjs';
+const geographyOpportunities=[...(supplement?.records||publicReleaseDataset.records),...mainlandNotices];
 if(!supplement){
  const warning=el('p','欧洲专题暂时无法加载，正在显示基础目录。请刷新重试。 / European supplement unavailable. Showing the base catalogue.','warning');
  $('.focus-tools').before(warning);
@@ -116,7 +117,7 @@ function cardFor({j,m,decision:review},today){
   if(label)factsRow.append(el('span',label,'funding-tag'));
  }
  if(contract&&!/未核实|未注明|unknown|not specified/i.test(contract))factsRow.append(el('span',contract,'contract'));
- factsRow.append(availability(j,today));
+ factsRow.append(j.mainlandNotice?el('span',tr('余缺未知','Vacancies unconfirmed')):availability(j,today));
  if(jobs!==geographyOpportunities)factsRow.append(el('span',tr('本地导入','Local import')));
  const check=checkCaption(j,today);
  if(check)factsRow.append(el('small',check,'checked-date'));
@@ -137,6 +138,7 @@ function cardFor({j,m,decision:review},today){
  overview.append(el('summary',tr('要求与资助','Requirements & funding')));
  const essentials=el('dl',null,'geo-card-essentials');
  for(const [label,key] of [[tr('简介','Overview'),'summary'],[tr('申请要求','Entry requirements'),'requirements'],[tr('语言','Language'),'language'],[tr('经验与年限','Experience & time limits'),'experienceYearsText'],[tr('导师','Supervisor'),'supervisor'],[tr('材料','Documents'),'materials'],[tr('资助','Funding'),'funding'],[tr('薪资','Salary'),'salary'],[tr('资助截止','Funding deadline'),'fundingDeadline'],[tr('截止说明','Deadline notes'),'deadlineNote'],[tr('核对日期','Last checked'),'checkedAt']]){
+  if(j.mainlandNotice&&key==='funding')continue;
   if(key==='language'&&j.europeIssue)continue;
   const value=field(j,key);if(value)essentials.append(el('dt',label),el('dd',value));
  }
@@ -153,7 +155,7 @@ function cardFor({j,m,decision:review},today){
  const side=el('div',null,'job-side'),source=el('a',tr('官网原文','Official page'),'official-card-link');
  source.href=j.url;if(j.localImport)source.textContent=tr('导入来源','Imported source');source.title=sourceName(j);source.target='_blank';source.rel='noopener noreferrer';source.append(icon('external'));
  const detail=el('button',tr('查看详情','Details'),'open-job');detail.onclick=()=>show(j);
- side.append(deadlineView(j,today));
+ side.append(j.mainlandNotice&&!j.deadline?el('strong',j.deadlineType==='unknown'?tr('未列截止日','No deadline stated'):j.longTerm?tr('长期招聘','Rolling call'):tr('招满即止','Until filled')):deadlineView(j,today));
  journey.attachComparison(side,j);side.append(source,detail);card.append(side);
  return card;
 }
@@ -228,6 +230,8 @@ function render(){
  $('#results-count').textContent=savedOnly?savedCount:count;
  $('#results-title').textContent=tr((savedOnly?'已收藏 ':'共 ')+rows.length+' 条',rows.length+(savedOnly?' saved':' results'));
  $('.focus-tools').hidden=savedOnly||jobs!==geographyOpportunities||!supplement;
+ $('#focus-cn b').textContent=all.filter(({j})=>j.country==='中国大陆').length;
+ $('#focus-cn').setAttribute('aria-pressed',String($('#country').value==='中国大陆'));
  $('#focus-europe b').textContent=all.filter(({j})=>j.europeIssue).length;
  $('#focus-europe').setAttribute('aria-pressed',String($('#geo-time').value==='europe-issue'));
  $('#focus-work').setAttribute('aria-pressed',String($('#geo-region').value==='europe'&&$('#geo-kind').value==='work'));
@@ -307,6 +311,13 @@ function collection(time,work=false){
  if(work){$('#geo-kind').value='work';$('#geo-region').value='europe';}
  change();$('#results-title').focus({preventScroll:true});
 }
+function mainland(on){
+ geographyUI.resetTrack();decisionFilter='all';$('#search').value='';$('#sort').value='default';
+ for(const id of ['country','source','funding'])$('#'+id).value='all';
+ if(on){$('#country').value='中国大陆';$('#geo-kind').value='work';}
+ change();
+}
+$('#focus-cn').onclick=()=>mainland($('#country').value!=='中国大陆');
 $('#focus-europe').onclick=()=>collection($('#geo-time').value==='europe-issue'?'all':'europe-issue');
 $('#focus-work').onclick=()=>collection('all',$('#focus-work').getAttribute('aria-pressed')!=='true');
 $('#daily-leads').onclick=()=>window.dispatchEvent(new Event('terrafar-open-leads'));
@@ -402,11 +413,12 @@ initRoutes({getProfile:()=>p,openProfile,reviewJob:j=>decision(j,p,calendarDate(
 const entry=new URL(location.href);
 const requested=entry.searchParams.get('collection');
 if(requested&&document.body.dataset.route==='list'&&jobs===geographyOpportunities&&supplement&&
-   ['europe','jobs','review','leads','sources','salaried-phd','europe-phd'].includes(requested)){
- entry.searchParams.delete('collection');
+   ['mainland','europe','jobs','review','leads','sources','salaried-phd','europe-phd'].includes(requested)){
+ if(requested!=='mainland')entry.searchParams.delete('collection');
  history.replaceState(history.state,'',entry.href);
  journey.leave();savedOnly=false;
  collection(requested==='europe'?'europe-issue':'all',requested==='jobs');
+ if(requested==='mainland')mainland(true);
  if(requested==='salaried-phd'||requested==='europe-phd'){
   $('#geo-level').value='phd';
   if(requested==='europe-phd')$('#geo-region').value='europe';

@@ -5,10 +5,10 @@
 <link rel="stylesheet" href="atlas.css?v=20261214fields">
 <link rel="preload" as="image" href="earth-nasa.jpg">
 <link rel="preload" href="europe-reviewed.json" as="fetch" crossorigin="anonymous">
-<link rel="modulepreload" href="radar.mjs?v=20261214fields">
+<link rel="modulepreload" href="radar.mjs?v=20261229cn">
 <link rel="preload" href="public-dataset.json" as="fetch" crossorigin="anonymous">
 <script defer src="analytics.js?v=20261119-01"></script>
-<script type="module" src="bootstrap.mjs?v=20261214fields"></script>
+<script type="module" src="bootstrap.mjs?v=20261229cn"></script>
 </head>
 <body>
 <div id="boot-status" role="status"><img src="terrafar.svg" width="42" height="42" alt="">正在加载机会目录…<noscript>请启用 JavaScript 以查看最新机会。</noscript></div>
@@ -46,16 +46,18 @@
    <aside class="filters" id="filters">
     <div class="filter-heading"><h2><i data-icon="sliders"></i><span data-en="Filters">筛选条件</span></h2><button id="reset"><i data-icon="reset"></i><span data-en="Reset">重置</span></button></div>
     <div class="filter-grid">
+      <label><span data-en="Study or work">升学或工作</span><select id="geo-kind"></select></label>
      <label><span data-en="Country or region">国家或地区</span><select id="country"><option value="all">全部国家或地区</option></select></label>
      <label><span data-en="Research area">研究方向</span><select id="geo-discipline"></select></label>
      <label><span data-en="Deadline &amp; status">截止时间与状态</span><select id="geo-time"></select></label>
-     <label><span data-en="Degree or role">学历或岗位</span><select id="geo-level"></select></label>
+     <label><span data-en="Degree or role">学位或岗位</span><select id="geo-level"></select></label>
+     <label><span data-en="Job education requirement">工作学历门槛</span><select id="job-degree"></select></label>
      <label><span data-en="Funding">资助方式</span><select id="funding"><option value="all">全部</option></select></label>
     </div>
     <details class="advanced-filters"><summary data-en="More filters">更多筛选</summary>
      <div class="filter-grid">
       <label><span data-en="Region">大区</span><select id="geo-region"></select></label>
-      <label><span data-en="Listing type">收录类型</span><select id="geo-kind"></select></label>
+
       <label><span data-en="Source website">来源网站</span><select id="source"><option value="all">全部</option></select></label>
      </div>
     </details>
@@ -76,7 +78,7 @@
      <button data-task="all"><span data-en="All">全部</span> <b id="results-count"></b></button>
      <button data-task="masters" data-en="Master’s">硕士</button>
      <button data-task="phd" data-en="PhD">博士</button>
-     <button data-task="work" data-en="Research jobs">科研工作</button>
+     <button data-task="work" data-en="Jobs">工作</button>
     </div>
     <div class="result-tools">
      <button id="filter-toggle" aria-expanded="false" aria-controls="filters"><i data-icon="sliders"></i><span data-en="Filters">筛选</span></button>
@@ -86,7 +88,7 @@
     </div>
    </div>
    <div class="focus-tools" aria-label="专题与复核 / Collections">
-    <button id="focus-europe" aria-pressed="false"><span data-en="Europe selection">欧洲专题</span> <b></b></button>
+    <button id="focus-cn" aria-pressed="false"><span data-en="Mainland China · Research jobs">中国大陆科研招聘</span> <b></b></button><button id="focus-europe" aria-pressed="false"><span data-en="Europe selection">欧洲专题</span> <b></b></button>
     <button id="focus-work" aria-pressed="false"><span data-en="European research jobs">欧洲科研招聘</span></button>
     <button id="focus-reviews" data-en="Status review">受理复核</button>
     <button id="daily-leads" data-en="Daily leads">每日线索</button>
