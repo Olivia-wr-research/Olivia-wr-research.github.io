@@ -6,7 +6,7 @@ import {fieldForLanguage,field,language,t} from './i18n.mjs?v=product-ready-2026
 import {applicationTimingLabel,effectiveDeadline} from './opportunity.mjs?v=20261229cn';
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 export function typeLabel(type,lang='zh'){
- const labels={'masters-intake':['硕士当期招生','Master’s intake'],'phd-programme':['博士学位项目','Doctoral programme'],'masters-programme':['硕士学位项目','Master’s programme'],'phd-intake':['博士当期招生','Doctoral intake'],'phd-project':['博士研究项目','Doctoral project'],phd:['博士机会','Doctoral opportunity'],PhD:['博士机会','Doctoral opportunity'],postdoc:['博士后','Postdoctoral role'],faculty:['教职','Faculty position'],assistant:['科研助理','Research assistant'],research:['研究岗位','Research role'],'research-fellow':['研究员','Research fellow'],learning:['学习资源','Learning resource']};
+ const labels={'masters-intake':['硕士当期招生','Master’s intake'],'phd-programme':['博士学位项目','Doctoral programme'],'masters-programme':['硕士学位项目','Master’s programme'],'phd-intake':['博士当期招生','Doctoral intake'],'phd-project':['博士研究项目','Doctoral project'],phd:['博士机会','Doctoral opportunity'],PhD:['博士机会','Doctoral opportunity'],postdoc:['博士后','Postdoctoral role'],faculty:['教职','Faculty position'],industry:['企业岗位','Industry role'],internship:['企业实习','Internship'],assistant:['科研助理','Research assistant'],research:['研究岗位','Research role'],'research-fellow':['研究员','Research fellow'],learning:['学习资源','Learning resource']};
  return labels[type]?.[lang==='en'?1:0]||(lang==='en'?'Other opportunity':'其他机会');
 }
 const value=(j,key,lang)=>fieldForLanguage(j,key,lang);
