@@ -9,7 +9,7 @@ export function searchText(j){
  if(indices.has(j))return indices.get(j);
  const parts=['title','institution','summary','country','city','field','researchTasks','department','supervisor']
   .flatMap(k=>[j[k],j[k+'En'],fieldForLanguage(j,k,'zh'),fieldForLanguage(j,k,'en')]);
- if(j.mainlandNotice)parts.push(j.requirements,j.requirementsEn,j.contractNature,j.contractNatureEn,j.type==='assistant'?'科研助理 研究助理 Research assistant':'博士后 Postdoc');
+ if(j.mainlandNotice)parts.push(j.requirements,j.requirementsEn,j.contractNature,j.contractNatureEn,({assistant:'科研助理 研究助理 Research assistant',postdoc:'博士后 Postdoc',industry:'企业岗位 Industry',internship:'企业实习 Internship'})[j.type]||'');
  const s=fold([...parts,j.short,j.type,sourceName(j),...j.topics||[],...j.methods||[],...j.analysisKeywords||[]].join(' '));
  indices.set(j,s);return s;
 }
